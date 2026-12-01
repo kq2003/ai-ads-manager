@@ -29,6 +29,8 @@ export const ShopifyProduct = z.object({
   handle: z.string(),
   body_html: z.string().nullish(),
   product_type: z.string().nullish(),
+  vendor: z.string().nullish(),
+  tags: z.union([z.array(z.string()), z.string()]).nullish(),
   images: z.array(ShopifyImage).default([]),
   variants: z.array(ShopifyVariant).default([]),
 });
@@ -84,8 +86,23 @@ export function isOnSale(price: number | null, compareAtPrice: number | null): b
   return price !== null && compareAtPrice !== null && compareAtPrice > price;
 }
 
-/** Maps one feed product to a row, or null when it has no photo (we can't advertise it). */
+/** Maps one feed product to a row, or null when it has no photo or isn't merchandise (we can't advertise it). */
+// Feed items that aren't merchandise and must never be advertised: warranties and shipping
+// insurance added by apps (Extend, Route, Seel…), gift cards, services and fees. The 5-store run
+// found Mejuri's only in-stock items were 4 "Extend Protection Plan" products and a gift card.
+const NOT_MERCHANDISE_TYPES = /^(service|services|gift ?card|.*protection plan.*|.*warranty.*|.*insurance.*|shipping.*|fee|donation)$/i;
+const NOT_MERCHANDISE_VENDORS = /^(extend|route|seel|navidium|clyde|mulberry|corso|redo|shipinsure|onward)$/i;
+const NOT_MERCHANDISE_TITLES = /\b(gift ?card|e-?gift|protection plan|warranty|shipping (protection|insurance)|package protection|service fee|repair fee|appointment|donation)\b/i;
+
+/** False for warranties, shipping insurance, gift cards, services and fees. */
+export function isMerchandise(product: Pick<ShopifyProduct, "title" | "product_type" | "vendor">): boolean {
+  if (product.product_type && NOT_MERCHANDISE_TYPES.test(product.product_type.trim())) return false;
+  if (product.vendor && NOT_MERCHANDISE_VENDORS.test(product.vendor.trim())) return false;
+  return !NOT_MERCHANDISE_TITLES.test(product.title);
+}
+
 export function toCatalogProduct(storeUrl: string, product: ShopifyProduct): CatalogProduct | null {
+  if (!isMerchandise(product)) return null;
   const imageUrls = orderedPhotoUrls(product);
   if (imageUrls.length === 0) return null;
   const prices = product.variants.map((v) => toNumber(v.price)).filter((n): n is number => n !== null);

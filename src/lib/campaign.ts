@@ -1,5 +1,4 @@
 import { z } from "zod";
-import { queryOptions } from "@tanstack/react-query";
 
 // Campaigns and the product picker (Product & UX Design, step 4). Shared by the server (zod at the
 // API layer) and the browser (useProducts, useCampaigns), so no server-only imports.
@@ -61,7 +60,7 @@ export type CampaignView = {
 export const productsCache = {
   key: (brandId: string, query: { q?: string; ids?: string[] }) => ["products", brandId, query.q ?? "", (query.ids ?? []).join(",")] as const,
   options: (brandId: string, query: { q?: string; ids?: string[] }) =>
-    queryOptions({
+    ({
       queryKey: productsCache.key(brandId, query),
       queryFn: async (): Promise<ProductView[]> => {
         const params = new URLSearchParams();
@@ -72,13 +71,13 @@ export const productsCache = {
         return res.json();
       },
       staleTime: 60_000,
-    }),
+    }) as const,
 };
 
 export const campaignsCache = {
   key: (brandId: string) => ["campaigns", brandId] as const,
   options: (brandId: string) =>
-    queryOptions({
+    ({
       queryKey: campaignsCache.key(brandId),
       queryFn: async (): Promise<CampaignView[]> => {
         const res = await fetch(`/api/brands/${brandId}/campaigns`);
@@ -86,5 +85,5 @@ export const campaignsCache = {
         return res.json();
       },
       staleTime: 30_000,
-    }),
+    }) as const,
 };

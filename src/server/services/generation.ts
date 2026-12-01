@@ -1,7 +1,8 @@
 import "server-only";
 import sharp from "sharp";
+import { z } from "zod";
 import { ExternalServiceError, NotFoundError, PreconditionError, RateLimitError, ValidationError } from "@/lib/errors";
-import { AdCopy, type VariantDataPart, type VariantStatus, type VariantView } from "@/lib/ads";
+import { AdCopy, AdCopyDraft, MAX_HEADLINE_WORDS, wordCount, type VariantDataPart, type VariantStatus, type VariantView } from "@/lib/ads";
 import { BrandFonts, readColors } from "@/lib/brand-kit";
 import type { GuideStrength } from "@/lib/campaign";
 import { generationLimitMessage, LIMITS } from "../limits";
@@ -38,8 +39,40 @@ export type GenerationDeps = {
   onVariant?: (part: VariantDataPart["data"]) => void;
 };
 
+/**
+ * Shortens headlines over 6 words (up to 2 tries) instead of failing the whole batch. The 5-store
+ * run showed the model writing 7–8 words for about half of Death Wish Coffee's batches.
+ */
+export async function enforceHeadlineLength(
+  draft: AdCopyDraft,
+  shorten: (headlines: string[]) => Promise<string[]>,
+): Promise<AdCopy> {
+  const ads = draft.ads.map((a) => ({ ...a }));
+  for (let attempt = 0; attempt < 2; attempt++) {
+    const long = ads.map((a, i) => ({ i, headline: a.headline })).filter((a) => wordCount(a.headline) > MAX_HEADLINE_WORDS);
+    if (long.length === 0) break;
+    const shorter = await shorten(long.map((a) => a.headline));
+    long.forEach((a, k) => {
+      if (shorter[k]) ads[a.i].headline = shorter[k].trim();
+    });
+  }
+  const checked = AdCopy.safeParse({ ads });
+  if (!checked.success) {
+    throw new ExternalServiceError("gateway", "copy_invalid", "The model kept writing headlines over 6 words; try again", true);
+  }
+  return checked.data;
+}
+
 export const defaultGenerationDeps: GenerationDeps = {
-  writeCopy: ({ system, prompt }) => generateStructured({ schema: AdCopy, system, prompt }),
+  writeCopy: async ({ system, prompt }) =>
+    enforceHeadlineLength(await generateStructured({ schema: AdCopyDraft, system, prompt }), async (headlines) => {
+      const { headlines: shorter } = await generateStructured({
+        schema: z.object({ headlines: z.array(z.string()).length(headlines.length) }),
+        system: `Shorten each ad headline to at most ${MAX_HEADLINE_WORDS} words. Keep its meaning, its brand voice and any product name. No hashtags, emoji or quotation marks.`,
+        prompt: headlines.map((h, i) => `${i + 1}. ${h}`).join("\n"),
+      });
+      return shorter;
+    }),
   generateImage: generateSceneImage,
   fetchPhoto: async (url) => (await fetchBytes(url, 15 * 1024 * 1024)).bytes,
   loadFonts: loadBrandFonts,

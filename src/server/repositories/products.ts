@@ -30,7 +30,8 @@ export function productsRepo(db: Db = serverDb()) {
     async listByBrand(brandId: string, opts: { search?: string; limit?: number } = {}): Promise<ProductRow[]> {
       let query = db.from("products").select("*").eq("brand_id", brandId);
       if (opts.search) query = query.ilike("title", `%${opts.search.replace(/[%_]/g, "")}%`);
-      return unwrap(await query.order("title").limit(opts.limit ?? 50));
+      // In-stock first: some stores mark most of their feed unavailable (Mejuri: 8 of 235).
+      return unwrap(await query.order("available", { ascending: false }).order("title").limit(opts.limit ?? 50));
     },
 
     async countByBrand(brandId: string): Promise<number> {
