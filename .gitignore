@@ -42,3 +42,7 @@ next-env.d.ts
 
 # image test output
 /scripts/out/
+
+# Playwright
+/test-results/
+/playwright-report/
