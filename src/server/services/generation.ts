@@ -1,10 +1,10 @@
 import "server-only";
 import sharp from "sharp";
-import { ExternalServiceError, NotFoundError, PreconditionError, ValidationError } from "@/lib/errors";
+import { ExternalServiceError, NotFoundError, PreconditionError, RateLimitError, ValidationError } from "@/lib/errors";
 import { AdCopy, type VariantDataPart, type VariantStatus, type VariantView } from "@/lib/ads";
 import { BrandFonts, readColors } from "@/lib/brand-kit";
 import type { GuideStrength } from "@/lib/campaign";
-import { LIMITS } from "../limits";
+import { generationLimitMessage, LIMITS } from "../limits";
 import { brandsRepo, type BrandRow } from "../repositories/brands";
 import { campaignsRepo, type CampaignRow } from "../repositories/campaigns";
 import { productsRepo, type ProductRow } from "../repositories/products";
@@ -28,6 +28,9 @@ import type { Db } from "../db";
 
 export type GenerationDeps = {
   db?: Db;
+  /** Overrides the app-wide limits (tests). */
+  limits?: { perHour: number; perDay: number };
+  now?: () => Date;
   writeCopy: (args: { system: string; prompt: string }) => Promise<AdCopy>;
   generateImage: typeof generateSceneImage;
   fetchPhoto: (url: string) => Promise<Buffer>;
@@ -137,6 +140,18 @@ export async function produceVariant(
   }
 }
 
+/** Refuses before any model call when the app-wide limit is reached (RateLimitError → "Demo limit reached"). */
+async function checkLimit(deps: GenerationDeps): Promise<void> {
+  const now = (deps.now ?? (() => new Date()))().getTime();
+  const variants = variantsRepo(deps.db);
+  const [lastHour, lastDay] = await Promise.all([
+    variants.countCreatedSince(new Date(now - 60 * 60 * 1000)),
+    variants.countCreatedSince(new Date(now - 24 * 60 * 60 * 1000)),
+  ]);
+  const message = generationLimitMessage({ lastHour, lastDay }, deps.limits);
+  if (message) throw new RateLimitError(message);
+}
+
 async function loadGuide(campaign: CampaignRow, db?: Db) {
   if (!campaign.guide_asset_id) return null;
   const asset = await assetsRepo(db).getById(campaign.guide_asset_id);
@@ -167,6 +182,7 @@ export async function generateAds(brandId: string, campaignId: string, deps: Gen
 
   const products = await productsRepo(deps.db).getByIds(await campaignsRepo(deps.db).productIds(campaign.id));
   if (products.length === 0) throw new PreconditionError("This campaign has no products");
+  await checkLimit(deps);
 
   const copy = await deps.writeCopy({
     system: copySystemPrompt(),
@@ -247,6 +263,7 @@ export async function regenerateVariant(
   if (siblings.some((v) => v.status === "generating" && Date.now() - new Date(v.created_at).getTime() < STUCK_AFTER_MS)) {
     throw new PreconditionError("This ad is already generating");
   }
+  await checkLimit(deps);
 
   let guide: RunContext["guide"] = null;
   if (options.guideAssetId) {

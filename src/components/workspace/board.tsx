@@ -1,10 +1,11 @@
 "use client";
 
 import { useState } from "react";
-import { PlusIcon, SearchIcon } from "lucide-react";
+import { DownloadIcon, PlusIcon, SearchIcon } from "lucide-react";
 import { useBrandKit } from "@/hooks/use-brand-kit";
 import { useCampaigns } from "@/hooks/use-campaigns";
 import { useProducts } from "@/hooks/use-products";
+import { useBoard } from "@/hooks/use-board";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -40,6 +41,9 @@ export function Board({
   const { data: campaigns = [] } = useCampaigns(brandId);
   const selected = campaigns.find((c) => c.id === campaignId) ?? campaigns[0] ?? null;
   const [openAdId, setOpenAdId] = useState<string | null>(null);
+  const boardCampaignId = campaignId ?? selected?.id ?? null;
+  const { data: board } = useBoard(brandId, boardCampaignId);
+  const approvedCount = (board?.ads ?? []).filter((a) => a.variants.some((v) => v.status === "approved")).length;
   if (!kit) return <section aria-label="Board" className="animate-pulse bg-muted/20" />;
   const host = new URL(kit.storeUrl).hostname;
   return (
@@ -66,6 +70,13 @@ export function Board({
                   ))}
                 </SelectContent>
               </Select>
+            ) : null}
+            {approvedCount > 0 && boardCampaignId ? (
+              <Button asChild size="sm">
+                <a href={`/api/brands/${brandId}/export?campaign=${boardCampaignId}`} download>
+                  <DownloadIcon /> Download approved ({approvedCount})
+                </a>
+              </Button>
             ) : null}
             <Button type="button" variant="outline" size="sm" onClick={() => onAsk("Set up a new campaign")}>
               <PlusIcon /> New campaign
