@@ -1,0 +1,148 @@
+// Test cases 14, 15 and 34 (Technical Design section 8). Outside services are replaced by the real
+// responses saved in probes T3–T5; the database and Storage are the local Supabase.
+import { afterAll, describe, expect, it } from "vitest";
+import sharp from "sharp";
+import type { BrandingProfile, ProductProfile } from "@mendable/firecrawl-js";
+import loopyFeed from "../fixtures/shopify-loopycases-page1.json";
+import loopyHome from "../fixtures/firecrawl-loopycases-home.json";
+import ruggableHome from "../fixtures/firecrawl-ruggable-home.json";
+import ruggableProduct from "../fixtures/firecrawl-ruggable-product.json";
+import type { Db } from "@/server/db";
+import { ExternalServiceError, RateLimitError } from "@/lib/errors";
+import { parseFeedPage } from "@/server/clients/shopify";
+import { toBrandingResult, toCatalogProductFromPage } from "@/server/clients/firecrawl";
+import { researchStore, type ResearchDeps } from "@/server/services/research";
+import { startBrand } from "@/server/services/brand";
+import { brandsRepo } from "@/server/repositories/brands";
+import { productsRepo } from "@/server/repositories/products";
+import { assetsRepo } from "@/server/repositories/assets";
+import { secretClient } from "./supabase";
+
+const db = secretClient() as unknown as Db;
+const created: string[] = [];
+afterAll(async () => {
+  if (created.length) await db.from("brands").delete().in("id", created);
+});
+
+const tag = () => crypto.randomUUID().slice(0, 8);
+const pngLogo = sharp({ create: { width: 40, height: 20, channels: 3, background: "#8FE8B3" } }).png().toBuffer();
+
+const baseDeps = (overrides: Partial<ResearchDeps>): ResearchDeps => ({
+  db,
+  fetchCatalog: async (storeUrl) => ({ products: parseFeedPage(storeUrl, loopyFeed).products, pages: 1 }),
+  getBranding: async () => toBrandingResult({ branding: loopyHome.branding as unknown as BrandingProfile, markdown: loopyHome.markdown }),
+  readProduct: async () => null,
+  fetchBytes: async () => ({ bytes: await pngLogo, contentType: "image/png" }),
+  inferVoice: async () => ({
+    name: "Loopy Cases",
+    voice: "playful, giftable, a little extra",
+    valueProp: "cases you'll want to show off",
+    audience: "Gen Z and millennial women who treat a case as an accessory",
+  }),
+  ...overrides,
+});
+
+describe("researchStore with a Shopify feed (14)", () => {
+  it("saves the catalog, the brand kit and the logo, then waits for confirmation", async () => {
+    const { brand } = await startBrand(`https://loopy-${tag()}.example`, { db, limitPerHour: 10_000 });
+    created.push(brand.id);
+    const summary = await researchStore(brand.id, baseDeps({}));
+
+    expect(summary).toMatchObject({ productSource: "shopify", productCount: 25, logoFound: true, needsProductLinks: false });
+    const saved = await brandsRepo(db).getById(brand.id);
+    expect(saved.research_status).toBe("needs_confirmation");
+    expect(saved.voice).toBe("playful, giftable, a little extra");
+    expect(saved.colors).toEqual(expect.arrayContaining([{ role: "primary", hex: "#8FE8B3" }]));
+    expect(saved.logo_asset_id).not.toBeNull();
+    const [logo] = await assetsRepo(db).listByBrand(brand.id, "logo");
+    expect(logo.storage_path).toBe(`${brand.id}/logo.png`);
+    expect(await productsRepo(db).countByBrand(brand.id)).toBe(25);
+  });
+
+  it("degrades when Firecrawl fails: products saved, brand kit fields empty to fill in", async () => {
+    const { brand } = await startBrand(`https://nobrand-${tag()}.example`, { db, limitPerHour: 10_000 });
+    created.push(brand.id);
+    const summary = await researchStore(
+      brand.id,
+      baseDeps({
+        getBranding: async () => {
+          throw new ExternalServiceError("firecrawl", "scrape_failed", "timeout", true);
+        },
+        inferVoice: async () => {
+          throw new Error("no text to read");
+        },
+      }),
+    );
+    expect(summary).toMatchObject({ brandingFailed: true, productCount: 25, logoFound: false });
+    const saved = await brandsRepo(db).getById(brand.id);
+    expect(saved.research_status).toBe("needs_confirmation");
+    expect(saved.voice).toBeNull();
+  });
+});
+
+describe("researchStore without a feed (15)", () => {
+  it("reads product pages linked from the homepage and saves them with source = page", async () => {
+    const { brand } = await startBrand(`https://ruggable-${tag()}.example`, { db, limitPerHour: 10_000 });
+    created.push(brand.id);
+    const visited: string[] = [];
+    const summary = await researchStore(
+      brand.id,
+      baseDeps({
+        fetchCatalog: async () => {
+          throw new ExternalServiceError("shopify", "no_feed", "HTTP 404");
+        },
+        getBranding: async () =>
+          toBrandingResult({
+            branding: ruggableHome.branding as unknown as BrandingProfile,
+            // Links in the fixture point at ruggable.com; rewrite them to this test's store host.
+            markdown: ruggableHome.markdown.replaceAll("https://ruggable.com", brand.store_url),
+          }),
+        readProduct: async (url) => {
+          visited.push(url);
+          const row = toCatalogProductFromPage(url, ruggableProduct.product as unknown as ProductProfile);
+          return row && { ...row, external_id: url, url };
+        },
+      }),
+    );
+    expect(visited.length).toBeGreaterThan(0);
+    expect(visited.length).toBeLessThanOrEqual(10);
+    expect(summary.productSource).toBe("page");
+    const products = await productsRepo(db).listByBrand(brand.id);
+    expect(products.length).toBe(visited.length);
+    expect(products.every((p) => p.source === "page")).toBe(true);
+    expect(summary.logoFound).toBe(true); // Ruggable's inline SVG logo, converted to PNG
+  });
+
+  it("asks for product links when neither the feed nor product pages work", async () => {
+    const { brand } = await startBrand(`https://blocked-${tag()}.example`, { db, limitPerHour: 10_000 });
+    created.push(brand.id);
+    const summary = await researchStore(
+      brand.id,
+      baseDeps({
+        fetchCatalog: async () => {
+          throw new ExternalServiceError("shopify", "no_feed", "HTTP 403");
+        },
+        getBranding: async () => toBrandingResult({ branding: undefined, markdown: "" }),
+      }),
+    );
+    expect(summary).toMatchObject({ productSource: "none", productCount: 0, needsProductLinks: true });
+  });
+});
+
+describe("new-store limit (34)", () => {
+  it("refuses a new store over the hourly limit, but pasting an existing store still opens it", async () => {
+    const since = new Date(Date.now() - 60 * 60 * 1000);
+    const already = await brandsRepo(db).countCreatedSince(since);
+    const limit = already + 1;
+
+    const first = await startBrand(`https://limit-${tag()}.example`, { db, limitPerHour: limit });
+    created.push(first.brand.id);
+    expect(first.existed).toBe(false);
+
+    await expect(startBrand(`https://limit-${tag()}.example`, { db, limitPerHour: limit })).rejects.toBeInstanceOf(RateLimitError);
+
+    const again = await startBrand(`www.${new URL(first.brand.store_url).hostname}/products/x`, { db, limitPerHour: limit });
+    expect(again).toMatchObject({ existed: true });
+    expect(again.brand.id).toBe(first.brand.id);
+  });
+});

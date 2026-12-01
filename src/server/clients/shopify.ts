@@ -165,3 +165,15 @@ export async function fetchCatalog(
   }
   return { products, pages };
 }
+
+/** One cheap request to see whether a store serves its feed from wherever this code runs. */
+export async function probeFeed(storeUrl: string): Promise<{ store: string; status: number | null; feed: boolean; error?: string }> {
+  try {
+    const response = await fetchUntrusted(`${storeUrl}/products.json?limit=1`, 15_000);
+    const feed = response.ok && (response.headers.get("content-type") ?? "").includes("json");
+    await response.body?.cancel();
+    return { store: storeUrl, status: response.status, feed };
+  } catch (error) {
+    return { store: storeUrl, status: null, feed: false, error: error instanceof Error ? error.message : String(error) };
+  }
+}

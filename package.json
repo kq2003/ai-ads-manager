@@ -13,7 +13,8 @@
     "typecheck": "next typegen && tsc --noEmit",
     "test": "vitest run --project unit --passWithNoTests",
     "test:integration": "vitest run --project integration",
-    "db:types": "supabase gen types typescript --remote --schema public > src/lib/database.types.ts"
+    "db:types": "supabase gen types typescript --remote --schema public > src/lib/database.types.ts",
+    "test:integration:local": "scripts/with-local-supabase.sh vitest run --project integration"
   },
   "dependencies": {
     "@mendable/firecrawl-js": "^4.57.0",
