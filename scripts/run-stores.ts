@@ -16,7 +16,6 @@ import { listProducts, researchStore } from "../src/server/services/research";
 import { saveCampaign } from "../src/server/services/campaign";
 import { defaultGenerationDeps, generateAds, regenerateVariant } from "../src/server/services/generation";
 import { getBoard } from "../src/server/services/review";
-import { storageClient } from "../src/server/clients/storage";
 import { brandsRepo } from "../src/server/repositories/brands";
 
 const FEEDBACK = "brighter light, make the product bigger";
@@ -71,19 +70,24 @@ async function runStore(store: string, outDir: string) {
   result.ads = after.ads.map((a) => ({ product: a.productTitle, angle: a.angle, variants: a.variants.map((v) => ({ v: v.version, status: v.status, headline: v.headline, feedback: v.feedback, error: v.error })) }));
   result.seconds = Math.round((Date.now() - started) / 1000);
 
-  // Side by side: the 4 ads' v1, then the regenerated ad's v1 and v2.
-  const storage = storageClient();
+  // Side by side: each ad's variants (the regenerated ad shows v1 and v2).
   const paths = after.ads.flatMap((a) => a.variants.filter((v) => v.imageUrl).map((v) => ({ url: v.imageUrl!, label: `${a.productTitle} v${v.version}` })));
-  const tiles = await Promise.all(
-    paths.map(async (p) => sharp(Buffer.from(await (await fetch(p.url)).arrayBuffer())).resize(360, 640).png().toBuffer()),
-  );
+  // A failed download only drops that image from the strip, not the store's paid-for results.
+  const tiles = (
+    await Promise.all(
+      paths.map(async (p) => {
+        const res = await fetch(p.url).catch(() => null);
+        if (!res?.ok) return null;
+        return sharp(Buffer.from(await res.arrayBuffer())).resize(360, 640).png().toBuffer().catch(() => null);
+      }),
+    )
+  ).filter((t): t is NonNullable<typeof t> => t !== null);
   if (tiles.length) {
     await sharp({ create: { width: 370 * tiles.length - 10, height: 640, channels: 3, background: "#ffffff" } })
       .composite(tiles.map((t, i) => ({ input: t, left: i * 370, top: 0 })))
       .jpeg({ quality: 80 })
       .toFile(path.join(outDir, `${new URL(kit.storeUrl).hostname}.jpg`));
   }
-  void storage;
   return result;
 }
 

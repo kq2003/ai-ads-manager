@@ -2,7 +2,7 @@ import "server-only";
 import sharp from "sharp";
 import { z } from "zod";
 import { ExternalServiceError, NotFoundError, PreconditionError, RateLimitError, ValidationError } from "@/lib/errors";
-import { AdCopy, AdCopyDraft, MAX_HEADLINE_WORDS, wordCount, type VariantDataPart, type VariantStatus, type VariantView } from "@/lib/ads";
+import { AdCopy, AdCopyDraft, headlineFits, MAX_HEADLINE_CHARS, MAX_HEADLINE_WORDS, type VariantDataPart, type VariantStatus, type VariantView } from "@/lib/ads";
 import { BrandFonts, readColors } from "@/lib/brand-kit";
 import type { GuideStrength } from "@/lib/campaign";
 import { generationLimitMessage, LIMITS } from "../limits";
@@ -40,7 +40,7 @@ export type GenerationDeps = {
 };
 
 /**
- * Shortens headlines over 6 words (up to 2 tries) instead of failing the whole batch. The 5-store
+ * Shortens headlines over 6 words or 48 characters (up to 2 tries) instead of failing the whole batch. The 5-store
  * run showed the model writing 7–8 words for about half of Death Wish Coffee's batches.
  */
 export async function enforceHeadlineLength(
@@ -49,7 +49,7 @@ export async function enforceHeadlineLength(
 ): Promise<AdCopy> {
   const ads = draft.ads.map((a) => ({ ...a }));
   for (let attempt = 0; attempt < 2; attempt++) {
-    const long = ads.map((a, i) => ({ i, headline: a.headline })).filter((a) => wordCount(a.headline) > MAX_HEADLINE_WORDS);
+    const long = ads.map((a, i) => ({ i, headline: a.headline })).filter((a) => !headlineFits(a.headline));
     if (long.length === 0) break;
     const shorter = await shorten(long.map((a) => a.headline));
     long.forEach((a, k) => {
@@ -58,7 +58,12 @@ export async function enforceHeadlineLength(
   }
   const checked = AdCopy.safeParse({ ads });
   if (!checked.success) {
-    throw new ExternalServiceError("gateway", "copy_invalid", "The model kept writing headlines over 6 words; try again", true);
+    throw new ExternalServiceError(
+      "gateway",
+      "copy_invalid",
+      `The model kept writing headlines over ${MAX_HEADLINE_WORDS} words or ${MAX_HEADLINE_CHARS} characters; try again`,
+      true,
+    );
   }
   return checked.data;
 }
@@ -68,7 +73,7 @@ export const defaultGenerationDeps: GenerationDeps = {
     enforceHeadlineLength(await generateStructured({ schema: AdCopyDraft, system, prompt }), async (headlines) => {
       const { headlines: shorter } = await generateStructured({
         schema: z.object({ headlines: z.array(z.string()).length(headlines.length) }),
-        system: `Shorten each ad headline to at most ${MAX_HEADLINE_WORDS} words. Keep its meaning, its brand voice and any product name. No hashtags, emoji or quotation marks.`,
+        system: `Shorten each ad headline to at most ${MAX_HEADLINE_WORDS} words and ${MAX_HEADLINE_CHARS} characters. Keep its meaning, its brand voice and any product name. No hashtags, emoji or quotation marks.`,
         prompt: headlines.map((h, i) => `${i + 1}. ${h}`).join("\n"),
       });
       return shorter;
@@ -223,6 +228,7 @@ export async function generateAds(brandId: string, campaignId: string, deps: Gen
       brand: { name: brand.name, voice: brand.voice, valueProp: brand.value_prop, audience: brand.audience },
       campaign: { name: campaign.name, goal: campaign.goal, offer: campaign.offer, cta: campaign.cta },
       products: products.map((p) => ({ id: p.id, title: p.title, description: p.description, price: p.price, onSale: isOnSale(p.price, p.compare_at_price) })),
+      today: (deps.now ?? (() => new Date()))(),
     }),
   });
   // The model must only use the campaign's products; anything else falls back to them in order.
