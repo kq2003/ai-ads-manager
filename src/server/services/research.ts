@@ -13,7 +13,7 @@ import { getBranding, productLinks, readProduct, type BrandingResult } from "../
 import { fetchBytes } from "../clients/http";
 import { generateStructured } from "../clients/gateway";
 import { storageClient } from "../clients/storage";
-import { brandsRepo } from "../repositories/brands";
+import { brandsRepo, type BrandRow } from "../repositories/brands";
 import { productsRepo, type ProductRow } from "../repositories/products";
 import { assetsRepo } from "../repositories/assets";
 
@@ -129,6 +129,19 @@ export async function researchStore(brandId: string, deps: ResearchDeps = defaul
   const brands = brandsRepo(deps.db);
   const brand = await brands.getById(brandId);
   await brands.update(brandId, { research_status: "researching" });
+  try {
+    return await runResearch(brand, deps);
+  } catch (error) {
+    // Don't leave the brand "researching" forever: the board shows "research failed" and the agent
+    // can offer to try again.
+    await brands.update(brandId, { research_status: "failed" }).catch(() => undefined);
+    throw error;
+  }
+}
+
+async function runResearch(brand: BrandRow, deps: ResearchDeps): Promise<ResearchSummary> {
+  const brands = brandsRepo(deps.db);
+  const brandId = brand.id;
 
   const startedAt = new Date().toISOString();
   const [catalogResult, brandingResult, currencyResult] = await Promise.allSettled([

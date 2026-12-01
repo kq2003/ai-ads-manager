@@ -171,3 +171,13 @@ describe("research saves what the brand kit card needs, and archives products th
     expect(count).toBe(all.length - 10);
   });
 });
+
+describe("researchStore failure", () => {
+  it("marks the brand failed instead of leaving it researching", async () => {
+    const { brand } = await startBrand(`fail-${tag()}.example`, { db, limitPerHour: 1000 });
+    created.push(brand.id);
+    const boom = new Error("database hiccup");
+    await expect(researchStore(brand.id, baseDeps({ fetchCatalog: async () => Promise.reject(boom) }))).rejects.toBe(boom);
+    expect((await brandsRepo(db).getById(brand.id)).research_status).toBe("failed");
+  });
+});
