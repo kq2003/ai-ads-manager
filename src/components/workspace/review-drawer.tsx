@@ -13,6 +13,8 @@ import { Label } from "@/components/ui/label";
 import { Sheet, SheetContent, SheetDescription, SheetHeader, SheetTitle } from "@/components/ui/sheet";
 import { Textarea } from "@/components/ui/textarea";
 import type { AskFn } from "./workspace";
+import { GuideUpload } from "./campaign-card";
+import { GUIDE_STRENGTHS, type GuideStrength } from "@/lib/campaign";
 
 // The review drawer (Product & UX Design, steps 6–8): one ad up close. Text edits re-render over the
 // stored scene (editVariantText); Regenerate sends a chat message so the agent calls
@@ -104,7 +106,7 @@ function DrawerBody({ brandId, campaignId, ad, onAsk }: { brandId: string; campa
               <StatusButtons brandId={brandId} campaignId={campaignId} variant={variant} />
             </>
           )}
-          <FeedbackBox variant={variant} onAsk={onAsk} busy={ad.variants.some((v) => v.status === "generating")} />
+          <FeedbackBox brandId={brandId} variant={variant} onAsk={onAsk} busy={ad.variants.some((v) => v.status === "generating")} />
         </div>
       </div>
     </>
@@ -259,9 +261,11 @@ function FailedActions({ variant, onAsk }: { variant: VariantView; onAsk: AskFn 
   );
 }
 
-function FeedbackBox({ variant, onAsk, busy }: { variant: VariantView; onAsk: AskFn; busy: boolean }) {
+function FeedbackBox({ brandId, variant, onAsk, busy }: { brandId: string; variant: VariantView; onAsk: AskFn; busy: boolean }) {
   const [feedback, setFeedback] = useState("");
   const [notSent, setNotSent] = useState<string | null>(null);
+  const [guide, setGuide] = useState<{ id: string; url: string | null } | null>(null);
+  const [strength, setStrength] = useState<GuideStrength>("balanced");
   const add = (chip: string) => setFeedback((f) => (f.trim() ? `${f.trim().replace(/[.,]$/, "")}, ${chip.toLowerCase()}` : chip));
   return (
     <div className="flex flex-col gap-2 border-t pt-4">
@@ -280,13 +284,35 @@ function FeedbackBox({ variant, onAsk, busy }: { variant: VariantView; onAsk: As
           </Button>
         ))}
       </div>
+      <div className="flex flex-wrap items-center gap-2 text-sm">
+        <span className="text-muted-foreground">Guide image (optional):</span>
+        {guide?.url ? (
+          // eslint-disable-next-line @next/next/no-img-element -- signed Storage URL
+          <img src={guide.url} alt="Guide image" className="h-10 rounded border object-cover" />
+        ) : null}
+        <GuideUpload brandId={brandId} onUploaded={setGuide} onError={setNotSent} />
+        {guide ? (
+          <div role="radiogroup" aria-label="Guide image influence" className="flex gap-2">
+            {GUIDE_STRENGTHS.map((s) => (
+              <label key={s} className="flex items-center gap-1 capitalize">
+                <input type="radio" name="regen-strength" checked={strength === s} onChange={() => setStrength(s)} />
+                {s}
+              </label>
+            ))}
+          </div>
+        ) : null}
+      </div>
       <div>
         <Button
           type="button"
           disabled={!feedback.trim() || busy}
           onClick={() => {
-            const result = onAsk(`Regenerate variant ${variant.id} (v${variant.version}, "${variant.headline}") with this feedback: ${feedback.trim()}`);
-            if (result.sent) setFeedback("");
+            const guideNote = guide ? ` Use guide image ${guide.id} (${strength}).` : "";
+            const result = onAsk(`Regenerate variant ${variant.id} (v${variant.version}, "${variant.headline}") with this feedback: ${feedback.trim()}${guideNote}`);
+            if (result.sent) {
+              setFeedback("");
+              setGuide(null);
+            }
             setNotSent(result.sent ? null : result.reason);
           }}
         >

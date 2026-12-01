@@ -33,6 +33,11 @@ export function scenePrompt(args: { productTitle: string; angle: string; guide: 
   return lines.join("\n");
 }
 
+/** The line telling the model how to use a guide image (image 2), for a guide added on Regenerate. */
+export function guidePromptLine(strength: GuideStrength): string {
+  return GUIDE_WORDING[strength];
+}
+
 /** Feedback on a variant is added to its prompt without dropping the product-fidelity lines (test 8, PR 8). */
 export function feedbackPrompt(previousPrompt: string, feedback: string): string {
   return `${previousPrompt}\nChanges requested by the marketer for this version (follow them, but keep the product exactly as in image 1): ${feedback.trim()}`;

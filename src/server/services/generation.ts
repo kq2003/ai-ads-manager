@@ -15,7 +15,7 @@ import { storageClient } from "../clients/storage";
 import { fetchBytes } from "../clients/http";
 import { generateSceneImage, generateStructured, IMAGE_MODEL } from "../clients/gateway";
 import { isOnSale } from "../clients/shopify";
-import { copyPrompt, copySystemPrompt, feedbackPrompt, scenePrompt } from "../generation/prompts";
+import { copyPrompt, copySystemPrompt, feedbackPrompt, guidePromptLine, scenePrompt } from "../generation/prompts";
 import { loadBrandFonts } from "../render/fonts";
 import { renderVariant, type RenderInput } from "../render/render";
 import type { Db } from "../db";
@@ -256,7 +256,9 @@ export async function regenerateVariant(
   } else {
     guide = await loadGuide(campaign, deps.db);
   }
-  const base = variant.prompt ?? scenePrompt({ productTitle: product.title, angle: ad.angle, guide: guide?.strength ?? null });
+  let base = variant.prompt ?? scenePrompt({ productTitle: product.title, angle: ad.angle, guide: guide?.strength ?? null });
+  // A guide image added on this Regenerate: tell the model how to use image 2.
+  if (options.guideAssetId && guide) base = `${base}\n${guidePromptLine(guide.strength)}`;
   const prompt = feedback ? feedbackPrompt(base, feedback) : base;
 
   const next = await variantsRepo(deps.db).insert({

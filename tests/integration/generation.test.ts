@@ -10,6 +10,7 @@ import type { AdCopy, VariantDataPart } from "@/lib/ads";
 import { editVariantText, generateAds, regenerateVariant, type GenerationDeps } from "@/server/services/generation";
 import { getBoard, setVariantStatus } from "@/server/services/review";
 import { brandsRepo } from "@/server/repositories/brands";
+import { uploadAsset } from "@/server/services/brand";
 import { productsRepo } from "@/server/repositories/products";
 import { campaignsRepo } from "@/server/repositories/campaigns";
 import { storageClient } from "@/server/clients/storage";
@@ -200,6 +201,23 @@ describe("regenerateVariant, editVariantText and setVariantStatus", () => {
     ]);
     const rejected = await setVariantStatus(brand.id, v2, "rejected", db);
     expect(rejected.find((v) => v.id === v2)?.status).toBe("rejected");
+  });
+
+  it("regenerateVariant sends a guide image the user uploaded as the second reference image", async () => {
+    const { brand, products, board } = await generated();
+    const guidePng = await sharp({ create: { width: 300, height: 500, channels: 3, background: "#203040" } }).png().toBuffer();
+    const guide = await uploadAsset(brand.id, "guide_image", { name: "mood.png", type: "image/png", bytes: guidePng }, db);
+    const calls: { images: number; prompt: string }[] = [];
+    const deps = fakeDeps(products, {
+      generateImage: async ({ images, prompt }) => {
+        calls.push({ images: images.length, prompt });
+        return { bytes: await scene, mediaType: "image/png", model: "fake-image-model" };
+      },
+    });
+    await regenerateVariant(brand.id, board.ads[0].variants[0].id, { feedback: "moodier", guideAssetId: guide.id, guideStrength: "close" }, deps);
+    expect(calls).toEqual([expect.objectContaining({ images: 2 })]);
+    expect(calls[0].prompt).toContain("Image 2 is a layout reference");
+    expect(calls[0].prompt).toContain("moodier");
   });
 
   it("refuses another brand's variant and feedback over 500 characters", async () => {
