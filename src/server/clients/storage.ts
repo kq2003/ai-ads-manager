@@ -19,6 +19,12 @@ export function storageClient(db: Db = serverDb()) {
       return db.storage.from("ads").getPublicUrl(path).data.publicUrl;
     },
 
+    /** A short-lived URL for a file in the private assets bucket (the brand kit card's logo previews). */
+    async signedUrl(path: string, expiresInSeconds = 3600): Promise<string | null> {
+      const { data, error } = await db.storage.from("assets").createSignedUrl(path, expiresInSeconds);
+      return error || !data ? null : data.signedUrl;
+    },
+
     async download(bucket: Bucket, path: string): Promise<Buffer> {
       const { data, error } = await db.storage.from(bucket).download(path);
       if (error || !data) throw new ExternalServiceError("storage", "download_failed", `Download of ${bucket}/${path} failed`, true);
