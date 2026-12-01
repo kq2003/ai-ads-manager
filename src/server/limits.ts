@@ -19,10 +19,24 @@ export const LIMITS = {
  * created in the window (Technical Design section 7; test 12). Returns the refusal message, or null.
  */
 export function generationLimitMessage(
-  counts: { lastHour: number; lastDay: number },
-  limits: { perHour: number; perDay: number } = { perHour: LIMITS.generationsPerHour, perDay: LIMITS.generationsPerDay },
+  counts: { lastHour: number; lastDay: number; adding?: number },
+  limits: { perHour: number; perDay: number } = generationLimits(),
 ): string | null {
-  if (counts.lastHour >= limits.perHour) return "Demo limit reached for this hour. Existing ads stay viewable; try again later.";
-  if (counts.lastDay >= limits.perDay) return "Demo limit reached for today. Existing ads stay viewable; try again tomorrow.";
+  // Counts the rows this run is about to add, so a 4-ad run at 37 doesn't end at 41 (review finding).
+  const adding = counts.adding ?? 1;
+  if (counts.lastHour + adding > limits.perHour) return "Demo limit reached for this hour. Existing ads stay viewable; try again later.";
+  if (counts.lastDay + adding > limits.perDay) return "Demo limit reached for the last 24 hours. Existing ads stay viewable; try again later.";
   return null;
+}
+
+/**
+ * The limits in force. GENERATIONS_PER_HOUR / GENERATIONS_PER_DAY override them for local runs and
+ * end-to-end tests, which share one local database with the integration tests.
+ */
+export function generationLimits(): { perHour: number; perDay: number } {
+  const read = (name: string, fallback: number) => {
+    const value = Number(process.env[name]);
+    return Number.isFinite(value) && value > 0 ? value : fallback;
+  };
+  return { perHour: read("GENERATIONS_PER_HOUR", LIMITS.generationsPerHour), perDay: read("GENERATIONS_PER_DAY", LIMITS.generationsPerDay) };
 }

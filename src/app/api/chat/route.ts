@@ -10,11 +10,11 @@ import {
   type UIMessage,
 } from "ai";
 import { z } from "zod";
-import { httpStatusFor } from "@/lib/errors";
+import { AppError, httpStatusFor } from "@/lib/errors";
 import { mergeIncoming, responseMessageId } from "@/lib/chat";
 import { TEXT_MODEL } from "@/server/clients/gateway";
 import { getBrand } from "@/server/services/brand";
-import { loadHistory, saveMessages } from "@/server/services/chat";
+import { checkIncoming, loadHistory, saveMessages } from "@/server/services/chat";
 import { buildTools, type VariantEmitter } from "@/server/agent/tools";
 import { systemPrompt } from "@/server/agent/prompts";
 
@@ -43,8 +43,10 @@ export async function POST(request: Request) {
     // generateAds reports each variant as a data-variant part; connected to the writer in execute.
     const stream: VariantEmitter = { emit: () => {} };
     const tools = buildTools({ brandId, stream });
+    const history = await loadHistory(brandId);
+    await checkIncoming(brandId, incoming, history);
     // After a stop card, the incoming assistant message replaces its stored copy (R5 #7).
-    const messages = await validateUIMessages({ messages: mergeIncoming(await loadHistory(brandId), incoming), tools });
+    const messages = await validateUIMessages({ messages: mergeIncoming(history, incoming), tools });
     await saveMessages(brandId, [incoming]);
 
     const response = createUIMessageStream({
@@ -55,7 +57,9 @@ export async function POST(request: Request) {
         const result = streamText({
           model: TEXT_MODEL,
           system: systemPrompt(brand),
-          messages: await convertToModelMessages(messages),
+          // A tool call left without a result (e.g. a response cut off mid-step) is dropped instead
+          // of failing every later request for this brand.
+          messages: await convertToModelMessages(messages, { ignoreIncompleteToolCalls: true }),
           tools,
           stopWhen: isStepCount(12),
         });
@@ -71,11 +75,17 @@ export async function POST(request: Request) {
         return "The agent hit an error. Try sending your message again.";
       },
     });
-    return createUIMessageStreamResponse({ stream: response });
+    return createUIMessageStreamResponse({
+      stream: response,
+      // Read a copy of the stream on the server to the end, so a closed tab or a reload doesn't
+      // cancel it: onEnd then saves the finished message, not the part sent before the disconnect.
+      consumeSseStream: ({ stream: copy }) => copy.pipeTo(new WritableStream()).catch(() => undefined),
+    });
   } catch (error) {
     console.error("[chat]", error);
+    // Only our own typed errors carry a message meant for users; anything else stays in the logs.
     return Response.json(
-      { error: error instanceof Error ? error.name : "Error", message: error instanceof Error ? error.message : "Unknown error" },
+      { error: error instanceof AppError ? error.name : "Error", message: error instanceof AppError ? error.message : "Something went wrong on our side. Try again." },
       { status: httpStatusFor(error) },
     );
   }

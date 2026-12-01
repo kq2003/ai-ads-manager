@@ -25,6 +25,25 @@ type ToolPart = { type: string; toolCallId: string; state: string; input?: { not
 
 const STOP_CARDS = ["tool-confirmBrandKit", "tool-confirmCampaign"];
 
+/** True when the last step of the last assistant message includes a stop card. */
+function lastStepHasStopCard(messages: UIMessage[]): boolean {
+  const last = messages.at(-1);
+  if (last?.role !== "assistant") return false;
+  const lastStepStart = last.parts.map((p) => p.type).lastIndexOf("step-start");
+  return last.parts.slice(lastStepStart + 1).some((p) => STOP_CARDS.includes(p.type));
+}
+
+/** Request errors arrive as the response body; show its message, not raw JSON. */
+function readableError(error: Error): string {
+  try {
+    const body = JSON.parse(error.message) as { message?: string };
+    if (body.message) return body.message;
+  } catch {
+    // not JSON
+  }
+  return error.message || "Something went wrong. Send your message again.";
+}
+
 /** A stop card waiting for the user: a tool call with input but no result yet. */
 function waitingCard(messages: UIMessage[]): ToolPart | undefined {
   const last = messages.at(-1);
@@ -52,7 +71,9 @@ export function ChatPanel({
       api: "/api/chat",
       prepareSendMessagesRequest: ({ messages }) => ({ body: { brandId: brand.id, message: messages.at(-1) } }),
     }),
-    sendAutomaticallyWhen: lastAssistantMessageIsCompleteWithToolCalls,
+    // Continue automatically only after a stop card's result. Server tools already ran inside the
+    // request; resending for them (e.g. when the step limit ends on a tool step) would loop.
+    sendAutomaticallyWhen: ({ messages }) => lastAssistantMessageIsCompleteWithToolCalls({ messages }) && lastStepHasStopCard(messages),
     // Tiles fill in one by one: each data-variant part goes straight into the board's cache.
     onData: (part) => {
       if (part.type !== "data-variant") return;
@@ -114,6 +135,7 @@ export function ChatPanel({
                       <BrandKitCard
                         key={index}
                         brandId={brand.id}
+                        toolCallId={call.toolCallId}
                         note={call.input?.note}
                         onConfirmed={() => addToolOutput({ tool: "confirmBrandKit", toolCallId: call.toolCallId, output: { confirmed: true } })}
                       />
@@ -127,6 +149,7 @@ export function ChatPanel({
                       <CampaignCard
                         key={index}
                         brandId={brand.id}
+                        toolCallId={call.toolCallId}
                         suggestion={call.input ?? {}}
                         onConfirmed={(campaignId, productTitles) => {
                           onCampaignConfirmed(campaignId);
@@ -145,7 +168,7 @@ export function ChatPanel({
           ))}
           {error ? (
             <p role="alert" className="text-sm text-destructive">
-              {error.message || "Something went wrong. Send your message again."}
+              {readableError(error)}
             </p>
           ) : null}
         </ConversationContent>

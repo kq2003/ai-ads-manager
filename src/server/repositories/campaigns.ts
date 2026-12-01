@@ -8,18 +8,35 @@ export type CampaignRow = Tables<"campaigns">;
 
 export function campaignsRepo(db: Db = serverDb()) {
   return {
-    /** Inserts the campaign and its campaign_products rows. */
+    /**
+     * Inserts the campaign and its campaign_products rows. supabase-js has no transactions, so if the
+     * second insert fails the campaign row is deleted again: no campaign is left without products.
+     */
     async insertWithProducts(values: TablesInsert<"campaigns">, productIds: string[]): Promise<CampaignRow> {
       const campaign = unwrap<CampaignRow>(await db.from("campaigns").insert(values).select("*").single());
       if (productIds.length) {
-        unwrap(
-          await db
-            .from("campaign_products")
-            .insert(productIds.map((product_id) => ({ campaign_id: campaign.id, product_id })))
-            .select("campaign_id"),
-        );
+        try {
+          unwrap(
+            await db
+              .from("campaign_products")
+              .insert(productIds.map((product_id) => ({ campaign_id: campaign.id, product_id })))
+              .select("campaign_id"),
+          );
+        } catch (error) {
+          await db.from("campaigns").delete().eq("id", campaign.id);
+          throw error;
+        }
       }
       return campaign;
+    },
+
+    /** Product ids for several campaigns in one query (the campaign switcher). */
+    async productIdsFor(campaignIds: string[]): Promise<Map<string, string[]>> {
+      const map = new Map<string, string[]>(campaignIds.map((id) => [id, []]));
+      if (campaignIds.length === 0) return map;
+      const rows = unwrap(await db.from("campaign_products").select("campaign_id, product_id").in("campaign_id", campaignIds));
+      for (const r of rows) map.get(r.campaign_id)?.push(r.product_id);
+      return map;
     },
 
     async getById(id: string): Promise<CampaignRow> {

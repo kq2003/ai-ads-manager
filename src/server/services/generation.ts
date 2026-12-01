@@ -16,7 +16,7 @@ import { storageClient } from "../clients/storage";
 import { fetchBytes } from "../clients/http";
 import { generateSceneImage, generateStructured, IMAGE_MODEL } from "../clients/gateway";
 import { isOnSale } from "../clients/shopify";
-import { copyPrompt, copySystemPrompt, feedbackPrompt, guidePromptLine, scenePrompt } from "../generation/prompts";
+import { copyPrompt, copySystemPrompt, feedbackPrompt, scenePrompt } from "../generation/prompts";
 import { loadBrandFonts } from "../render/fonts";
 import { renderVariant, type RenderInput } from "../render/render";
 import type { Db } from "../db";
@@ -156,8 +156,16 @@ export async function produceVariant(
 ): Promise<VariantRow> {
   const { deps } = ctx;
   const storage = storageClient(deps.db);
-  const report = (row: VariantRow) =>
-    deps.onVariant?.({ ...toVariantView(row, ctx.campaign.id, storage.publicUrl), productTitle: product.title, angle: ad.angle });
+  // Reporting can't change what was stored: a throwing stream writer must not turn a saved draft
+  // into a failed row.
+  const report = (row: VariantRow) => {
+    try {
+      deps.onVariant?.({ ...toVariantView(row, ctx.campaign.id, storage.publicUrl), productTitle: product.title, angle: ad.angle });
+    } catch (error) {
+      console.error("[generation] onVariant failed", row.id, error);
+    }
+  };
+  let done: VariantRow;
   try {
     const photo = await productPhoto(product, deps);
     const image = await deps.generateImage({ images: [photo, ...(ctx.guide ? [ctx.guide.image] : [])], prompt });
@@ -166,27 +174,40 @@ export async function produceVariant(
     const scenePath = await storage.upload("ads", `${base}-scene.png`, scene, "image/png");
     const png = await renderVariant(scene, { ...ctx.kit, headline: variant.headline, cta: variant.cta, offer: ctx.campaign.offer });
     const imagePath = await storage.upload("ads", `${base}.png`, png, "image/png");
-    const done = await variantsRepo(deps.db).update(variant.id, { status: "draft", scene_path: scenePath, image_path: imagePath, model: image.model, error: null });
-    report(done);
-    return done;
+    done = await variantsRepo(deps.db).update(variant.id, { status: "draft", scene_path: scenePath, image_path: imagePath, model: image.model, error: null });
   } catch (error) {
     console.error("[generation] variant failed", variant.id, error);
     const message = error instanceof ExternalServiceError || error instanceof ValidationError ? error.message : "Didn't finish";
-    const failed = await variantsRepo(deps.db).update(variant.id, { status: "failed", error: message.slice(0, 300) });
-    report(failed);
-    return failed;
+    done = await variantsRepo(deps.db).update(variant.id, { status: "failed", error: message.slice(0, 300) });
+  }
+  report(done);
+  return done;
+}
+
+// Runs in progress in this server process, by campaign (generateAds) or ad (regenerateVariant).
+// The realistic double start, the model calling the tool twice in one step, happens inside one
+// request, so a process-level lock covers it; the "already generating" row check covers the rest.
+const running = new Set<string>();
+
+async function exclusive<T>(key: string, busyMessage: string, run: () => Promise<T>): Promise<T> {
+  if (running.has(key)) throw new PreconditionError(busyMessage);
+  running.add(key);
+  try {
+    return await run();
+  } finally {
+    running.delete(key);
   }
 }
 
 /** Refuses before any model call when the app-wide limit is reached (RateLimitError → "Demo limit reached"). */
-async function checkLimit(deps: GenerationDeps): Promise<void> {
+async function checkLimit(deps: GenerationDeps, adding: number): Promise<void> {
   const now = (deps.now ?? (() => new Date()))().getTime();
   const variants = variantsRepo(deps.db);
   const [lastHour, lastDay] = await Promise.all([
     variants.countCreatedSince(new Date(now - 60 * 60 * 1000)),
     variants.countCreatedSince(new Date(now - 24 * 60 * 60 * 1000)),
   ]);
-  const message = generationLimitMessage({ lastHour, lastDay }, deps.limits);
+  const message = generationLimitMessage({ lastHour, lastDay, adding }, deps.limits);
   if (message) throw new RateLimitError(message);
 }
 
@@ -201,6 +222,10 @@ export type GenerateAdsResult = { campaignId: string; ads: number; drafts: numbe
 
 /** generateAds (agent tool): 4 ads for a confirmed campaign. */
 export async function generateAds(brandId: string, campaignId: string, deps: GenerationDeps = defaultGenerationDeps): Promise<GenerateAdsResult> {
+  return exclusive(`campaign:${campaignId}`, "Already generating these ads", () => runGenerateAds(brandId, campaignId, deps));
+}
+
+async function runGenerateAds(brandId: string, campaignId: string, deps: GenerationDeps): Promise<GenerateAdsResult> {
   const brand = await brandsRepo(deps.db).getById(brandId);
   if (brand.research_status !== "ready") throw new PreconditionError("Confirm the brand kit before generating ads");
   let campaign: CampaignRow;
@@ -220,7 +245,11 @@ export async function generateAds(brandId: string, campaignId: string, deps: Gen
 
   const products = await productsRepo(deps.db).getByIds(await campaignsRepo(deps.db).productIds(campaign.id));
   if (products.length === 0) throw new PreconditionError("This campaign has no products");
-  await checkLimit(deps);
+  await checkLimit(deps, LIMITS.adsPerGeneration);
+  // Everything that can fail is loaded before any row is written, so a failure can't leave ads
+  // without variants (tiles stuck on "Generating…").
+  const kit = await loadRenderKit(brand, deps);
+  const guide = await loadGuide(campaign, deps.db);
 
   const copy = await deps.writeCopy({
     system: copySystemPrompt(),
@@ -238,8 +267,6 @@ export async function generateAds(brandId: string, campaignId: string, deps: Gen
   const ads = await adsRepo(deps.db).insertMany(
     plan.map((a) => ({ campaign_id: campaign.id, product_id: a.product.id, angle: a.angle, headline: a.headline, cta: a.cta })),
   );
-  const kit = await loadRenderKit(brand, deps);
-  const guide = await loadGuide(campaign, deps.db);
   const ctx: RunContext = { brand, campaign, kit, guide, deps };
   const storage = storageClient(deps.db);
 
@@ -257,7 +284,11 @@ export async function generateAds(brandId: string, campaignId: string, deps: Gen
         model: IMAGE_MODEL,
         status: "generating",
       });
-      deps.onVariant?.({ ...toVariantView(variant, campaign.id, storage.publicUrl), productTitle: product.title, angle: ad.angle });
+      try {
+        deps.onVariant?.({ ...toVariantView(variant, campaign.id, storage.publicUrl), productTitle: product.title, angle: ad.angle });
+      } catch (error) {
+        console.error("[generation] onVariant failed", variant.id, error);
+      }
       return produceVariant(ctx, ad, product, variant, prompt);
     }),
   );
@@ -277,9 +308,18 @@ async function loadForVariant(brandId: string, variantId: string, db?: Db) {
   const campaign = await campaignsRepo(db).getById(ad.campaign_id);
   if (campaign.brand_id !== brandId) throw new NotFoundError(`Variant ${variantId} not found`);
   const brand = await brandsRepo(db).getById(brandId);
-  const [product] = await productsRepo(db).getByIds([ad.product_id]);
-  if (!product) throw new PreconditionError("This ad's product is no longer in the catalog");
-  return { variant, ad, campaign, brand, product };
+  return { variant, ad, campaign, brand };
+}
+
+/** The feedback that led to this variant, oldest first (v2's, then v3's…), walking parent links. */
+function feedbackChain(variant: VariantRow, siblings: VariantRow[]): string[] {
+  const byId = new Map(siblings.map((v) => [v.id, v]));
+  const chain: string[] = [];
+  for (let v: VariantRow | undefined = variant; v; v = v.parent_variant_id ? byId.get(v.parent_variant_id) : undefined) {
+    if (v.feedback) chain.unshift(v.feedback);
+    if (chain.length > 20) break;
+  }
+  return chain;
 }
 
 export type RegenerateOptions = { feedback?: string | null; guideAssetId?: string | null; guideStrength?: GuideStrength | null };
@@ -294,7 +334,19 @@ export async function regenerateVariant(
   options: RegenerateOptions = {},
   deps: GenerationDeps = defaultGenerationDeps,
 ): Promise<{ variantId: string; version: number; status: string; error: string | null }> {
-  const { variant, ad, campaign, brand, product } = await loadForVariant(brandId, variantId, deps.db);
+  const { ad } = await loadForVariant(brandId, variantId, deps.db);
+  return exclusive(`ad:${ad.id}`, "This ad is already generating", () => runRegenerate(brandId, variantId, options, deps));
+}
+
+async function runRegenerate(
+  brandId: string,
+  variantId: string,
+  options: RegenerateOptions,
+  deps: GenerationDeps,
+): Promise<{ variantId: string; version: number; status: string; error: string | null }> {
+  const { variant, ad, campaign, brand } = await loadForVariant(brandId, variantId, deps.db);
+  const [product] = await productsRepo(deps.db).getByIds([ad.product_id]);
+  if (!product) throw new PreconditionError("This ad's product is no longer in the catalog");
   if (brand.research_status !== "ready") throw new PreconditionError("Confirm the brand kit before generating ads");
   const feedback = options.feedback?.trim() || null;
   if (feedback && feedback.length > LIMITS.feedbackChars) throw new ValidationError(`Feedback can be at most ${LIMITS.feedbackChars} characters`);
@@ -302,36 +354,51 @@ export async function regenerateVariant(
   if (siblings.some((v) => v.status === "generating" && Date.now() - new Date(v.created_at).getTime() < STUCK_AFTER_MS)) {
     throw new PreconditionError("This ad is already generating");
   }
-  await checkLimit(deps);
+  await checkLimit(deps, 1);
 
   let guide: RunContext["guide"] = null;
   if (options.guideAssetId) {
     const asset = await assetsRepo(deps.db).getById(options.guideAssetId);
-    if (asset.brand_id !== brandId || asset.kind !== "guide_image") throw new ValidationError("That guide image belongs to another brand");
+    if (asset.brand_id !== brandId) throw new ValidationError("That guide image belongs to another brand");
+    if (asset.kind !== "guide_image") throw new ValidationError("That file isn't a guide image");
     guide = { image: await storageClient(deps.db).download("assets", asset.storage_path), strength: options.guideStrength ?? "balanced" };
   } else {
     guide = await loadGuide(campaign, deps.db);
   }
-  let base = variant.prompt ?? scenePrompt({ productTitle: product.title, angle: ad.angle, guide: guide?.strength ?? null });
-  // A guide image added on this Regenerate: tell the model how to use image 2.
-  if (options.guideAssetId && guide) base = `${base}\n${guidePromptLine(guide.strength)}`;
-  const prompt = feedback ? feedbackPrompt(base, feedback) : base;
+  // Rebuilt every time from the template, the guide actually sent now, and the feedback history,
+  // so an old guide line never refers to an image 2 that isn't sent (review finding).
+  const history = [...feedbackChain(variant, siblings), ...(feedback ? [feedback] : [])];
+  const prompt = history.reduce(
+    (text, note) => feedbackPrompt(text, note),
+    scenePrompt({ productTitle: product.title, angle: ad.angle, guide: guide?.strength ?? null }),
+  );
+  // Loaded before the row exists, so a failure here can't leave it stuck on "generating".
+  const kit = await loadRenderKit(brand, deps);
 
-  const next = await variantsRepo(deps.db).insert({
-    ad_id: ad.id,
-    parent_variant_id: variant.id,
-    version: (await variantsRepo(deps.db).latestVersion(ad.id)) + 1,
-    headline: variant.headline,
-    cta: variant.cta,
-    text_mode: variant.text_mode,
-    prompt,
-    model: IMAGE_MODEL,
-    feedback,
-    status: "generating",
+  const insertNext = async () =>
+    variantsRepo(deps.db).insert({
+      ad_id: ad.id,
+      parent_variant_id: variant.id,
+      version: (await variantsRepo(deps.db).latestVersion(ad.id)) + 1,
+      headline: variant.headline,
+      cta: variant.cta,
+      text_mode: variant.text_mode,
+      prompt,
+      model: IMAGE_MODEL,
+      feedback,
+      status: "generating",
+    });
+  // Two regenerates from different server processes can pick the same version; retry once.
+  const next = await insertNext().catch((error: { code?: string }) => {
+    if (error?.code === "23505") return insertNext();
+    throw error;
   });
   const storage = storageClient(deps.db);
-  deps.onVariant?.({ ...toVariantView(next, campaign.id, storage.publicUrl), productTitle: product.title, angle: ad.angle });
-  const kit = await loadRenderKit(brand, deps);
+  try {
+    deps.onVariant?.({ ...toVariantView(next, campaign.id, storage.publicUrl), productTitle: product.title, angle: ad.angle });
+  } catch (error) {
+    console.error("[generation] onVariant failed", next.id, error);
+  }
   const done = await produceVariant({ brand, campaign, kit, guide, deps }, ad, product, next, prompt);
   return { variantId: done.id, version: done.version, status: done.status, error: done.error };
 }
@@ -356,5 +423,9 @@ export async function editVariantText(
   // A new file name, so browsers and the CDN don't show the old image.
   const imagePath = await storage.upload("ads", variant.scene_path.replace(/-scene\.png$/, `-t${Date.now()}.png`), png, "image/png");
   const updated = await variantsRepo(deps.db).update(variant.id, { headline: text.headline, cta: text.cta, image_path: imagePath });
+  // The replaced render is no longer referenced; don't let edits pile up files in the bucket.
+  if (variant.image_path && variant.image_path !== variant.scene_path && variant.image_path !== imagePath) {
+    await storage.remove("ads", [variant.image_path]).catch(() => undefined);
+  }
   return toVariantView(updated, campaign.id, storage.publicUrl);
 }

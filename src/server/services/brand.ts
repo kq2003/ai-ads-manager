@@ -4,8 +4,9 @@ import sharp from "sharp";
 import { NotFoundError, RateLimitError, ValidationError } from "@/lib/errors";
 import { normalizeStoreUrl } from "@/lib/url";
 import {
-  BrandFonts,
   readColors,
+  readFontName,
+  type BrandFonts,
   FONT_EXTENSIONS,
   UPLOAD_TYPES,
   type AssetView,
@@ -64,9 +65,11 @@ function fileName(asset: AssetRow): string | null {
   return asset.storage_path.split("/").at(-1) ?? null;
 }
 
+/** Each field on its own, so one long or odd value doesn't blank both fonts. */
 function readFonts(value: unknown): BrandFonts {
-  const parsed = BrandFonts.safeParse(value);
-  return parsed.success ? parsed.data : { heading: null, body: null };
+  const raw = value && typeof value === "object" ? (value as Record<string, unknown>) : {};
+  const assetId = typeof raw.headingAssetId === "string" && /^[0-9a-f-]{36}$/i.test(raw.headingAssetId) ? raw.headingAssetId : null;
+  return { heading: readFontName(raw.heading), body: readFontName(raw.body), headingAssetId: assetId };
 }
 
 /** The brand kit as the card and the board show it (GET /api/brands/[id]). */
@@ -112,7 +115,8 @@ async function checkAssets(brandId: string, values: BrandKitPatch, db?: Db): Pro
       if (error instanceof NotFoundError) throw new ValidationError(`That ${kind} file wasn't found`);
       throw error;
     }
-    if (asset.brand_id !== brandId || asset.kind !== kind) throw new ValidationError(`That ${kind} file belongs to another brand`);
+    if (asset.brand_id !== brandId) throw new ValidationError(`That ${kind} file belongs to another brand`);
+    if (asset.kind !== kind) throw new ValidationError(`That file isn't a ${kind}`);
   }
 }
 
@@ -142,9 +146,15 @@ export async function saveBrandKit(brandId: string, values: BrandKitValues, db?:
 
 /** The agent changes the brand kit from chat ("make the voice more playful"); the status is unchanged. */
 export async function updateBrandKit(brandId: string, patch: BrandKitPatch, db?: Db): Promise<BrandKit> {
+  const brand = await brandsRepo(db).getById(brandId);
+  // Fonts from chat are merged into the stored ones: "use Futura for headlines" must not blank the
+  // text font or drop an uploaded headline font.
+  if (patch.fonts) {
+    const stored = readFonts(brand.fonts);
+    patch = { ...patch, fonts: { ...stored, ...Object.fromEntries(Object.entries(patch.fonts).filter(([, v]) => v !== undefined)) } };
+  }
   const row = toRow(patch);
   if (Object.keys(row).length === 0) throw new ValidationError("Nothing to change");
-  await brandsRepo(db).getById(brandId);
   await checkAssets(brandId, patch, db);
   await brandsRepo(db).update(brandId, row);
   return getBrandKit(brandId, db);
@@ -196,5 +206,5 @@ export async function uploadAsset(brandId: string, kind: UploadKind, file: Uploa
 
 /** GET /api/cron/keepalive: one cheap query a day so the free Supabase project doesn't pause. */
 export async function keepAlive(db?: Db): Promise<{ brands: number }> {
-  return { brands: (await brandsRepo(db).list()).length };
+  return { brands: await brandsRepo(db).count() };
 }

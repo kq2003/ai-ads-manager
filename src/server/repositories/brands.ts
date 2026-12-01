@@ -30,6 +30,13 @@ export function brandsRepo(db: Db = serverDb()) {
       return unwrap(await db.from("brands").update(values).eq("id", id).select("*").single());
     },
 
+    /** How many brands exist (a head-only count: the keepalive's one cheap query). */
+    async count(): Promise<number> {
+      const { count, error } = await db.from("brands").select("id", { count: "exact", head: true });
+      if (error) throw error;
+      return count ?? 0;
+    },
+
     /** How many brands were created since `since`; the research limit counts these (R4 #9). */
     async countCreatedSince(since: Date): Promise<number> {
       const { count, error } = await db

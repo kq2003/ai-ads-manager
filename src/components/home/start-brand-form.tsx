@@ -24,6 +24,8 @@ export function StartBrandForm() {
       <form ref={form} action={action} className="flex w-full gap-2">
         <Input
           ref={input}
+          key={state?.value ?? ""}
+          defaultValue={state?.value ?? ""}
           name="url"
           aria-label="Store URL"
           placeholder="https://yourstore.com"

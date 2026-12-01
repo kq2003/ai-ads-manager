@@ -41,15 +41,36 @@ function toDraft(kit: BrandKit): Draft {
   };
 }
 
-export function BrandKitCard({ brandId, note, onConfirmed }: { brandId: string; note?: string; onConfirmed: () => void }) {
+export function BrandKitCard({
+  brandId,
+  toolCallId,
+  note,
+  onConfirmed,
+}: {
+  brandId: string;
+  toolCallId: string;
+  note?: string;
+  onConfirmed: () => void;
+}) {
   // The card appears mid-stream, right after research saved the brand kit, so the cached copy from
-  // page load is stale: refetch and only fill the form from data read after the card appeared.
-  const { data: kit, isFetchedAfterMount } = useQuery({ ...brandKitCache.options(brandId), refetchOnMount: "always" });
-  if (!isFetchedAfterMount || !kit) return <div className="h-64 animate-pulse rounded-xl border bg-muted/40" />;
-  return <BrandKitForm kit={kit} note={note} onConfirmed={onConfirmed} />;
+  // page load is stale: refetch, and only fill the form from a read that succeeded after the card
+  // appeared (a failed read would fill it with pre-research blanks that "Looks right" then saves).
+  const { data: kit, isFetchedAfterMount, isError, isFetching, refetch } = useQuery({ ...brandKitCache.options(brandId), refetchOnMount: "always" });
+  if (isError && !isFetching) {
+    return (
+      <div role="alert" className="flex items-center justify-between gap-3 rounded-xl border p-4 text-sm">
+        <span>Couldn&apos;t load the brand kit.</span>
+        <Button type="button" size="sm" variant="outline" onClick={() => refetch()}>
+          Try again
+        </Button>
+      </div>
+    );
+  }
+  if (!isFetchedAfterMount || isFetching || !kit) return <div className="h-64 animate-pulse rounded-xl border bg-muted/40" />;
+  return <BrandKitForm kit={kit} toolCallId={toolCallId} note={note} onConfirmed={onConfirmed} />;
 }
 
-function BrandKitForm({ kit, note, onConfirmed }: { kit: BrandKit; note?: string; onConfirmed: () => void }) {
+function BrandKitForm({ kit, toolCallId, note, onConfirmed }: { kit: BrandKit; toolCallId: string; note?: string; onConfirmed: () => void }) {
   const queryClient = useQueryClient();
   const [draft, setDraft] = useState<Draft>(() => toDraft(kit));
   const [error, setError] = useState<string | null>(null);
@@ -59,7 +80,8 @@ function BrandKitForm({ kit, note, onConfirmed }: { kit: BrandKit; note?: string
   const save = () =>
     startSaving(async () => {
       setError(null);
-      const result = await saveBrandKitAction(kit.id, {
+      // A throw inside a transition would reach the error boundary and replace the workspace.
+      const result = await saveBrandKitAction(kit.id, toolCallId, {
         name: draft.name,
         logoAssetId: draft.logoAssetId,
         colors: draft.colors,
@@ -67,7 +89,7 @@ function BrandKitForm({ kit, note, onConfirmed }: { kit: BrandKit; note?: string
         voice: draft.voice,
         valueProp: draft.valueProp,
         audience: draft.audience,
-      });
+      }).catch(() => ({ ok: false as const, message: "Couldn't save. Check your connection and try again." }));
       if (!result.ok) return setError(result.message);
       queryClient.setQueryData(brandKitCache.key(kit.id), result.data);
       onConfirmed();
@@ -143,10 +165,10 @@ function BrandKitForm({ kit, note, onConfirmed }: { kit: BrandKit; note?: string
 
       <div className="grid grid-cols-2 gap-3">
         <Field label="Headings font" htmlFor="kit-heading">
-          <Input id="kit-heading" value={draft.heading} onChange={(e) => set("heading", e.target.value)} placeholder="e.g. Exo2" />
+          <Input id="kit-heading" maxLength={60} value={draft.heading} onChange={(e) => set("heading", e.target.value)} placeholder="e.g. Exo2" />
         </Field>
         <Field label="Text font" htmlFor="kit-body">
-          <Input id="kit-body" value={draft.body} onChange={(e) => set("body", e.target.value)} placeholder="e.g. Roboto" />
+          <Input id="kit-body" maxLength={60} value={draft.body} onChange={(e) => set("body", e.target.value)} placeholder="e.g. Roboto" />
         </Field>
       </div>
       <div className="flex flex-wrap items-center gap-2 text-muted-foreground">
@@ -226,13 +248,18 @@ function UploadButton({
   const upload = (picked: File) =>
     startUploading(async () => {
       onError(null);
-      const file = kind === "font" ? picked : await downscaleImage(picked);
+      let file: File;
+      try {
+        file = kind === "font" ? picked : await downscaleImage(picked);
+      } catch {
+        return onError("That image couldn't be read. Use PNG, JPG, WebP or SVG.");
+      }
       if (file.size > UPLOAD_BROWSER_LIMIT) return onError("Files can be at most 4 MB");
       const form = new FormData();
       form.set("brandId", brandId);
       form.set("kind", kind);
       form.set("file", file);
-      const result = await uploadAssetAction(form);
+      const result = await uploadAssetAction(form).catch(() => ({ ok: false as const, message: "Upload failed. Check your connection and try again." }));
       if (!result.ok) return onError(result.message);
       await queryClient.invalidateQueries({ queryKey: brandKitCache.key(brandId) });
       onUploaded(result.data.id);
