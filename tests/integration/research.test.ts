@@ -146,3 +146,13 @@ describe("new-store limit (34)", () => {
     expect(again.brand.id).toBe(first.brand.id);
   });
 });
+
+describe("researchStore failure", () => {
+  it("marks the brand failed instead of leaving it researching", async () => {
+    const { brand } = await startBrand(`fail-${tag()}.example`, { db, limitPerHour: 1000 });
+    created.push(brand.id);
+    const boom = new Error("database hiccup");
+    await expect(researchStore(brand.id, baseDeps({ fetchCatalog: async () => Promise.reject(boom) }))).rejects.toBe(boom);
+    expect((await brandsRepo(db).getById(brand.id)).research_status).toBe("failed");
+  });
+});
