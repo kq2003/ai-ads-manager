@@ -57,8 +57,10 @@ export function copyPrompt(args: {
   brand: { name: string | null; voice: string | null; valueProp: string | null; audience: string | null };
   campaign: { name: string; goal: string | null; offer: string | null; cta: string };
   products: Array<{ id: string; title: string; description: string | null; price: number | null; onSale: boolean }>;
+  today?: Date;
 }): string {
   return [
+    `Today is ${(args.today ?? new Date()).toISOString().slice(0, 10)}.`,
     `Brand: ${args.brand.name ?? "(unnamed)"}`,
     args.brand.voice ? `Voice: ${args.brand.voice}` : "",
     args.brand.valueProp ? `Value proposition: ${args.brand.valueProp}` : "",

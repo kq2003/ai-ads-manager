@@ -1,5 +1,4 @@
 import { z } from "zod";
-import { queryOptions } from "@tanstack/react-query";
 
 // The brand kit (Product & UX Design glossary): logo, colors, fonts, voice, value proposition,
 // audience. Shared by the server (zod at the API layer) and the browser (useBrandKit), so it has
@@ -93,7 +92,7 @@ export type BrandKit = {
 export const brandKitCache = {
   key: (brandId: string) => ["brand", brandId] as const,
   options: (brandId: string) =>
-    queryOptions({
+    ({
       queryKey: brandKitCache.key(brandId),
       queryFn: async (): Promise<BrandKit> => {
         const res = await fetch(`/api/brands/${brandId}`);
@@ -101,7 +100,7 @@ export const brandKitCache = {
         return res.json();
       },
       staleTime: 30_000,
-    }),
+    }) as const,
 };
 
 export const UPLOAD_KINDS = ["logo", "font", "guide_image"] as const;

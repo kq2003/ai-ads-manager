@@ -3,7 +3,7 @@ import { describe, expect, it } from "vitest";
 import loopy from "../../../tests/fixtures/shopify-loopycases-page1.json";
 import brooklinen from "../../../tests/fixtures/shopify-brooklinen-mixed.json";
 import { ExternalServiceError } from "@/lib/errors";
-import { feedOrigins, fetchCatalog, isOnSale, PAGE_SIZE, parseFeedPage, pickPhoto, MAX_PAGES } from "./shopify";
+import { feedOrigins, fetchCatalog, isOnSale, PAGE_SIZE, parseFeedPage, pickPhoto, MAX_PAGES, isMerchandise } from "./shopify";
 
 const STORE = "https://loopycases.com";
 
@@ -101,5 +101,22 @@ describe("fetchCurrency", () => {
     expect(await fetchCurrency("https://mejuri.com", (url) => (url.endsWith("/meta.json") ? respond(200, '{"currency":"CAD"}') : respond(404)))).toBe("CAD");
     expect(await fetchCurrency("https://ridge.com", (url) => (url.endsWith("/cart.js") ? respond(200, '{"token":"x","currency":"USD"}') : respond(403)))).toBe("USD");
     expect(await fetchCurrency("https://x.example", () => respond(404))).toBeNull();
+  });
+});
+
+describe("isMerchandise (5-store run, Mejuri)", () => {
+  it("skips warranties, gift cards, services and fees that Mejuri's feed lists as products", () => {
+    expect(isMerchandise({ title: "Extend Protection Plan 2", product_type: "Extend Protection Plan", vendor: "Extend" })).toBe(false);
+    expect(isMerchandise({ title: "Physical gift card [activated by cashier]", product_type: "Gift Card", vendor: "Mejuri" })).toBe(false);
+    expect(isMerchandise({ title: "Piercing Appointment", product_type: "Service", vendor: "Mejuri" })).toBe(false);
+    expect(isMerchandise({ title: "Repair/Service Fee", product_type: "", vendor: "Mejuri" })).toBe(false);
+    expect(isMerchandise({ title: "Shipping Protection", product_type: "", vendor: "Route" })).toBe(false);
+  });
+
+  it("keeps real products, including ones with 'gift' or 'card' in a normal sense", () => {
+    expect(isMerchandise({ title: "Interconnected Wave Pavé Diamond Ring", product_type: "Rings", vendor: "Mejuri" })).toBe(true);
+    expect(isMerchandise({ title: "Lace Floral", product_type: "Phone Case", vendor: "Loopy" })).toBe(true);
+    expect(isMerchandise({ title: "Gift Set: Mug + Beans", product_type: "Bundle", vendor: "Death Wish Coffee" })).toBe(true);
+    expect(isMerchandise({ title: "Card Holder Wallet", product_type: "Wallet", vendor: "Ridge" })).toBe(true);
   });
 });

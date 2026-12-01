@@ -1,7 +1,7 @@
 // Test case 11 (Technical Design section 8): the stuck-row rule.
 import { describe, expect, it } from "vitest";
 import type { VariantRow } from "../repositories/variants";
-import { toVariantView } from "./generation";
+import { enforceHeadlineLength, toVariantView } from "./generation";
 
 const row = (status: string, minutesAgo: number, now: number): VariantRow => ({
   id: "v1",
@@ -36,5 +36,34 @@ describe("stuck-row rule (11)", () => {
 
   it("only applies to generating rows", () => {
     expect(toVariantView(row("draft", 60, now), "c1", url, now).status).toBe("draft");
+  });
+});
+
+describe("enforceHeadlineLength", () => {
+  const ad = (headline: string) => ({ productId: "p1", angle: "ritual", headline, cta: "Shop now" });
+
+  it("shortens only the headlines over 6 words and keeps the rest", async () => {
+    const asked: string[][] = [];
+    const copy = await enforceHeadlineLength(
+      { ads: [ad("Running on fumes and coffee? Dress the part."), ad("Brew a pot worth fearing"), ad("Gift it"), ad("A gift for the dead inside")] },
+      async (headlines) => {
+        asked.push(headlines);
+        return ["Running on fumes? Dress the part."];
+      },
+    );
+    expect(asked).toEqual([["Running on fumes and coffee? Dress the part."]]);
+    expect(copy.ads.map((a) => a.headline)).toEqual(["Running on fumes? Dress the part.", "Brew a pot worth fearing", "Gift it", "A gift for the dead inside"]);
+  });
+
+  it("gives up after 2 tries with a retryable error", async () => {
+    const long = "one two three four five six seven";
+    let calls = 0;
+    await expect(
+      enforceHeadlineLength({ ads: [ad(long), ad("Gift it"), ad("Gift it"), ad("Gift it")] }, async () => {
+        calls++;
+        return [long];
+      }),
+    ).rejects.toMatchObject({ retryable: true });
+    expect(calls).toBe(2);
   });
 });
