@@ -2,7 +2,8 @@
 import { describe, expect, it } from "vitest";
 import loopy from "../../../tests/fixtures/shopify-loopycases-page1.json";
 import brooklinen from "../../../tests/fixtures/shopify-brooklinen-mixed.json";
-import { fetchCatalog, isOnSale, PAGE_SIZE, parseFeedPage, pickPhoto, MAX_PAGES } from "./shopify";
+import { ExternalServiceError } from "@/lib/errors";
+import { feedOrigins, fetchCatalog, isOnSale, PAGE_SIZE, parseFeedPage, pickPhoto, MAX_PAGES } from "./shopify";
 
 const STORE = "https://loopycases.com";
 
@@ -28,8 +29,9 @@ describe("parseFeedPage (2)", () => {
   });
 });
 
+const page = (n: number) => ({ products: Array.from({ length: n }, () => loopy.products[0]) });
+
 describe("fetchCatalog paging (3)", () => {
-  const page = (n: number) => ({ products: Array.from({ length: n }, () => loopy.products[0]) });
 
   it("stops at the first short page", async () => {
     const calls: number[] = [];
@@ -45,6 +47,32 @@ describe("fetchCatalog paging (3)", () => {
   it("stops at MAX_PAGES even when every page is full", async () => {
     const result = await fetchCatalog(STORE, async () => page(PAGE_SIZE));
     expect(result.pages).toBe(MAX_PAGES);
+  });
+});
+
+describe("feed origins (www vs bare host)", () => {
+  it("tries www first, then the bare host", () => {
+    expect(feedOrigins("https://mejuri.com")).toEqual(["https://www.mejuri.com", "https://mejuri.com"]);
+  });
+
+  it("falls back to the bare host when www has no feed, and builds product URLs from the origin that worked", async () => {
+    const tried: string[] = [];
+    const result = await fetchCatalog("https://loopycases.com", async (origin, p) => {
+      tried.push(`${origin}#${p}`);
+      if (origin.startsWith("https://www.")) throw new ExternalServiceError("shopify", "no_feed", "HTTP 404");
+      return page(3);
+    });
+    expect(tried).toEqual(["https://www.loopycases.com#1", "https://loopycases.com#1"]);
+    expect(result.origin).toBe("https://loopycases.com");
+    expect(result.products[0].url).toMatch(/^https:\/\/loopycases\.com\/products\//);
+  });
+
+  it("throws no_feed when neither origin serves the feed", async () => {
+    await expect(
+      fetchCatalog("https://ruggable.com", async () => {
+        throw new ExternalServiceError("shopify", "no_feed", "HTTP 404");
+      }),
+    ).rejects.toMatchObject({ reason: "no_feed" });
   });
 });
 

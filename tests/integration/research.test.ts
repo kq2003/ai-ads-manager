@@ -29,7 +29,7 @@ const pngLogo = sharp({ create: { width: 40, height: 20, channels: 3, background
 
 const baseDeps = (overrides: Partial<ResearchDeps>): ResearchDeps => ({
   db,
-  fetchCatalog: async (storeUrl) => ({ products: parseFeedPage(storeUrl, loopyFeed).products, pages: 1 }),
+  fetchCatalog: async (storeUrl) => ({ products: parseFeedPage(storeUrl, loopyFeed).products, pages: 1, origin: storeUrl }),
   getBranding: async () => toBrandingResult({ branding: loopyHome.branding as unknown as BrandingProfile, markdown: loopyHome.markdown }),
   readProduct: async () => null,
   fetchBytes: async () => ({ bytes: await pngLogo, contentType: "image/png" }),
