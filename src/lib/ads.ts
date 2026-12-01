@@ -33,6 +33,22 @@ export type AdCopy = z.infer<typeof AdCopy>;
 export const VARIANT_STATUSES = ["generating", "draft", "approved", "rejected", "failed"] as const;
 export type VariantStatus = (typeof VARIANT_STATUSES)[number];
 
+/** What the drawer's Approve / Reject can set (setVariantStatus). */
+export const REVIEW_STATUSES = ["approved", "rejected", "draft"] as const;
+export type ReviewStatus = (typeof REVIEW_STATUSES)[number];
+
+/** The drawer's text edit (editVariantText): same headline rule as the ad copy. */
+export const VariantTextInput = z.object({
+  headline: z
+    .string()
+    .trim()
+    .min(2, "Add a headline")
+    .max(48)
+    .refine((h) => wordCount(h) <= MAX_HEADLINE_WORDS, `Keep the headline to ${MAX_HEADLINE_WORDS} words or fewer`),
+  cta: z.string().trim().min(2, "Add the button text").max(24, "Keep the button text to 24 characters"),
+});
+export type VariantTextInput = z.infer<typeof VariantTextInput>;
+
 export type VariantView = {
   id: string;
   adId: string;

@@ -7,8 +7,8 @@ import sharp from "sharp";
 import type { Db } from "@/server/db";
 import { ExternalServiceError, PreconditionError } from "@/lib/errors";
 import type { AdCopy, VariantDataPart } from "@/lib/ads";
-import { generateAds, type GenerationDeps } from "@/server/services/generation";
-import { getBoard } from "@/server/services/review";
+import { editVariantText, generateAds, regenerateVariant, type GenerationDeps } from "@/server/services/generation";
+import { getBoard, setVariantStatus } from "@/server/services/review";
 import { brandsRepo } from "@/server/repositories/brands";
 import { productsRepo } from "@/server/repositories/products";
 import { campaignsRepo } from "@/server/repositories/campaigns";
@@ -140,5 +140,74 @@ describe("generateAds", () => {
     await expect(generateAds(brand.id, campaign.id, fakeDeps(products))).rejects.toThrow(/Already generating/);
     release();
     await first;
+  });
+});
+
+describe("regenerateVariant, editVariantText and setVariantStatus", () => {
+  async function generated() {
+    const { brand, campaign, products } = await setup();
+    await generateAds(brand.id, campaign.id, fakeDeps(products));
+    const board = await getBoard(brand.id, campaign.id, db);
+    return { brand, campaign, products, board };
+  }
+
+  it("regenerateVariant creates v2 linked to v1 with the feedback, and v1 is unchanged (19)", async () => {
+    const { brand, campaign, products, board } = await generated();
+    const v1 = board.ads[0].variants[0];
+    const prompts: string[] = [];
+    const deps = fakeDeps(products, {
+      generateImage: async ({ prompt }) => {
+        prompts.push(prompt);
+        return { bytes: await scene, mediaType: "image/png", model: "fake-image-model" };
+      },
+    });
+    const result = await regenerateVariant(brand.id, v1.id, { feedback: "warmer light, bigger case" }, deps);
+    expect(result).toMatchObject({ version: 2, status: "draft" });
+    const after = (await getBoard(brand.id, campaign.id, db)).ads.find((a) => a.id === board.ads[0].id)!;
+    expect(after.variants.map((v) => v.version)).toEqual([1, 2]);
+    expect(after.variants[1]).toMatchObject({ parentVariantId: v1.id, feedback: "warmer light, bigger case", status: "draft" });
+    expect(after.variants[0]).toMatchObject({ id: v1.id, status: v1.status, imageUrl: v1.imageUrl });
+    expect(prompts[0]).toContain("warmer light, bigger case");
+    expect(prompts[0]).toContain("The product must stay exactly as it is in image 1");
+  });
+
+  it("editVariantText re-renders from scene_path and makes no image model call (20)", async () => {
+    const { brand, products, board } = await generated();
+    const v1 = board.ads[0].variants[0];
+    let imageCalls = 0;
+    const deps = fakeDeps(products, {
+      generateImage: async () => {
+        imageCalls++;
+        throw new Error("should not be called");
+      },
+    });
+    const updated = await editVariantText(brand.id, v1.id, { headline: "Gift the glow", cta: "Get yours" }, deps);
+    expect(imageCalls).toBe(0);
+    expect(updated).toMatchObject({ headline: "Gift the glow", cta: "Get yours", version: 1 });
+    expect(updated.imageUrl).not.toBe(v1.imageUrl);
+    const { data: row } = await db.from("ad_variants").select("image_path").eq("id", v1.id).single();
+    const meta = await sharp(await storageClient(db).download("ads", row!.image_path!)).metadata();
+    expect([meta.width, meta.height]).toEqual([1080, 1920]);
+  });
+
+  it("approving v2 returns v1 to draft; one approved variant per ad (10)", async () => {
+    const { brand, products, board } = await generated();
+    const v1 = board.ads[0].variants[0];
+    await setVariantStatus(brand.id, v1.id, "approved", db);
+    const { variantId: v2 } = await regenerateVariant(brand.id, v1.id, { feedback: "brighter" }, fakeDeps(products));
+    const variants = await setVariantStatus(brand.id, v2, "approved", db);
+    expect(variants.map((v) => [v.version, v.status])).toEqual([
+      [1, "draft"],
+      [2, "approved"],
+    ]);
+    const rejected = await setVariantStatus(brand.id, v2, "rejected", db);
+    expect(rejected.find((v) => v.id === v2)?.status).toBe("rejected");
+  });
+
+  it("refuses another brand's variant and feedback over 500 characters", async () => {
+    const mine = await generated();
+    const other = await generated();
+    await expect(setVariantStatus(mine.brand.id, other.board.ads[0].variants[0].id, "approved", db)).rejects.toBeInstanceOf(PreconditionError);
+    await expect(regenerateVariant(mine.brand.id, mine.board.ads[0].variants[0].id, { feedback: "x".repeat(501) }, fakeDeps(mine.products))).rejects.toThrow(/500/);
   });
 });

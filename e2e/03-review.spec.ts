@@ -1,0 +1,69 @@
+// End-to-end: the review drawer (Product & UX Design, steps 6–8; test cases 24 and 33).
+// Runs after 02-campaign.spec.ts, which generated Loopy's "Holiday gifting" ads.
+import { expect, test, type Page } from "@playwright/test";
+import { localDb, openLoopy } from "./helpers";
+
+test.describe.configure({ mode: "serial" });
+
+async function openFirstAd(page: Page) {
+  await openLoopy(page);
+  const board = page.getByRole("region", { name: "Board" });
+  const tile = board.locator('[data-status="draft"], [data-status="approved"]').first();
+  await expect(tile).toBeVisible();
+  const label = await tile.getAttribute("aria-label");
+  await tile.getByRole("button").click();
+  const drawer = page.getByRole("dialog");
+  await expect(drawer.getByLabel("Ad preview")).toBeVisible();
+  return { drawer, label };
+}
+
+test("the drawer shows the ad with safe zones, and a text edit redraws it without a new image", async ({ page }) => {
+  const { drawer } = await openFirstAd(page);
+  await expect(drawer.getByTestId("safe-zone-top")).toBeVisible();
+  await drawer.getByRole("radio", { name: "off" }).check();
+  await expect(drawer.getByTestId("safe-zone-top")).toHaveCount(0);
+
+  const image = drawer.getByLabel("Ad preview").getByRole("img");
+  const before = await image.getAttribute("src");
+  await drawer.getByLabel("Headline").fill("Gift the glow");
+  await drawer.getByRole("button", { name: "Save text" }).click();
+  await expect(image).not.toHaveAttribute("src", before!, { timeout: 30_000 });
+  await expect(image).toHaveAttribute("alt", "Ad: Gift the glow");
+});
+
+test("approve one ad; after a reload it's still approved (24)", async ({ page }) => {
+  const { drawer } = await openFirstAd(page);
+  await drawer.getByRole("button", { name: "Approve" }).click();
+  await expect(drawer.getByText("approved", { exact: true }).first()).toBeVisible();
+  await page.reload();
+  await expect(page.getByRole("region", { name: "Board" }).locator('[data-status="approved"]')).toHaveCount(1);
+});
+
+test("feedback + Regenerate makes v2 next to v1, labelled with the feedback; v1 unchanged; v2's parent is v1 (33)", async ({ page }) => {
+  const { drawer } = await openFirstAd(page);
+  const variants = drawer.getByRole("list", { name: "Variants" }).getByRole("listitem");
+  const v1Text = await variants.first().innerText();
+  await drawer.getByLabel("Feedback for a new version").fill("warmer light, bigger case");
+  await drawer.getByRole("button", { name: "Regenerate" }).click();
+
+  await expect(page.getByRole("region", { name: "Agent chat" }).getByText(/Regenerate variant .* warmer light, bigger case/)).toBeVisible();
+  await expect(variants).toHaveCount(2, { timeout: 60_000 });
+  await expect(variants.nth(1)).toContainText("v2");
+  await expect(variants.nth(1)).toContainText("warmer light, bigger case");
+  await expect(variants.nth(1)).toContainText("draft", { timeout: 150_000 });
+  await expect(variants.first()).toHaveText(v1Text);
+
+  const { data } = await localDb().from("ad_variants").select("id, version, parent_variant_id, feedback").eq("feedback", "warmer light, bigger case");
+  expect(data).toHaveLength(1);
+  const v2 = data![0];
+  const { data: parent } = await localDb().from("ad_variants").select("version").eq("id", v2.parent_variant_id).single();
+  expect([v2.version, parent?.version]).toEqual([2, 1]);
+});
+
+// Last, because it leaves a campaign card waiting in the chat.
+test("New campaign asks the agent for another campaign card", async ({ page }) => {
+  await openLoopy(page);
+  await page.getByRole("region", { name: "Board" }).getByRole("button", { name: "New campaign" }).click();
+  await expect(page.getByRole("region", { name: "Agent chat" }).getByText("Set up a new campaign")).toBeVisible();
+  await expect(page.getByRole("region", { name: "Campaign card" })).toBeVisible();
+});

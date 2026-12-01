@@ -20,6 +20,7 @@ const RUNNING: Record<string, string> = {
   listProducts: "Looking through the catalog…",
   updateBrandKit: "Updating the brand kit…",
   generateAds: "Writing 4 ads and making the images (about 30 s)…",
+  regenerateVariant: "Making a new version (about 20 s)…",
 };
 
 function doneLine(tool: string, output: Output): string {
@@ -43,6 +44,8 @@ function doneLine(tool: string, output: Output): string {
       const failed = Number(output.failed ?? 0);
       return `Made ${output.drafts ?? 0} of ${output.ads ?? 4} ads${failed ? ` · ${failed} didn't finish` : ""}`;
     }
+    case "regenerateVariant":
+      return output.status === "failed" ? `The new version didn't finish${output.error ? `: ${output.error}` : ""}` : `Made v${output.version ?? 2}`;
     case "updateBrandKit":
       return `Updated the brand kit: ${Array.isArray(output.changed) ? output.changed.join(", ") : "saved"}`;
     case "listProducts":

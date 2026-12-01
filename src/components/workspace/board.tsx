@@ -18,6 +18,7 @@ import type { AskFn } from "./workspace";
 import { useDebounced } from "./campaign-card";
 import { formatPrice } from "@/lib/campaign";
 import { AdsGrid } from "./ads-grid";
+import { ReviewDrawer } from "./review-drawer";
 
 // The board (Product & UX Design, steps 2–6): Ads, Brand kit and Products tabs. PR 5 fills the brand
 // kit and the campaign switcher with products; ads (PR 7) come next.
@@ -47,6 +48,7 @@ export function Board({
   const { data: campaigns = [] } = useCampaigns(sessionId);
   const [notSent, setNotSent] = useState<string | null>(null);
   const selected = campaigns.find((c) => c.id === campaignId) ?? campaigns[0] ?? null;
+  const [openAdId, setOpenAdId] = useState<string | null>(null);
   if (!kit) return <section aria-label="Board" className="animate-pulse bg-muted/20" />;
   const host = new URL(kit.storeUrl).hostname;
   return (
@@ -101,7 +103,16 @@ export function Board({
         </TabsList>
         <TabsContent value="ads" className="flex flex-1 items-start">
           {campaignId ?? selected?.id ? (
-            <AdsGrid brandId={brandId} campaignId={(campaignId ?? selected?.id)!} />
+            <>
+              <AdsGrid brandId={brandId} campaignId={(campaignId ?? selected?.id)!} onOpen={setOpenAdId} />
+              <ReviewDrawer
+                brandId={brandId}
+                campaignId={(campaignId ?? selected?.id)!}
+                adId={openAdId}
+                onClose={() => setOpenAdId(null)}
+                onAsk={onAsk}
+              />
+            </>
           ) : (
             <div className="flex flex-1 items-center justify-center rounded-xl border border-dashed p-10 text-center text-sm text-muted-foreground">
               Your ads appear here once you confirm a campaign.

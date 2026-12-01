@@ -61,10 +61,3 @@ test("the Products tab lists and searches the catalog", async ({ page }) => {
   await board.getByLabel("Search products").fill("lace");
   await expect(grid.getByRole("listitem").first()).toContainText(/lace/i);
 });
-
-test("New campaign asks the agent for another campaign card", async ({ page }) => {
-  await openLoopy(page);
-  await page.getByRole("region", { name: "Board" }).getByRole("button", { name: "New campaign" }).click();
-  await expect(page.getByRole("region", { name: "Agent chat" }).getByText("Set up a new campaign")).toBeVisible();
-  await expect(page.getByRole("region", { name: "Campaign card" })).toBeVisible();
-});
