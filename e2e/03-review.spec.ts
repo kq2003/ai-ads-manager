@@ -39,6 +39,15 @@ test("approve one ad; after a reload it's still approved (24)", async ({ page })
   await expect(page.getByRole("region", { name: "Board" }).locator('[data-status="approved"]')).toHaveCount(1);
 });
 
+test("Download approved gives a zip with the approved ad", async ({ page }) => {
+  await page.goto("/");
+  await page.getByRole("link", { name: /loopy/i }).first().click();
+  const button = page.getByRole("region", { name: "Board" }).getByRole("link", { name: /Download approved \(1\)/ });
+  await expect(button).toBeVisible();
+  const [download] = await Promise.all([page.waitForEvent("download"), button.click()]);
+  expect(download.suggestedFilename()).toMatch(/^approved-ads-\d{4}-\d{2}-\d{2}\.zip$/);
+});
+
 test("feedback + Regenerate makes v2 next to v1, labelled with the feedback; v1 unchanged; v2's parent is v1 (33)", async ({ page }) => {
   const { drawer } = await openFirstAd(page);
   const variants = drawer.getByRole("list", { name: "Variants" }).getByRole("listitem");

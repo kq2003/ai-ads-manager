@@ -5,7 +5,7 @@ import { readFileSync } from "node:fs";
 import path from "node:path";
 import sharp from "sharp";
 import type { Db } from "@/server/db";
-import { ExternalServiceError, PreconditionError } from "@/lib/errors";
+import { ExternalServiceError, PreconditionError, RateLimitError } from "@/lib/errors";
 import type { AdCopy, VariantDataPart } from "@/lib/ads";
 import { editVariantText, generateAds, regenerateVariant, type GenerationDeps } from "@/server/services/generation";
 import { getBoard, setVariantStatus } from "@/server/services/review";
@@ -69,6 +69,8 @@ function fakeDeps(products: { id: string }[], overrides: Partial<GenerationDeps>
   };
   return {
     db,
+    // Other test runs create variants too; these tests check generation, not the app-wide limit.
+    limits: { perHour: 100_000, perDay: 100_000 },
     writeCopy: async () => copy,
     generateImage: async () => ({ bytes: await scene, mediaType: "image/png", model: "fake-image-model" }),
     fetchPhoto: async () => photo,
@@ -124,6 +126,20 @@ describe("generateAds", () => {
     const statuses = (await getBoard(brand.id, campaign.id, db)).ads.map((a) => a.variants[0]);
     expect(statuses.filter((v) => v.status === "failed")).toEqual([expect.objectContaining({ error: "Image generation failed: timeout" })]);
     expect(statuses.filter((v) => v.status === "draft")).toHaveLength(3);
+  });
+
+  it("the generation limit refuses before any model call (12, service)", async () => {
+    const { brand, campaign, products } = await setup();
+    let copyCalls = 0;
+    const deps = fakeDeps(products, {
+      limits: { perHour: 0, perDay: 150 },
+      writeCopy: async () => {
+        copyCalls++;
+        throw new Error("should not be called");
+      },
+    });
+    await expect(generateAds(brand.id, campaign.id, deps)).rejects.toBeInstanceOf(RateLimitError);
+    expect(copyCalls).toBe(0);
   });
 
   it("refuses while the campaign is already generating", async () => {

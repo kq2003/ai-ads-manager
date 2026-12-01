@@ -232,3 +232,8 @@ export async function uploadAsset(brandId: string, kind: UploadKind, file: Uploa
   const url = kind === "font" ? null : await storageClient(db).signedUrl(path);
   return { id: asset.id, kind, url, fileName: file.name };
 }
+
+/** GET /api/cron/keepalive: one cheap query a day so the free Supabase project doesn't pause. */
+export async function keepAlive(db?: Db): Promise<{ brands: number }> {
+  return { brands: (await brandsRepo(db).list()).length };
+}
