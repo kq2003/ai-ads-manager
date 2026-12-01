@@ -14,6 +14,7 @@ import { AppError, httpStatusFor } from "@/lib/errors";
 import { mergeIncoming, responseMessageId } from "@/lib/chat";
 import { TEXT_MODEL } from "@/server/clients/gateway";
 import { getBrand } from "@/server/services/brand";
+import { getCampaign } from "@/server/services/campaign";
 import { checkIncoming, getSession, loadHistory, saveMessages, titleSession } from "@/server/services/chat";
 import { buildTools } from "@/server/agent/tools";
 import { systemPrompt } from "@/server/agent/prompts";
@@ -25,6 +26,8 @@ export const maxDuration = 300; // Vercel Hobby maximum; image generation runs i
 
 const RequestBody = z.object({
   sessionId: z.string().uuid(),
+  /** The campaign the board shows, so the agent knows what "these ads" are (Kai, 12-02). */
+  campaignId: z.string().uuid().nullish(),
   message: z.object({ id: z.string().min(1), role: z.enum(["user", "assistant"]) }).passthrough(),
 });
 
@@ -42,6 +45,9 @@ export async function POST(request: Request) {
     const session = await getSession(sessionId);
     const brandId = session.brandId;
     const brand = await getBrand(brandId);
+    // Only a campaign of this chat counts as "shown"; anything else is ignored.
+    const shown = parsed.data.campaignId ? await getCampaign(parsed.data.campaignId).catch(() => null) : null;
+    const campaign = shown && shown.sessionId === sessionId ? shown : null;
     const tools = buildTools({ brandId });
     const history = await loadHistory(sessionId);
     await checkIncoming(sessionId, incoming, history);
@@ -55,7 +61,7 @@ export async function POST(request: Request) {
         writer.write({ type: "start", messageId: responseMessageId(messages, newMessageId) });
         const result = streamText({
           model: TEXT_MODEL,
-          system: systemPrompt(brand),
+          system: systemPrompt(brand, campaign),
           // A tool call left without a result (a response cut off mid-step) is dropped instead of
           // failing every later request in this chat.
           messages: await convertToModelMessages(messages, { ignoreIncompleteToolCalls: true }),

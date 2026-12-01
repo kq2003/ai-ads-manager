@@ -16,6 +16,8 @@ import {
 import { deleteSession, recordToolOutput, renameSession, startSession } from "@/server/services/chat";
 import { logoColors, saveBrandKit, uploadAsset } from "@/server/services/brand";
 import { researchAgain, suggestBrandField, type ResearchAgainSummary } from "@/server/services/research";
+import { CampaignInput as CampaignInputSchema, type CampaignInput, type CampaignView } from "@/lib/campaign";
+import { saveCampaign } from "@/server/services/campaign";
 
 // Server actions: the API layer for button and form writes (Technical Design section 4).
 // Each validates its input with zod and calls one service.
@@ -161,5 +163,18 @@ export async function uploadAssetAction(formData: FormData): Promise<ActionResul
     return { ok: true, data: await uploadAsset(brandId, kind, { name: file.name, type: file.type, bytes }) };
   } catch (error) {
     return failure("uploadAssetAction", error);
+  }
+}
+
+/** "Generate 4 ads" on the campaign card. */
+export async function saveCampaignAction(brandId: string, sessionId: string, input: CampaignInput): Promise<ActionResult<CampaignView>> {
+  const ids = z.tuple([BrandId, Id]).safeParse([brandId, sessionId]);
+  const values = CampaignInputSchema.safeParse(input);
+  if (!ids.success) return { ok: false, message: "Unknown store or chat" };
+  if (!values.success) return { ok: false, message: values.error.issues[0].message };
+  try {
+    return { ok: true, data: await saveCampaign(ids.data[0], ids.data[1], values.data) };
+  } catch (error) {
+    return failure("saveCampaignAction", error);
   }
 }

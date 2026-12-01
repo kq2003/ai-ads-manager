@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useRef } from "react";
+import { useCallback, useEffect, useRef } from "react";
 import { useRouter } from "next/navigation";
 import { useQueryClient } from "@tanstack/react-query";
 import { useChat } from "@ai-sdk/react";
@@ -9,21 +9,23 @@ import { Conversation, ConversationContent, ConversationScrollButton } from "@/c
 import { Message, MessageContent, MessageResponse } from "@/components/ai-elements/message";
 import { PromptInput, PromptInputBody, PromptInputFooter, PromptInputSubmit, PromptInputTextarea } from "@/components/ai-elements/prompt-input";
 import { brandKitCache } from "@/lib/brand-kit";
+import { campaignsCache } from "@/lib/campaign";
 import { useBrandKit } from "@/hooks/use-brand-kit";
 import { ToolProgress } from "./tool-progress";
 import { BrandKitCard } from "./brand-kit-card";
+import { CampaignCard, type CampaignSuggestion } from "./campaign-card";
 import { StopCardDone } from "./stop-card-done";
-import type { WorkspaceBrand, WorkspaceSession } from "./workspace";
+import type { AskFn, WorkspaceBrand, WorkspaceSession } from "./workspace";
 
 // The agent chat (Chat Streaming Explained, steps 1–5). Only the newest message is sent; the server
 // has the session's history. A new session starts itself: research for a store never researched,
 // otherwise straight to new ads (a known store's brand kit is reused, Kai 12-02).
-// Stop cards (confirmBrandKit) are tool calls with no server-side execute: the card sends the result
+// Stop cards (confirmBrandKit, confirmCampaign) are tool calls with no server-side execute: the card sends the result
 // back with addToolOutput, and sendAutomaticallyWhen continues the agent.
 
-type ToolPart = { type: string; toolCallId: string; state: string; input?: { note?: string } };
+type ToolPart = { type: string; toolCallId: string; state: string; input?: { note?: string } & CampaignSuggestion };
 
-const STOP_CARDS = ["tool-confirmBrandKit"];
+const STOP_CARDS = ["tool-confirmBrandKit", "tool-confirmCampaign"];
 
 /** A stop card waiting for the user: a tool call with input but no result yet. */
 function waitingCard(messages: UIMessage[]): ToolPart | undefined {
@@ -54,12 +56,20 @@ function readableError(error: Error): string {
 export function ChatPanel({
   session,
   brand,
+  campaignId,
   initialMessages,
+  onCampaignConfirmed,
+  registerAsk,
   className = "",
 }: {
   session: WorkspaceSession;
   brand: WorkspaceBrand;
+  /** The campaign the board shows; sent with each message so the agent knows what "these ads" are. */
+  campaignId: string | null;
   initialMessages: UIMessage[];
+  onCampaignConfirmed: (campaignId: string) => void;
+  /** Lets the board send a chat message (e.g. "+ New campaign"). */
+  registerAsk: (ask: AskFn) => void;
   className?: string;
 }) {
   const router = useRouter();
@@ -70,7 +80,8 @@ export function ChatPanel({
     messages: initialMessages,
     transport: new DefaultChatTransport({
       api: "/api/chat",
-      prepareSendMessagesRequest: ({ messages }) => ({ body: { sessionId: session.id, message: messages.at(-1) } }),
+      // Each send passes the selected campaign in its body (see send() below).
+      prepareSendMessagesRequest: ({ messages, body }) => ({ body: { ...body, sessionId: session.id, message: messages.at(-1) } }),
     }),
     // Continue automatically only after a stop card's result. Server tools already ran inside the
     // request; resending for them (e.g. when the step limit ends on a tool step) would loop.
@@ -79,6 +90,7 @@ export function ChatPanel({
     // chat. Re-read both once a response finishes.
     onFinish: () => {
       queryClient.invalidateQueries({ queryKey: brandKitCache.key(brand.id) });
+      queryClient.invalidateQueries({ queryKey: campaignsCache.key(session.id) });
       queryClient.invalidateQueries({ queryKey: ["sessions"] });
       router.refresh();
     },
@@ -99,6 +111,17 @@ export function ChatPanel({
 
   const busy = status === "submitted" || status === "streaming";
   const waiting = waitingCard(messages);
+  /** Sends a user message with the campaign the board shows, so the agent knows what "these ads" are. */
+  const send = useCallback((text: string) => sendMessage({ text }, { body: { campaignId } }), [sendMessage, campaignId]);
+
+  useEffect(() => {
+    registerAsk((text) => {
+      if (waiting) return { sent: false, reason: "Confirm the card in the chat first." };
+      if (busy) return { sent: false, reason: "The agent is still working; try again in a moment." };
+      send(text);
+      return { sent: true };
+    });
+  }, [registerAsk, send, busy, waiting]);
 
   return (
     <section aria-label="Agent chat" className={`flex min-h-0 flex-col ${className}`}>
@@ -130,6 +153,23 @@ export function ChatPanel({
                       />
                     );
                   }
+                  if (part.type === "tool-confirmCampaign") {
+                    const call = part as unknown as ToolPart;
+                    if (call.state === "output-available") return <StopCardDone key={index} text="Campaign saved" />;
+                    if (call !== waiting) return null;
+                    return (
+                      <CampaignCard
+                        key={index}
+                        brandId={brand.id}
+                        sessionId={session.id}
+                        suggestion={call.input ?? {}}
+                        onConfirmed={(newCampaignId, productTitles) => {
+                          onCampaignConfirmed(newCampaignId);
+                          addToolOutput({ tool: "confirmCampaign", toolCallId: call.toolCallId, output: { confirmed: true, campaignId: newCampaignId, productTitles } });
+                        }}
+                      />
+                    );
+                  }
                   if (part.type.startsWith("tool-")) {
                     return <ToolProgress key={index} part={part as Parameters<typeof ToolProgress>[0]["part"]} />;
                   }
@@ -149,7 +189,7 @@ export function ChatPanel({
       <div className="border-t p-3">
         <PromptInput
           onSubmit={({ text }) => {
-            if (text.trim() && !waiting) sendMessage({ text });
+            if (text.trim() && !waiting) send(text);
           }}
         >
           <PromptInputBody>

@@ -1,0 +1,85 @@
+import "server-only";
+import { NotFoundError, PreconditionError, ValidationError } from "@/lib/errors";
+import type { CampaignValues, CampaignView, GuideStrength } from "@/lib/campaign";
+import { brandsRepo } from "../repositories/brands";
+import { campaignsRepo, type CampaignRow } from "../repositories/campaigns";
+import { productsRepo } from "../repositories/products";
+import { assetsRepo } from "../repositories/assets";
+import { sessionsRepo } from "../repositories/sessions";
+import type { Db } from "../db";
+
+// Campaign service (Technical Design section 1.4): campaigns and campaign_products.
+
+function toView(row: CampaignRow, productIds: string[]): CampaignView {
+  return {
+    id: row.id,
+    sessionId: row.session_id,
+    name: row.name,
+    goal: row.goal,
+    offer: row.offer,
+    cta: row.cta,
+    styleTemplate: row.style_template,
+    guideStrength: row.guide_strength as GuideStrength | null,
+    hasGuideImage: row.guide_asset_id !== null,
+    productIds,
+    createdAt: row.created_at,
+  };
+}
+
+/**
+ * "Generate 4 ads" on the campaign card: a campaigns row plus one campaign_products row per product
+ * (test 32). Refuses before the brand kit is confirmed, and products or a guide image from another brand.
+ */
+export async function saveCampaign(brandId: string, sessionId: string, values: CampaignValues, db?: Db): Promise<CampaignView> {
+  const brand = await brandsRepo(db).getById(brandId);
+  // A campaign belongs to the chat it was made in (Kai, 12-02); that chat must be this store's.
+  const session = await sessionsRepo(db).getById(sessionId);
+  if (session.brand_id !== brandId) throw new ValidationError("That chat belongs to another store");
+  if (brand.research_status !== "ready") throw new PreconditionError("Confirm the brand kit before setting up a campaign");
+  const productIds = [...new Set(values.productIds)];
+  if (productIds.length < 1 || productIds.length > 6) throw new ValidationError("Pick 1 to 6 products");
+  const products = await productsRepo(db).getByIds(productIds);
+  if (products.length !== productIds.length || products.some((p) => p.brand_id !== brandId)) {
+    throw new ValidationError("Some of those products aren't in this brand's catalog");
+  }
+  if (values.guideAssetId) {
+    let guide;
+    try {
+      guide = await assetsRepo(db).getById(values.guideAssetId);
+    } catch (error) {
+      if (error instanceof NotFoundError) throw new ValidationError("That guide image wasn't found");
+      throw error;
+    }
+    if (guide.brand_id !== brandId) throw new ValidationError("That guide image belongs to another brand");
+    if (guide.kind !== "guide_image") throw new ValidationError("That file isn't a guide image");
+  }
+  const row = await campaignsRepo(db).insertWithProducts(
+    {
+      brand_id: brandId,
+      session_id: sessionId,
+      name: values.name,
+      goal: values.goal,
+      offer: values.offer,
+      cta: values.cta,
+      style_template: values.styleTemplate,
+      guide_asset_id: values.guideAssetId,
+      guide_strength: values.guideAssetId ? (values.guideStrength ?? "balanced") : null,
+    },
+    productIds,
+  );
+  return toView(row, productIds);
+}
+
+/** The campaign switcher's list: this session's campaigns, newest first, in two queries. */
+export async function listCampaigns(sessionId: string, db?: Db): Promise<CampaignView[]> {
+  const repo = campaignsRepo(db);
+  const rows = await repo.listBySession(sessionId);
+  const products = await repo.productIdsFor(rows.map((r) => r.id));
+  return rows.map((row) => toView(row, products.get(row.id) ?? []));
+}
+
+export async function getCampaign(campaignId: string, db?: Db): Promise<CampaignView> {
+  const repo = campaignsRepo(db);
+  const row = await repo.getById(campaignId);
+  return toView(row, await repo.productIds(campaignId));
+}

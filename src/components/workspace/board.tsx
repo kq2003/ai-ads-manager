@@ -2,17 +2,22 @@
 
 import { useState, useTransition } from "react";
 import { useQueryClient } from "@tanstack/react-query";
-import { RefreshCwIcon } from "lucide-react";
+import { PlusIcon, RefreshCwIcon, SearchIcon } from "lucide-react";
 import { researchAgainAction } from "@/app/actions";
 import { brandKitCache } from "@/lib/brand-kit";
 import { useBrandKit } from "@/hooks/use-brand-kit";
+import { useCampaigns } from "@/hooks/use-campaigns";
+import { useProducts } from "@/hooks/use-products";
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
+import { Input } from "@/components/ui/input";
+import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import type { BrandKit } from "@/lib/brand-kit";
+import type { AskFn } from "./workspace";
 
 // The board (Product & UX Design, steps 2–6): Ads, Brand kit and Products tabs. PR 5 fills the brand
-// kit; products (PR 6) and ads (PR 7) come next.
+// kit and the campaign switcher with products; ads (PR 7) come next.
 
 const STATUS_LABEL: Record<BrandKit["researchStatus"], string> = {
   researching: "researching…",
@@ -21,17 +26,69 @@ const STATUS_LABEL: Record<BrandKit["researchStatus"], string> = {
   failed: "research failed",
 };
 
-export function Board({ brandId }: { brandId: string }) {
+export function Board({
+  brandId,
+  sessionId,
+  campaignId,
+  onSelectCampaign,
+  onAsk,
+}: {
+  brandId: string;
+  sessionId: string;
+  campaignId: string | null;
+  onSelectCampaign: (id: string) => void;
+  onAsk: AskFn;
+}) {
   const { data: kit } = useBrandKit(brandId);
+  // This session's campaigns only (Kai, 12-02); the brand kit and products are the store's.
+  const { data: campaigns = [] } = useCampaigns(sessionId);
+  const [notSent, setNotSent] = useState<string | null>(null);
+  const selected = campaigns.find((c) => c.id === campaignId) ?? campaigns[0] ?? null;
   if (!kit) return <section aria-label="Board" className="animate-pulse bg-muted/20" />;
   const host = new URL(kit.storeUrl).hostname;
   return (
     <section aria-label="Board" className="flex min-h-0 flex-1 flex-col gap-4 overflow-y-auto p-6">
-      <div className="flex flex-col gap-1">
-        <h1 className="font-semibold text-xl">{kit.name ?? host}</h1>
-        <p className="text-sm text-muted-foreground">
-          {host} · {kit.productCount} products · {STATUS_LABEL[kit.researchStatus]}
-        </p>
+      <div className="flex flex-wrap items-start justify-between gap-3">
+        <div className="flex flex-col gap-1">
+          <h1 className="font-semibold text-xl">{kit.name ?? host}</h1>
+          <p className="text-sm text-muted-foreground">
+            {host} · {kit.productCount} products · {STATUS_LABEL[kit.researchStatus]}
+          </p>
+        </div>
+        {kit.researchStatus === "ready" ? (
+          <div className="flex items-center gap-2">
+            {selected ? (
+              <Select value={selected.id} onValueChange={(id) => id && onSelectCampaign(id)}>
+                <SelectTrigger aria-label="Campaign" className="w-56">
+                  <SelectValue>{selected.name}</SelectValue>
+                </SelectTrigger>
+                <SelectContent>
+                  {campaigns.map((c) => (
+                    <SelectItem key={c.id} value={c.id}>
+                      {c.name}
+                    </SelectItem>
+                  ))}
+                </SelectContent>
+              </Select>
+            ) : null}
+            <Button
+              type="button"
+              variant="outline"
+              size="sm"
+              onClick={() => {
+                const result = onAsk("Set up a new campaign");
+                setNotSent(result.sent ? null : result.reason);
+              }}
+            >
+              <PlusIcon /> New campaign
+            </Button>
+            {notSent ? (
+              <span role="alert" className="text-destructive text-xs">
+                {notSent}
+              </span>
+            ) : null}
+          </div>
+        ) : null}
       </div>
       <Tabs defaultValue="ads" className="flex min-h-0 flex-1 flex-col">
         <TabsList>
@@ -41,18 +98,20 @@ export function Board({ brandId }: { brandId: string }) {
         </TabsList>
         <TabsContent value="ads" className="flex flex-1">
           <div className="flex flex-1 items-center justify-center rounded-xl border border-dashed p-10 text-center text-sm text-muted-foreground">
-            Your ads appear here once you confirm a campaign.
+            {selected ? `${selected.name} is saved. Its ads appear here as they're generated.` : "Your ads appear here once you confirm a campaign."}
           </div>
         </TabsContent>
         <TabsContent value="brand-kit">
           <BrandKitView kit={kit} />
         </TabsContent>
         <TabsContent value="products">
-          <p className="p-4 text-sm text-muted-foreground">
-            {kit.productCount === 0
-              ? "I couldn't find products with photos. Paste 1–3 product page links in the chat."
-              : `${kit.productCount} products saved from the store.`}
-          </p>
+          {kit.productCount === 0 ? (
+            <p className="p-4 text-sm text-muted-foreground">
+              {"I couldn't find products with photos. Paste 1–3 product page links in the chat."}
+            </p>
+          ) : (
+            <ProductsTab brandId={brandId} />
+          )}
         </TabsContent>
       </Tabs>
     </section>
@@ -142,6 +201,34 @@ function ResearchAgain({ brandId }: { brandId: string }) {
       <Button type="button" size="sm" variant="outline" onClick={run} disabled={pending}>
         <RefreshCwIcon className={pending ? "animate-spin" : ""} /> {pending ? "Researching…" : "Research again"}
       </Button>
+    </div>
+  );
+}
+
+function ProductsTab({ brandId }: { brandId: string }) {
+  const [q, setQ] = useState("");
+  const { data: products = [], isFetching } = useProducts(brandId, { q });
+  return (
+    <div className="flex flex-col gap-3 p-1">
+      <div className="flex max-w-sm items-center gap-2">
+        <SearchIcon className="size-4 text-muted-foreground" />
+        <Input aria-label="Search products" value={q} onChange={(e) => setQ(e.target.value)} placeholder="Search products" />
+      </div>
+      <ul aria-label="Products" className="grid grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-4 xl:grid-cols-6">
+        {products.map((p) => (
+          <li key={p.id} className="flex flex-col gap-1 text-sm">
+            {/* eslint-disable-next-line @next/next/no-img-element -- store's own product photo URL */}
+            {p.imageUrl ? <img src={p.imageUrl} alt={p.title} className="aspect-square w-full rounded-lg border object-cover" /> : null}
+            <span className="line-clamp-2">{p.title}</span>
+            <span className="text-muted-foreground">
+              {p.price !== null ? `$${p.price.toFixed(2)}` : ""}
+              {p.onSale ? " · on sale" : ""}
+              {!p.available ? " · sold out" : ""}
+            </span>
+          </li>
+        ))}
+      </ul>
+      {!isFetching && products.length === 0 ? <p className="text-sm text-muted-foreground">No products match.</p> : null}
     </div>
   );
 }

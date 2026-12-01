@@ -1,6 +1,7 @@
 "use client";
 
 import { useCallback, useRef, useState, useSyncExternalStore } from "react";
+import { usePathname, useRouter, useSearchParams } from "next/navigation";
 import type { UIMessage } from "ai";
 import { PanelRightCloseIcon, PanelRightOpenIcon } from "lucide-react";
 import { useBrandKit } from "@/hooks/use-brand-kit";
@@ -12,6 +13,8 @@ import { Board } from "./board";
 export type WorkspaceBrand = { id: string; storeUrl: string };
 
 export type WorkspaceSession = { id: string; title: string | null };
+/** Sends a chat message on the board's behalf; says why when it can't (a card waiting, agent busy). */
+export type AskFn = (text: string) => { sent: true } | { sent: false; reason: string };
 
 // A session (Kai, 12-02), like Claude's artifacts panel: the chat is centered; the board opens as a
 // right-hand panel once there's something to show (research saved the brand kit or products). The
@@ -46,6 +49,16 @@ export function Workspace({
   initialMessages: UIMessage[];
 }) {
   const { data: kit } = useBrandKit(brand.id);
+  // The selected campaign lives in the URL (?campaign=<id>), so a reload or a shared link opens it.
+  const router = useRouter();
+  const pathname = usePathname();
+  const searchParams = useSearchParams();
+  const campaignId = searchParams.get("campaign");
+  const ask = useRef<AskFn>(() => ({ sent: false, reason: "The chat isn't ready yet." }));
+  const selectCampaign = useCallback((id: string) => router.replace(`${pathname}?campaign=${id}`, { scroll: false }), [router, pathname]);
+  const registerAsk = useCallback((fn: AskFn) => {
+    ask.current = fn;
+  }, []);
   const hasContent = !!kit && (kit.researchStatus !== "researching" || kit.productCount > 0);
   const [panelOpen, setPanelOpen] = useState<boolean | null>(null); // null: follow hasContent
   const open = panelOpen ?? hasContent;
@@ -109,7 +122,10 @@ export function Workspace({
           <ChatPanel
             session={session}
             brand={brand}
+            campaignId={campaignId}
             initialMessages={initialMessages}
+            onCampaignConfirmed={selectCampaign}
+            registerAsk={registerAsk}
             className={open ? "w-full" : "w-full max-w-3xl"}
           />
         </div>
@@ -128,7 +144,7 @@ export function Workspace({
               className="w-1.5 shrink-0 cursor-col-resize bg-border transition-colors hover:bg-primary/40 focus-visible:bg-primary/60 focus-visible:outline-none"
             />
             <div className="flex min-h-0 shrink-0 flex-col" style={{ width: width ?? "55%" }} data-testid="board-panel">
-              <Board brandId={brand.id} />
+              <Board brandId={brand.id} sessionId={session.id} campaignId={campaignId} onSelectCampaign={selectCampaign} onAsk={(text) => ask.current(text)} />
             </div>
           </>
         ) : null}

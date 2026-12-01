@@ -108,8 +108,8 @@ test("Looks right saves the brand kit and the agent continues (23)", async ({ pa
   await expect(board.getByRole("status")).toContainText(/Updated: \d+ products/, { timeout: 90_000 });
   await expect(board.getByText("playful, giftable, a little extra")).toBeVisible();
   await expect(board.getByText("brand kit confirmed").first()).toBeVisible();
-  // The agent replies after the card (the stream continued with the tool result).
-  await expect(page.getByPlaceholder("Tell the agent what to change…")).toBeEnabled();
+  // The stream continued with the tool result: the agent moves on to the campaign card.
+  await expect(page.getByRole("region", { name: "Campaign card" })).toBeVisible();
 });
 
 test("pasting a known store starts a new session without researching again (31, 36)", async ({ page }) => {
