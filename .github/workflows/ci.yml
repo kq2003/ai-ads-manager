@@ -1,6 +1,7 @@
 # Runs on every pull request and every push to main.
-# Checks: ESLint (incl. Next.js and React hooks rules) and the TypeScript compiler.
-# Unit tests get added here once the first ones exist.
+# check:       ESLint (incl. Next.js and React hooks rules), the TypeScript compiler, unit tests.
+# integration: starts a fresh local Supabase (Docker, which GitHub's runners have), applies
+#              supabase/migrations, and runs the integration tests against it.
 name: CI
 
 on:
@@ -20,3 +21,28 @@ jobs:
       - run: npm ci
       - run: npm run lint
       - run: npm run typecheck
+      - run: npm test
+
+  integration:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 26.x
+          cache: npm
+      - run: npm ci
+      # 3.1.0 is the first CLI version that reads supabase/config.jsonc; pinned to the version used locally.
+      - uses: supabase/setup-cli@v1
+        with:
+          version: 3.4.0
+      - run: supabase start
+      - name: Export local Supabase URL and keys
+        run: |
+          supabase status -o env > /tmp/supabase.env
+          set -a; . /tmp/supabase.env; set +a
+          echo "SUPABASE_URL=${API_URL}" >> "$GITHUB_ENV"
+          echo "SUPABASE_SECRET_KEY=${SECRET_KEY:-$SERVICE_ROLE_KEY}" >> "$GITHUB_ENV"
+          echo "SUPABASE_PUBLISHABLE_KEY=${PUBLISHABLE_KEY:-$ANON_KEY}" >> "$GITHUB_ENV"
+          sed 's/=.*//' /tmp/supabase.env
+      - run: npm run test:integration
