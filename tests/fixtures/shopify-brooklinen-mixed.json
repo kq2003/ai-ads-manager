@@ -1,0 +1,804 @@
+{
+ "products": [
+  {
+   "id": 6787804987482,
+   "title": "Mulberry Silk Pillowcase - Last Call",
+   "handle": "mulberry-silk-pillowcase-last-call",
+   "body_html": "",
+   "published_at": "2026-11-23T15:35:38-05:00",
+   "created_at": "2022-08-29T17:41:06-04:00",
+   "updated_at": "2026-11-30T03:42:37-05:00",
+   "vendor": "Brooklinen",
+   "product_type": "Pillowcases",
+   "tags": [
+    "Accessories",
+    "Active Last Call",
+    "Discount Amount: 40",
+    "Discount Codes: Allow",
+    "feedonomics-lastcall",
+    "Final Sale",
+    "Last Call Assortment",
+    "PDP Gallery Option: Color",
+    "PDP Modal Option: oeko",
+    "Review Product: mulberry-silk-pillowcase",
+    "Review ProductID: 1566145445978",
+    "Slashouts: Default",
+    "Warranty Claim: Deny",
+    "Yotpo Points"
+   ],
+   "variants": [
+    {
+     "id": 68093492133978,
+     "title": "Blush / Standard",
+     "option1": "Blush",
+     "option2": "Standard",
+     "option3": null,
+     "sku": "PC-S16SLK",
+     "requires_shipping": true,
+     "taxable": true,
+     "featured_image": {
+      "id": 31428372725850,
+      "product_id": 6787804987482,
+      "position": 1,
+      "created_at": "2022-08-29T17:42:21-04:00",
+      "updated_at": "2024-06-26T11:58:13-04:00",
+      "alt": "PDP2 Option[Blush] MAIN",
+      "width": 2048,
+      "height": 2048,
+      "src": "https://cdn.shopify.com/s/files/1/0951/7126/products/1_Silk_Pillowcase_Blush_Silo_ed32ae4d-be5e-4fda-b7fe-a2f480315c67.jpg?v=1719417493",
+      "variant_ids": [
+       41496725749850,
+       68093492133978
+      ]
+     },
+     "available": false,
+     "price": "41.40",
+     "grams": 186,
+     "compare_at_price": "69.00",
+     "position": 1,
+     "product_id": 6787804987482,
+     "created_at": "2026-11-16T06:00:13-05:00",
+     "updated_at": "2026-11-30T03:42:37-05:00"
+    },
+    {
+     "id": 41496725749850,
+     "title": "Blush / King",
+     "option1": "Blush",
+     "option2": "King",
+     "option3": null,
+     "sku": "PC-K16SLK",
+     "requires_shipping": true,
+     "taxable": true,
+     "featured_image": {
+      "id": 31428372725850,
+      "product_id": 6787804987482,
+      "position": 1,
+      "created_at": "2022-08-29T17:42:21-04:00",
+      "updated_at": "2024-06-26T11:58:13-04:00",
+      "alt": "PDP2 Option[Blush] MAIN",
+      "width": 2048,
+      "height": 2048,
+      "src": "https://cdn.shopify.com/s/files/1/0951/7126/products/1_Silk_Pillowcase_Blush_Silo_ed32ae4d-be5e-4fda-b7fe-a2f480315c67.jpg?v=1719417493",
+      "variant_ids": [
+       41496725749850,
+       68093492133978
+      ]
+     },
+     "available": true,
+     "price": "47.40",
+     "grams": 213,
+     "compare_at_price": "79.00",
+     "position": 2,
+     "product_id": 6787804987482,
+     "created_at": "2024-10-30T13:52:09-04:00",
+     "updated_at": "2026-11-30T03:42:37-05:00"
+    }
+   ],
+   "images": [
+    {
+     "id": 31428372725850,
+     "created_at": "2022-08-29T17:42:21-04:00",
+     "position": 1,
+     "updated_at": "2024-06-26T11:58:13-04:00",
+     "product_id": 6787804987482,
+     "variant_ids": [
+      41496725749850,
+      68093492133978
+     ],
+     "src": "https://cdn.shopify.com/s/files/1/0951/7126/products/1_Silk_Pillowcase_Blush_Silo_ed32ae4d-be5e-4fda-b7fe-a2f480315c67.jpg?v=1719417493",
+     "width": 2048,
+     "height": 2048
+    },
+    {
+     "id": 33221274075226,
+     "created_at": "2024-10-30T13:38:27-04:00",
+     "position": 2,
+     "updated_at": "2025-11-04T13:58:20-05:00",
+     "product_id": 6787804987482,
+     "variant_ids": [],
+     "src": "https://cdn.shopify.com/s/files/1/0951/7126/files/BKL_22-08_Silk_OysterInIvory_Pillowcase_2x_WOgrey.jpg?v=1762282700",
+     "width": 2048,
+     "height": 2048
+    },
+    {
+     "id": 31991495295066,
+     "created_at": "2023-12-13T10:17:35-05:00",
+     "position": 3,
+     "updated_at": "2024-06-26T11:58:13-04:00",
+     "product_id": 6787804987482,
+     "variant_ids": [],
+     "src": "https://cdn.shopify.com/s/files/1/0951/7126/products/BKL_22-08_Silk_BrightAmethyst_Pillowcase_2x_WOgrey_d08b53cb-ac2a-4dd8-8415-846d396cd08a.jpg?v=1719417493",
+     "width": 2048,
+     "height": 2048
+    }
+   ],
+   "options": [
+    {
+     "name": "Color",
+     "position": 1,
+     "values": [
+      "Blush"
+     ]
+    },
+    {
+     "name": "Size",
+     "position": 2,
+     "values": [
+      "Standard",
+      "King"
+     ]
+    }
+   ]
+  },
+  {
+   "id": 7305200074842,
+   "title": "Linen Shower Curtain - Last Call",
+   "handle": "linen-shower-curtain-last-call",
+   "body_html": "",
+   "published_at": "2026-11-16T09:21:59-05:00",
+   "created_at": "2024-09-19T14:29:44-04:00",
+   "updated_at": "2026-11-30T03:42:37-05:00",
+   "vendor": "Brooklinen",
+   "product_type": "Shower Curtains",
+   "tags": [
+    "Accessories",
+    "Active Last Call",
+    "Discount Amount: 40",
+    "Discount Codes: Allow",
+    "DY Category 1: Bath",
+    "DY Category 2: Accessories",
+    "DY Category 3: Shower Curtain",
+    "feedonomics-lastcall",
+    "Final Sale",
+    "Hide Option Value: Charcoal Chambray",
+    "Last Call Assortment",
+    "Linen Active",
+    "PDP Gallery Option: Color",
+    "Related 1: super-plush-bath-towels",
+    "Related 2: super-plush-robe",
+    "Related 3: super-plush-bath-mat",
+    "Related 4: super-plush-towel-move-in-bundle",
+    "Slashouts: Default",
+    "Warranty Claim: Deny",
+    "Yotpo Points"
+   ],
+   "variants": [
+    {
+     "id": 68094387847258,
+     "title": "Painted Poppies in Limoncello",
+     "option1": "Painted Poppies in Limoncello",
+     "option2": null,
+     "option3": null,
+     "sku": "SHWRC-37L",
+     "requires_shipping": true,
+     "taxable": true,
+     "featured_image": {
+      "id": 43744502906970,
+      "product_id": 7305200074842,
+      "position": 1,
+      "created_at": "2026-11-12T15:51:05-05:00",
+      "updated_at": "2026-11-12T15:51:07-05:00",
+      "alt": "PDP2 Option[Painted Poppies in Limoncello] MAIN",
+      "width": 2048,
+      "height": 2048,
+      "src": "https://cdn.shopify.com/s/files/1/0951/7126/files/BKL_26-04_Bath_ShowerCurtain_Linen_PaintedPoppiesLemon_1x_PDP_WO_093cf475-2b5d-4dbe-8ec5-062bb38da13a.jpg?v=1794516667",
+      "variant_ids": [
+       68094387847258
+      ]
+     },
+     "available": true,
+     "price": "65.40",
+     "grams": 1134,
+     "compare_at_price": "109.00",
+     "position": 1,
+     "product_id": 7305200074842,
+     "created_at": "2026-11-16T07:45:38-05:00",
+     "updated_at": "2026-11-30T03:42:37-05:00"
+    },
+    {
+     "id": 41430094315610,
+     "title": "Charcoal Chambray",
+     "option1": "Charcoal Chambray",
+     "option2": null,
+     "option3": null,
+     "sku": "CHAMSHOWC-0L",
+     "requires_shipping": true,
+     "taxable": true,
+     "featured_image": {
+      "id": 31258573668442,
+      "product_id": 7305200074842,
+      "position": 9,
+      "created_at": "2022-06-27T13:15:18-04:00",
+      "updated_at": "2024-07-16T12:08:12-04:00",
+      "alt": "PDP2 Option[Charcoal Chambray] MAIN",
+      "width": 2048,
+      "height": 2048,
+      "src": "https://cdn.shopify.com/s/files/1/0951/7126/products/BKL_21-11_Bath_LinenShowerCurtain_-CharcoalChambray_1x_WOgrey_6125bfa0-2bc8-4445-8417-36628c24dd99.jpg?v=1721146092",
+      "variant_ids": [
+       41430094315610
+      ]
+     },
+     "available": false,
+     "price": "65.40",
+     "grams": 1134,
+     "compare_at_price": "109.00",
+     "position": 2,
+     "product_id": 7305200074842,
+     "created_at": "2024-09-19T14:29:45-04:00",
+     "updated_at": "2026-11-30T03:42:37-05:00"
+    }
+   ],
+   "images": [
+    {
+     "id": 43744502906970,
+     "created_at": "2026-11-12T15:51:05-05:00",
+     "position": 1,
+     "updated_at": "2026-11-12T15:51:07-05:00",
+     "product_id": 7305200074842,
+     "variant_ids": [
+      68094387847258
+     ],
+     "src": "https://cdn.shopify.com/s/files/1/0951/7126/files/BKL_26-04_Bath_ShowerCurtain_Linen_PaintedPoppiesLemon_1x_PDP_WO_093cf475-2b5d-4dbe-8ec5-062bb38da13a.jpg?v=1794516667",
+     "width": 2048,
+     "height": 2048
+    },
+    {
+     "id": 31258580811866,
+     "created_at": "2022-06-27T13:18:52-04:00",
+     "position": 2,
+     "updated_at": "2025-11-04T14:53:37-05:00",
+     "product_id": 7305200074842,
+     "variant_ids": [],
+     "src": "https://cdn.shopify.com/s/files/1/0951/7126/products/BKL_22-02_ShowerCuratin_CharcoalChambray_1x_PDP_WOgrey.jpg?v=1762286017",
+     "width": 2048,
+     "height": 2048
+    },
+    {
+     "id": 31258573570138,
+     "created_at": "2022-06-27T13:15:17-04:00",
+     "position": 3,
+     "updated_at": "2025-11-04T13:53:35-05:00",
+     "product_id": 7305200074842,
+     "variant_ids": [],
+     "src": "https://cdn.shopify.com/s/files/1/0951/7126/products/BKL_20_LinenShowerCurtains_White_4_d91a1673-8048-4416-b1bc-6ad9e9aadb5f.jpg?v=1762282415",
+     "width": 2048,
+     "height": 2048
+    }
+   ],
+   "options": [
+    {
+     "name": "Color",
+     "position": 1,
+     "values": [
+      "Painted Poppies in Limoncello",
+      "Charcoal Chambray"
+     ]
+    }
+   ]
+  },
+  {
+   "id": 15507579338842,
+   "title": "Silk Scrunchie Set - Last Call",
+   "handle": "silk-scrunchie-set-last-call",
+   "body_html": "<meta charset=\"utf-8\">\n<p data-mce-fragment=\"1\">Slip these on and drift off to some place more comfortable. These silk scrunchies are made from our 100% long-strand pure Mulberry Silk, which is less absorbent than other natural fibers (like cotton), so it won\u2019t dry out your hair while wear. And our specialty charmeuse weave increases smoothness to reduce friction even more. Less friction means les",
+   "published_at": "2026-11-16T06:04:09-05:00",
+   "created_at": "2026-11-13T12:13:21-05:00",
+   "updated_at": "2026-11-30T03:42:37-05:00",
+   "vendor": "Brooklinen",
+   "product_type": "Scrunchies",
+   "tags": [
+    "Accessories",
+    "Active Last Call",
+    "Active Mulberry Silk",
+    "Discount Amount: 40",
+    "Discount Codes: Allow",
+    "feedonomics-lastcall",
+    "Final Sale",
+    "Last Call Assortment",
+    "meta-checkout",
+    "PDP Gallery Option: Default",
+    "Product Feed",
+    "Related 1: mulberry-silk-eyemask",
+    "Related 2: mulberry-silk-pillowcase",
+    "Related 3: candle",
+    "Related 4: super-plush-robe",
+    "Slashouts: Default",
+    "Warranty Claim: Deny",
+    "Yotpo Points"
+   ],
+   "variants": [
+    {
+     "id": 68069329993818,
+     "title": "Default Title",
+     "option1": "Default Title",
+     "option2": null,
+     "option3": null,
+     "sku": "SRCH-3",
+     "requires_shipping": true,
+     "taxable": true,
+     "featured_image": null,
+     "available": true,
+     "price": "21.00",
+     "grams": 0,
+     "compare_at_price": "35.00",
+     "position": 1,
+     "product_id": 15507579338842,
+     "created_at": "2026-11-13T12:13:22-05:00",
+     "updated_at": "2026-11-30T03:42:37-05:00"
+    }
+   ],
+   "images": [
+    {
+     "id": 15405543391322,
+     "created_at": "2020-06-11T15:30:38-04:00",
+     "position": 1,
+     "updated_at": "2025-11-04T12:49:19-05:00",
+     "product_id": 15507579338842,
+     "variant_ids": [],
+     "src": "https://cdn.shopify.com/s/files/1/0951/7126/products/1_BKL_20_Silk_Scrunchies_Large_2_441_MAINxWO_Grey.jpg?v=1762278559",
+     "width": 2048,
+     "height": 2048
+    },
+    {
+     "id": 15405543424090,
+     "created_at": "2020-06-11T15:30:39-04:00",
+     "position": 2,
+     "updated_at": "2020-06-11T15:39:31-04:00",
+     "product_id": 15507579338842,
+     "variant_ids": [],
+     "src": "https://cdn.shopify.com/s/files/1/0951/7126/products/2_BKL_20_Silk_Scrunchies_Large_4_475_MAINxWO_Grey.jpg?v=1591904371",
+     "width": 2048,
+     "height": 2048
+    },
+    {
+     "id": 15405543358554,
+     "created_at": "2020-06-11T15:30:38-04:00",
+     "position": 3,
+     "updated_at": "2020-06-11T15:39:37-04:00",
+     "product_id": 15507579338842,
+     "variant_ids": [],
+     "src": "https://cdn.shopify.com/s/files/1/0951/7126/products/3_BKL_20_Silk_LargeScrunchie_3.jpg?v=1591904377",
+     "width": 2048,
+     "height": 2048
+    }
+   ],
+   "options": [
+    {
+     "name": "Title",
+     "position": 1,
+     "values": [
+      "Default Title"
+     ]
+    }
+   ]
+  },
+  {
+   "id": 15507330728026,
+   "title": "Bigtime Robe - Last Call",
+   "handle": "bigtime-robe-last-call",
+   "body_html": "<p><meta charset=\"utf-8\"><span>Get bigtime comfort with our latest Bigtime Robe, made from the same lightweight and huggable material as our beloved\u00a0</span><a href=\"https://www.brooklinen.com/products/bigtime-throw-blanket\">Bigtime Throw Blanket</a><span>. Design features include a tie waist, wide sleeve adjustable cuffs, and radiant bigtime energy.</span></p>\n<ul>\n<li>\n<strong>Material:\u00a0</strong>",
+   "published_at": "2026-11-16T06:04:09-05:00",
+   "created_at": "2026-11-13T10:33:39-05:00",
+   "updated_at": "2026-11-30T03:42:37-05:00",
+   "vendor": "Brooklinen",
+   "product_type": "Robes",
+   "tags": [
+    "Accessories",
+    "Active Last Call",
+    "Active Robe",
+    "Best Sellers",
+    "Discount Amount: 40",
+    "Discount Codes: Allow",
+    "DY Category 1: Bath",
+    "DY Category 2: Robes",
+    "feedonomics-lastcall",
+    "Final Sale",
+    "Holiday Gift Guide",
+    "Last Call Assortment",
+    "Marketing: Non Compete",
+    "meta-checkout",
+    "PDP Gallery Option: Color",
+    "PDP Modal Option: oeko",
+    "PDP Modal Option: Size",
+    "Product Feed",
+    "Robes",
+    "Slashouts: Default",
+    "Towels",
+    "Warranty Claim: Deny",
+    "YCRF_robes",
+    "Yotpo Points",
+    "yotpo_robes"
+   ],
+   "variants": [
+    {
+     "id": 68068286300250,
+     "title": "Tandem Stripe in Frost / S",
+     "option1": "Tandem Stripe in Frost",
+     "option2": "S",
+     "option3": null,
+     "sku": "3R-00-T3-180-S",
+     "requires_shipping": true,
+     "taxable": true,
+     "featured_image": {
+      "id": 42305455325274,
+      "product_id": 15507330728026,
+      "position": 2,
+      "created_at": "2026-09-15T17:51:49-04:00",
+      "updated_at": "2026-09-15T17:51:51-04:00",
+      "alt": "PDP2 Option[Tandem Stripe in Frost] MAIN",
+      "width": 2048,
+      "height": 2048,
+      "src": "https://cdn.shopify.com/s/files/1/0951/7126/files/BKL_26-08_Bath_Bigtime_Robe_TandemStripeInFrost_Flat_1x_PDP_WOgrey.jpg?v=1789509111",
+      "variant_ids": [
+       68068286300250,
+       68068286333018,
+       68068286365786,
+       68068286398554
+      ]
+     },
+     "available": true,
+     "price": "89.40",
+     "grams": 993,
+     "compare_at_price": "149.00",
+     "position": 1,
+     "product_id": 15507330728026,
+     "created_at": "2026-11-13T10:33:40-05:00",
+     "updated_at": "2026-11-30T03:42:37-05:00"
+    },
+    {
+     "id": 68068286333018,
+     "title": "Tandem Stripe in Frost / M",
+     "option1": "Tandem Stripe in Frost",
+     "option2": "M",
+     "option3": null,
+     "sku": "3R-00-T3-180-M",
+     "requires_shipping": true,
+     "taxable": true,
+     "featured_image": {
+      "id": 42305455325274,
+      "product_id": 15507330728026,
+      "position": 2,
+      "created_at": "2026-09-15T17:51:49-04:00",
+      "updated_at": "2026-09-15T17:51:51-04:00",
+      "alt": "PDP2 Option[Tandem Stripe in Frost] MAIN",
+      "width": 2048,
+      "height": 2048,
+      "src": "https://cdn.shopify.com/s/files/1/0951/7126/files/BKL_26-08_Bath_Bigtime_Robe_TandemStripeInFrost_Flat_1x_PDP_WOgrey.jpg?v=1789509111",
+      "variant_ids": [
+       68068286300250,
+       68068286333018,
+       68068286365786,
+       68068286398554
+      ]
+     },
+     "available": true,
+     "price": "89.40",
+     "grams": 993,
+     "compare_at_price": "149.00",
+     "position": 2,
+     "product_id": 15507330728026,
+     "created_at": "2026-11-13T10:33:40-05:00",
+     "updated_at": "2026-11-30T03:42:37-05:00"
+    },
+    {
+     "id": 68068286365786,
+     "title": "Tandem Stripe in Frost / L",
+     "option1": "Tandem Stripe in Frost",
+     "option2": "L",
+     "option3": null,
+     "sku": "3R-00-T3-180-L",
+     "requires_shipping": true,
+     "taxable": true,
+     "featured_image": {
+      "id": 42305455325274,
+      "product_id": 15507330728026,
+      "position": 2,
+      "created_at": "2026-09-15T17:51:49-04:00",
+      "updated_at": "2026-09-15T17:51:51-04:00",
+      "alt": "PDP2 Option[Tandem Stripe in Frost] MAIN",
+      "width": 2048,
+      "height": 2048,
+      "src": "https://cdn.shopify.com/s/files/1/0951/7126/files/BKL_26-08_Bath_Bigtime_Robe_TandemStripeInFrost_Flat_1x_PDP_WOgrey.jpg?v=1789509111",
+      "variant_ids": [
+       68068286300250,
+       68068286333018,
+       68068286365786,
+       68068286398554
+      ]
+     },
+     "available": true,
+     "price": "89.40",
+     "grams": 993,
+     "compare_at_price": "149.00",
+     "position": 3,
+     "product_id": 15507330728026,
+     "created_at": "2026-11-13T10:33:40-05:00",
+     "updated_at": "2026-11-30T03:42:37-05:00"
+    }
+   ],
+   "images": [
+    {
+     "id": 42305455259738,
+     "created_at": "2026-09-15T17:51:49-04:00",
+     "position": 1,
+     "updated_at": "2026-09-15T17:51:51-04:00",
+     "product_id": 15507330728026,
+     "variant_ids": [
+      68068286431322,
+      68068286464090,
+      68068286496858,
+      68068286529626
+     ],
+     "src": "https://cdn.shopify.com/s/files/1/0951/7126/files/BKL_26-08_Bath_Bigtime_Robe_TandemStripeInAbyss_Flat_1x_PDP_WO.jpg?v=1789509111",
+     "width": 2048,
+     "height": 2048
+    },
+    {
+     "id": 42305455325274,
+     "created_at": "2026-09-15T17:51:49-04:00",
+     "position": 2,
+     "updated_at": "2026-09-15T17:51:51-04:00",
+     "product_id": 15507330728026,
+     "variant_ids": [
+      68068286300250,
+      68068286333018,
+      68068286365786,
+      68068286398554
+     ],
+     "src": "https://cdn.shopify.com/s/files/1/0951/7126/files/BKL_26-08_Bath_Bigtime_Robe_TandemStripeInFrost_Flat_1x_PDP_WOgrey.jpg?v=1789509111",
+     "width": 2048,
+     "height": 2048
+    },
+    {
+     "id": 42877430792282,
+     "created_at": "2026-10-09T13:30:40-04:00",
+     "position": 3,
+     "updated_at": "2026-10-09T13:30:41-04:00",
+     "product_id": 15507330728026,
+     "variant_ids": [],
+     "src": "https://cdn.shopify.com/s/files/1/0951/7126/files/BKL_26-09_HolidayIcons_Shot4_0603x_PDP_WO.jpg?v=1791567041",
+     "width": 2048,
+     "height": 2048
+    }
+   ],
+   "options": [
+    {
+     "name": "Color",
+     "position": 1,
+     "values": [
+      "Tandem Stripe in Frost",
+      "Tandem Stripe in Abyss",
+      "Tandem Stripe in Algae",
+      "Tandem Stripe in Warm Terracotta"
+     ]
+    },
+    {
+     "name": "Size",
+     "position": 2,
+     "values": [
+      "S",
+      "M",
+      "L",
+      "XL"
+     ]
+    }
+   ]
+  },
+  {
+   "id": 15484920397914,
+   "title": "Content: BFCM (Super Fluff - Price Point)",
+   "handle": "content-bfcm-super-fluff",
+   "body_html": "",
+   "published_at": "2026-11-24T08:11:43-05:00",
+   "created_at": "2026-11-05T17:55:11-05:00",
+   "updated_at": "2026-11-30T03:42:37-05:00",
+   "vendor": "Brooklinen",
+   "product_type": "Content",
+   "tags": [
+    "Cart Qty Disable",
+    "Discount Codes: Deny",
+    "Fraud Risk",
+    "redirect",
+    "YBlocklist"
+   ],
+   "variants": [
+    {
+     "id": 67977221963866,
+     "title": "Default Title",
+     "option1": "Default Title",
+     "option2": null,
+     "option3": null,
+     "sku": null,
+     "requires_shipping": false,
+     "taxable": false,
+     "featured_image": null,
+     "available": true,
+     "price": "0.00",
+     "grams": 0,
+     "compare_at_price": null,
+     "position": 1,
+     "product_id": 15484920397914,
+     "created_at": "2026-11-05T17:55:11-05:00",
+     "updated_at": "2026-11-30T03:42:37-05:00"
+    }
+   ],
+   "images": [],
+   "options": [
+    {
+     "name": "Title",
+     "position": 1,
+     "values": [
+      "Default Title"
+     ]
+    }
+   ]
+  },
+  {
+   "id": 15484916236378,
+   "title": "Content: BFCM (Bundles - Phase 2)",
+   "handle": "content-bfcm-bundles",
+   "body_html": "",
+   "published_at": "2026-11-24T08:09:07-05:00",
+   "created_at": "2026-11-05T17:50:36-05:00",
+   "updated_at": "2026-11-30T03:42:37-05:00",
+   "vendor": "Brooklinen",
+   "product_type": "Content",
+   "tags": [
+    "Cart Qty Disable",
+    "Discount Codes: Deny",
+    "Fraud Risk",
+    "redirect",
+    "YBlocklist"
+   ],
+   "variants": [
+    {
+     "id": 67977205973082,
+     "title": "Default Title",
+     "option1": "Default Title",
+     "option2": null,
+     "option3": null,
+     "sku": null,
+     "requires_shipping": false,
+     "taxable": false,
+     "featured_image": null,
+     "available": true,
+     "price": "0.00",
+     "grams": 0,
+     "compare_at_price": null,
+     "position": 1,
+     "product_id": 15484916236378,
+     "created_at": "2026-11-05T17:50:36-05:00",
+     "updated_at": "2026-11-30T03:42:37-05:00"
+    }
+   ],
+   "images": [],
+   "options": [
+    {
+     "name": "Title",
+     "position": 1,
+     "values": [
+      "Default Title"
+     ]
+    }
+   ]
+  },
+  {
+   "id": 15520230703194,
+   "title": "BFCM Phase 2 General",
+   "handle": "bfcm-phase-3-cyber-monday",
+   "body_html": "",
+   "published_at": "2026-11-17T16:58:46-05:00",
+   "created_at": "2026-11-17T16:57:36-05:00",
+   "updated_at": "2026-11-30T03:42:37-05:00",
+   "vendor": "Brooklinen",
+   "product_type": "Content",
+   "tags": [
+    "Cart Qty Disable",
+    "Discount Codes: Deny",
+    "Fraud Risk",
+    "redirect",
+    "YBlocklist"
+   ],
+   "variants": [
+    {
+     "id": 68120814518362,
+     "title": "Default Title",
+     "option1": "Default Title",
+     "option2": null,
+     "option3": null,
+     "sku": null,
+     "requires_shipping": false,
+     "taxable": false,
+     "featured_image": null,
+     "available": true,
+     "price": "0.00",
+     "grams": 0,
+     "compare_at_price": null,
+     "position": 1,
+     "product_id": 15520230703194,
+     "created_at": "2026-11-17T16:57:36-05:00",
+     "updated_at": "2026-11-30T03:42:37-05:00"
+    }
+   ],
+   "images": [],
+   "options": [
+    {
+     "name": "Title",
+     "position": 1,
+     "values": [
+      "Default Title"
+     ]
+    }
+   ]
+  },
+  {
+   "id": 15520226050138,
+   "title": "Content: BFCM (SF GWP)",
+   "handle": "content-bfcm-phase-3-super-fluff-v2-off",
+   "body_html": "",
+   "published_at": "2026-11-17T16:57:05-05:00",
+   "created_at": "2026-11-17T16:55:33-05:00",
+   "updated_at": "2026-11-30T03:42:37-05:00",
+   "vendor": "Brooklinen",
+   "product_type": "Content",
+   "tags": [
+    "Cart Qty Disable",
+    "Discount Codes: Deny",
+    "Fraud Risk",
+    "redirect",
+    "YBlocklist"
+   ],
+   "variants": [
+    {
+     "id": 68120806359130,
+     "title": "Default Title",
+     "option1": "Default Title",
+     "option2": null,
+     "option3": null,
+     "sku": null,
+     "requires_shipping": false,
+     "taxable": false,
+     "featured_image": null,
+     "available": true,
+     "price": "0.00",
+     "grams": 0,
+     "compare_at_price": null,
+     "position": 1,
+     "product_id": 15520226050138,
+     "created_at": "2026-11-17T16:55:34-05:00",
+     "updated_at": "2026-11-30T03:42:37-05:00"
+    }
+   ],
+   "images": [],
+   "options": [
+    {
+     "name": "Title",
+     "position": 1,
+     "values": [
+      "Default Title"
+     ]
+    }
+   ]
+  }
+ ]
+}

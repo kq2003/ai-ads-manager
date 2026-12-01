@@ -1,0 +1,159 @@
+{
+ "branding": {
+  "colorScheme": "light",
+  "fonts": [
+   {
+    "family": "Roboto",
+    "role": "body"
+   },
+   {
+    "family": "Exo2",
+    "role": "heading"
+   }
+  ],
+  "colors": {
+   "primary": "#8FE8B3",
+   "secondary": "#FDDFEA",
+   "accent": "#8FE8B3",
+   "background": "#FFFFFF",
+   "textPrimary": "#737373",
+   "link": "#8FE8B3"
+  },
+  "typography": {
+   "fontFamilies": {
+    "primary": "Roboto",
+    "heading": "Exo2"
+   },
+   "fontStacks": {
+    "heading": [
+     "Exo2",
+     "ui-sans-serif",
+     "system-ui",
+     "-apple-system",
+     "Segoe UI",
+     "Roboto",
+     "Ubuntu",
+     "Cantarell",
+     "Noto Sans",
+     "sans-serif",
+     "BlinkMacSystemFont",
+     "Helvetica Neue",
+     "Arial",
+     "Apple Color Emoji",
+     "Segoe UI Emoji",
+     "Segoe UI Symbol",
+     "Noto Color Emoji"
+    ],
+    "body": [
+     "Roboto",
+     "sans-serif",
+     "ui-sans-serif",
+     "system-ui",
+     "-apple-system",
+     "Segoe UI",
+     "Ubuntu",
+     "Cantarell",
+     "Noto Sans",
+     "BlinkMacSystemFont",
+     "Helvetica Neue",
+     "Arial",
+     "Apple Color Emoji",
+     "Segoe UI Emoji",
+     "Segoe UI Symbol",
+     "Noto Color Emoji"
+    ],
+    "paragraph": [
+     "Roboto",
+     "sans-serif",
+     "ui-sans-serif",
+     "system-ui",
+     "-apple-system",
+     "Segoe UI",
+     "Ubuntu",
+     "Cantarell",
+     "Noto Sans",
+     "BlinkMacSystemFont",
+     "Helvetica Neue",
+     "Arial",
+     "Apple Color Emoji",
+     "Segoe UI Emoji",
+     "Segoe UI Symbol",
+     "Noto Color Emoji"
+    ]
+   },
+   "fontSizes": {
+    "h1": "50px",
+    "h2": "32px",
+    "body": "16px"
+   }
+  },
+  "spacing": {
+   "baseUnit": 4,
+   "borderRadius": "6px"
+  },
+  "components": {
+   "input": {
+    "background": "#FFFFFF",
+    "textColor": "#000000",
+    "borderColor": "#9F9F9F",
+    "borderRadius": "300px",
+    "borderRadiusCorners": {
+     "topLeft": "300px",
+     "topRight": "300px",
+     "bottomRight": "300px",
+     "bottomLeft": "300px"
+    },
+    "shadow": "none"
+   },
+   "buttonPrimary": {
+    "background": "#8FE8B3",
+    "textColor": "#2C2B23",
+    "borderColor": "#8FE8B3",
+    "borderRadius": "300px",
+    "borderRadiusCorners": {
+     "topLeft": "300px",
+     "topRight": "300px",
+     "bottomRight": "300px",
+     "bottomLeft": "300px"
+    },
+    "shadow": "none"
+   },
+   "buttonSecondary": {
+    "background": "#000000",
+    "textColor": "#000000",
+    "borderRadius": "0px",
+    "borderRadiusCorners": {
+     "topLeft": "0px",
+     "topRight": "0px",
+     "bottomRight": "0px",
+     "bottomLeft": "0px"
+    },
+    "shadow": "none"
+   }
+  },
+  "images": {
+   "logo": "https://www.loopycases.com/cdn/shop/files/2026-xmas-Loopy-logo-site.png?height=160&v=1795231896",
+   "favicon": "https://www.loopycases.com/cdn/shop/files/favicon_small_green_2024.png?crop=center&height=32&v=1721160913&width=32",
+   "ogImage": "http://www.loopycases.com/cdn/shop/files/shopify_logo_dark_45b7479c-726f-4557-96ed-6360d61e0744.png?v=1704216422",
+   "logoHref": "/",
+   "logoAlt": "Go to the homepage"
+  },
+  "personality": {
+   "tone": "playful",
+   "energy": "medium",
+   "targetAudience": "shoppers"
+  },
+  "designSystem": {
+   "framework": "tailwind",
+   "componentLibrary": ""
+  },
+  "confidence": {
+   "buttons": 0.98,
+   "colors": 0.91,
+   "overall": 0.9450000000000001
+  },
+  "brandName": "Loopy\u00aeCases",
+  "logo": "https://www.loopycases.com/cdn/shop/files/2026-xmas-Loopy-logo-site.png?height=160&v=1795231896"
+ },
+ "markdown": "[Skip to content](https://www.loopycases.com/#MainContent)\n\n![](https://www.loopycases.com/cdn/shop/files/CM-slider.jpg?v=1796015549&width=3840)\n\n### Our **BIGGEST DEALS** of the year **END TONIGHT!**\n\n##### Save up to 30%!\n\n[See the Deals](https://www.loopycases.com/pages/bfcm-2026)\n\n## New Releases & Restocks!\n\n[View all](https://www.loopycases.com/collections/newest-releases-restocks)\n\n[Skip new releases & restocks! carousel](https://www.loopycases.com/#FeaturedCollection-template--19750826377399__featured_collection_p6xPzz)\n\n[![A woman holding a Lace Floral Loopy Case.](https://www.loopycases.com/cdn/shop/files/lace-floral-1_f58fefc9-3cc3-4860-9c0f-a7ad5742c24d.jpg?v=1794519354&width=720)![A woman holding a Lace Floral Loopy Case.](https://www.loopycases.com/cdn/shop/files/lace-3.jpg?v=1794548411&width=720)](https://www.loopycases.com/products/lace-floral)\n\nNEW\n\nQuick View\n\n### [Lace Floral](https://www.loopycases.com/products/lace-floral)\n\nRegular price$42.99\n\nRegular price $42.99\n\n[![A Ruby Ribbons Loopy Case.](https://www.loopycases.com/cdn/shop/files/ribbons-3.jpg?v=1794592458&width=720)![A woman holding a Ruby Ribbons Loopy Case.](https://www.loopycases.com/cdn/shop/files/ruby-2.jpg?v=1794548411&width=720)](https://www.loopycases.com/products/ruby-ribbons)\n\nNEW\n\nQuick View\n\n### [Ruby Ribbons](https://www.loopycases.com/products/ruby-ribbons)\n\nRegular price$42.99\n\nRegular price $42.99\n\n[![A woman holding a Teal Wave Loopy Case.](https://www.loopycases.com/cdn/shop/files/teal-wave-1_4ad484f9-437d-4dd0-b722-ee28a6d9b5c8.jpg?v=1795189605&width=720)![A close up of the shimmer detail on a Teal Wave Loopy Case.](https://www.loopycases.com/cdn/shop/files/wave-5.jpg?v=1794979280&width=720)](https://www.loopycases.com/products/teal-wave)\n\nNEW\n\nQuick View\n\n### [Teal Wave](https://www.loopycases.com/products/teal-wave)\n\nRegular price$42.99\n\nRegular price $42.99\n\n[![A woman holding a Brown Croc Loopy Case.](https://www.loopycases.com/cdn/shop/files/brown-croc-1.jpg?v=1794519214&width=720)![A woman holding a Brown Croc Loopy Case.](https://www.loopycases.com/cdn/shop/files/brown-croc-2.jpg?v=1794519214&width=720)](https://www.loopycases.com/products/brown-croc)\n\nNEW\n\nQuick View\n\n### [Brown Croc](https://www.loopycases.com/products/brown-croc)\n\nRegular price$42.99\n\nRegular price $42.99\n\n[![A woman holding a Blonde Tortoise Loopy Case. ](https://www.loopycases.com/cdn/shop/files/blonde-tort-2.jpg?v=1791387807&width=720)![A Blonde Tortoise Loopy Case on a journal. ](https://www.loopycases.com/cdn/shop/files/blonde-tort-1.jpg?v=1791387807&width=720)](https://www.loopycases.com/products/blonde-tortoise)\n\nBEST SELLER\n\nQuick View\n\n### [Blonde Tortoise](https://www.loopycases.com/products/blonde-tortoise)\n\nRegular price$42.99\n\nRegular price $42.99\n\n[![A Gingerbread Lane Loopy Case. ](https://www.loopycases.com/cdn/shop/files/gingerbread-1.jpg?v=1793421733&width=720)![A woman holding a Gingerbread Lane Loopy Case. ](https://www.loopycases.com/cdn/shop/files/gi"
+}

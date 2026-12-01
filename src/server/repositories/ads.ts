@@ -1,0 +1,25 @@
+import "server-only";
+import type { Tables, TablesInsert } from "@/lib/database.types";
+import { NotFoundError } from "@/lib/errors";
+import { serverDb, type Db } from "../db";
+import { unwrap, unwrapMaybe } from "./unwrap";
+
+export type AdRow = Tables<"ads">;
+
+export function adsRepo(db: Db = serverDb()) {
+  return {
+    async insertMany(rows: TablesInsert<"ads">[]): Promise<AdRow[]> {
+      return unwrap(await db.from("ads").insert(rows).select("*"));
+    },
+
+    async getById(id: string): Promise<AdRow> {
+      const row = unwrapMaybe(await db.from("ads").select("*").eq("id", id).maybeSingle());
+      if (!row) throw new NotFoundError(`Ad ${id} not found`);
+      return row;
+    },
+
+    async listByCampaign(campaignId: string): Promise<AdRow[]> {
+      return unwrap(await db.from("ads").select("*").eq("campaign_id", campaignId).order("created_at"));
+    },
+  };
+}
