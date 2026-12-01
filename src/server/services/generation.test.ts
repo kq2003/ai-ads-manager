@@ -55,6 +55,19 @@ describe("enforceHeadlineLength", () => {
     expect(copy.ads.map((a) => a.headline)).toEqual(["Running on fumes? Dress the part.", "Brew a pot worth fearing", "Gift it", "A gift for the dead inside"]);
   });
 
+  it("also shortens a headline with 6 words but over 48 characters (review finding)", async () => {
+    const asked: string[][] = [];
+    const copy = await enforceHeadlineLength(
+      { ads: [ad("Extraordinarily giftable keepsakes for everyone special"), ad("Gift it"), ad("Gift it"), ad("Gift it")] },
+      async (headlines) => {
+        asked.push(headlines);
+        return ["Giftable keepsakes for everyone"];
+      },
+    );
+    expect(asked).toEqual([["Extraordinarily giftable keepsakes for everyone special"]]);
+    expect(copy.ads[0].headline).toBe("Giftable keepsakes for everyone");
+  });
+
   it("gives up after 2 tries with a retryable error", async () => {
     const long = "one two three four five six seven";
     let calls = 0;

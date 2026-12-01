@@ -8,7 +8,7 @@ import { FIELD_LIMITS, type SuggestableField } from "@/lib/brand-kit";
 import type { ProductView } from "@/lib/campaign";
 import { LIMITS } from "../limits";
 import type { Db } from "../db";
-import { fetchCatalog, fetchCurrency, isOnSale, probeFeed, type CatalogProduct } from "../clients/shopify";
+import { fetchCatalog, fetchCurrency, isMerchandise, isOnSale, probeFeed, type CatalogProduct } from "../clients/shopify";
 import { getBranding, productLinks, readProduct, type BrandingResult } from "../clients/firecrawl";
 import { fetchBytes } from "../clients/http";
 import { generateStructured } from "../clients/gateway";
@@ -114,7 +114,8 @@ export async function readProductPages(
 ): Promise<{ saved: number; failed: number }> {
   const targets = [...new Set(urls)].filter(isPublicHttpUrl).slice(0, LIMITS.productPagesPerResearch);
   const results = await Promise.allSettled(targets.map((url) => deps.readProduct(url)));
-  const found = results.flatMap((r) => (r.status === "fulfilled" && r.value ? [r.value] : []));
+  // Same rule as the Shopify feed: a gift card or warranty page is never saved as a product.
+  const found = results.flatMap((r) => (r.status === "fulfilled" && r.value && isMerchandise({ title: r.value.title, product_type: null, vendor: null }) ? [r.value] : []));
   const saved = found.length ? await productsRepo(deps.db).upsertCatalog(brandId, found) : 0;
   return { saved, failed: targets.length - found.length };
 }
@@ -231,8 +232,11 @@ function rowToCatalog(row: ProductRow): CatalogProduct {
 }
 
 /** Catalog search for the agent's listProducts tool and the product picker. */
+/** Rows saved before the non-merchandise filter existed are still in the table; never list them. */
+const advertisable = (p: ProductRow) => isMerchandise({ title: p.title, product_type: null, vendor: null });
+
 export async function listProducts(brandId: string, search?: string, limit = 24, db?: Db): Promise<ProductRow[]> {
-  return productsRepo(db).listByBrand(brandId, { search, limit });
+  return (await productsRepo(db).listByBrand(brandId, { search, limit: limit + 10 })).filter(advertisable).slice(0, limit);
 }
 
 /** Checks which stores serve their Shopify feed from this server (PR 3's Vercel check, R5 / Technical Design §11). */
@@ -343,7 +347,7 @@ export async function productViews(brandId: string, query: { q?: string; ids?: s
   const repo = productsRepo(db);
   const rows = query.ids?.length
     ? (await repo.getByIds(query.ids)).filter((p) => p.brand_id === brandId)
-    : await repo.listByBrand(brandId, { search: query.q, limit: 48 });
+    : await repo.listByBrand(brandId, { search: query.q, limit: 58 });
   const { currency } = await brandsRepo(db).getById(brandId);
-  return rows.map((p) => toProductView(p, currency));
+  return rows.filter(advertisable).slice(0, 48).map((p) => toProductView(p, currency));
 }
