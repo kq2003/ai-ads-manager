@@ -16,7 +16,7 @@ import { TEXT_MODEL } from "@/server/clients/gateway";
 import { getBrand } from "@/server/services/brand";
 import { getCampaign } from "@/server/services/campaign";
 import { checkIncoming, getSession, loadHistory, saveMessages, titleSession } from "@/server/services/chat";
-import { buildTools } from "@/server/agent/tools";
+import { buildTools, type VariantEmitter } from "@/server/agent/tools";
 import { systemPrompt } from "@/server/agent/prompts";
 
 // POST /api/chat — the agent (Technical Design section 3; step by step in "Chat Streaming Explained").
@@ -48,17 +48,20 @@ export async function POST(request: Request) {
     // Only a campaign of this chat counts as "shown"; anything else is ignored.
     const shown = parsed.data.campaignId ? await getCampaign(parsed.data.campaignId).catch(() => null) : null;
     const campaign = shown && shown.sessionId === sessionId ? shown : null;
-    const tools = buildTools({ brandId });
+    // generateAds reports each variant as a data-variant part; connected to the writer in execute.
+    const stream: VariantEmitter = { emit: () => {} };
+    const tools = buildTools({ brandId, stream });
     const history = await loadHistory(sessionId);
     await checkIncoming(sessionId, incoming, history);
     // After a stop card, the incoming assistant message replaces its stored copy (R5 #7).
     const messages = await validateUIMessages({ messages: mergeIncoming(history, incoming), tools });
     await saveMessages(sessionId, [incoming]);
 
-    const stream = createUIMessageStream({
+    const response = createUIMessageStream({
       originalMessages: messages,
       execute: async ({ writer }) => {
         writer.write({ type: "start", messageId: responseMessageId(messages, newMessageId) });
+        stream.emit = (part) => writer.write(part);
         const result = streamText({
           model: TEXT_MODEL,
           system: systemPrompt(brand, campaign),
@@ -83,7 +86,7 @@ export async function POST(request: Request) {
       },
     });
     return createUIMessageStreamResponse({
-      stream,
+      stream: response,
       // Read a copy of the stream on the server to the end, so a closed tab or a reload doesn't
       // cancel it: onEnd then saves the finished message, not the part sent before the disconnect.
       consumeSseStream: ({ stream: copy }) => copy.pipeTo(new WritableStream()).catch(() => undefined),

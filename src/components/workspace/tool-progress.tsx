@@ -19,6 +19,7 @@ const RUNNING: Record<string, string> = {
   readProductPages: "Reading product pages…",
   listProducts: "Looking through the catalog…",
   updateBrandKit: "Updating the brand kit…",
+  generateAds: "Writing 4 ads and making the images (about 30 s)…",
 };
 
 function doneLine(tool: string, output: Output): string {
@@ -38,6 +39,10 @@ function doneLine(tool: string, output: Output): string {
       return Number(output.saved ?? 0) === 0
         ? `Couldn't read any of those pages${output.failed ? ` (${output.failed} failed)` : ""}`
         : `Saved ${output.saved} products from product pages${output.failed ? ` · ${output.failed} couldn't be read` : ""}`;
+    case "generateAds": {
+      const failed = Number(output.failed ?? 0);
+      return `Made ${output.drafts ?? 0} of ${output.ads ?? 4} ads${failed ? ` · ${failed} didn't finish` : ""}`;
+    }
     case "updateBrandKit":
       return `Updated the brand kit: ${Array.isArray(output.changed) ? output.changed.join(", ") : "saved"}`;
     case "listProducts":

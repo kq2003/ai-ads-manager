@@ -1,0 +1,98 @@
+import { z } from "zod";
+import { queryOptions } from "@tanstack/react-query";
+
+// Ads, variants and the board. Shared by the server (the ad copy schema the LLM must match) and the
+// browser (useBoard and the data-variant stream parts), so no server-only imports.
+
+export const MAX_HEADLINE_WORDS = 6;
+
+export function wordCount(text: string): number {
+  return text.trim().split(/\s+/).filter(Boolean).length;
+}
+
+/** One structured LLM call writes all 4 ads (Technical Design section 3, generateAds; test 7). */
+export const AdCopy = z.object({
+  ads: z
+    .array(
+      z.object({
+        productId: z.string().describe("The id of one of the campaign's products, exactly as given"),
+        angle: z.string().min(3).max(80).describe("The idea behind this ad, e.g. 'a gift for her'"),
+        headline: z
+          .string()
+          .min(2)
+          .max(48)
+          .refine((h) => wordCount(h) <= MAX_HEADLINE_WORDS, `Headline must be ${MAX_HEADLINE_WORDS} words or fewer`)
+          .describe(`At most ${MAX_HEADLINE_WORDS} words, no hashtags or emoji`),
+        cta: z.string().min(2).max(24).describe("Button text; use the campaign's CTA unless it clearly doesn't fit"),
+      }),
+    )
+    .length(4, "Exactly 4 ads"),
+});
+export type AdCopy = z.infer<typeof AdCopy>;
+
+export const VARIANT_STATUSES = ["generating", "draft", "approved", "rejected", "failed"] as const;
+export type VariantStatus = (typeof VARIANT_STATUSES)[number];
+
+export type VariantView = {
+  id: string;
+  adId: string;
+  campaignId: string;
+  version: number;
+  parentVariantId: string | null;
+  status: VariantStatus;
+  headline: string;
+  cta: string;
+  textMode: "code" | "model";
+  feedback: string | null;
+  error: string | null;
+  imageUrl: string | null;
+  createdAt: string;
+};
+
+export type AdView = {
+  id: string;
+  campaignId: string;
+  productId: string;
+  productTitle: string;
+  angle: string;
+  headline: string;
+  cta: string;
+  variants: VariantView[];
+};
+
+export type BoardView = { campaignId: string; ads: AdView[] };
+
+/** The chat stream part the generation service sends per variant change (Technical Design section 6). */
+export type VariantDataPart = { type: "data-variant"; id: string; data: VariantView & { productTitle: string; angle: string } };
+
+export const boardCache = {
+  key: (brandId: string, campaignId: string) => ["board", brandId, campaignId] as const,
+  options: (brandId: string, campaignId: string) =>
+    queryOptions({
+      queryKey: boardCache.key(brandId, campaignId),
+      queryFn: async (): Promise<BoardView> => {
+        const res = await fetch(`/api/brands/${brandId}/board?campaign=${campaignId}`);
+        if (!res.ok) throw new Error("Couldn't load the board");
+        return res.json();
+      },
+      staleTime: 30_000,
+    }),
+};
+
+/**
+ * Applies one data-variant part to the cached board: replaces the variant with the same id, or adds
+ * it (and its ad, if new). Pure, so the stream and tests share it.
+ */
+export function applyVariant(board: BoardView | undefined, part: VariantDataPart["data"]): BoardView {
+  const ads = board?.ads ?? [];
+  const existing = ads.find((a) => a.id === part.adId);
+  const { productTitle, angle, ...variant } = part;
+  if (!existing) {
+    const ad: AdView = { id: part.adId, campaignId: part.campaignId, productId: "", productTitle, angle, headline: part.headline, cta: part.cta, variants: [variant] };
+    return { campaignId: part.campaignId, ads: [...ads, ad] };
+  }
+  const variants = existing.variants.some((v) => v.id === variant.id)
+    ? existing.variants.map((v) => (v.id === variant.id ? variant : v))
+    : [...existing.variants, variant].sort((a, b) => a.version - b.version);
+  return { campaignId: part.campaignId, ads: ads.map((a) => (a.id === existing.id ? { ...a, variants } : a)) };
+}

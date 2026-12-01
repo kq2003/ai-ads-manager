@@ -5,12 +5,17 @@ import { LIMITS } from "../limits";
 import { BrandKitPatch } from "@/lib/brand-kit";
 import { listProducts, readProductPages, researchStore, toProductView } from "../services/research";
 import { updateBrandKit } from "../services/brand";
+import { defaultGenerationDeps, generateAds } from "../services/generation";
+import type { VariantDataPart } from "@/lib/ads";
 import { runTool } from "./result";
 
 // Agent tools: thin wrappers that validate input (zod) and call one service each (Technical Design
 // section 3). The brand id comes from the route, never from the model.
 
-export function buildTools({ brandId }: { brandId: string }) {
+/** Sends a data-variant part into the chat stream; the route connects it to the stream writer. */
+export type VariantEmitter = { emit: (part: VariantDataPart) => void };
+
+export function buildTools({ brandId, stream = { emit: () => {} } }: { brandId: string; stream?: VariantEmitter }) {
   return {
     researchStore: tool({
       description:
@@ -66,7 +71,21 @@ export function buildTools({ brandId }: { brandId: string }) {
         productIds: z.array(z.string().uuid()).min(1).max(6).describe("Suggested products, ids from listProducts"),
         cta: z.string().max(24).optional().describe("Button text; default 'Shop now'"),
       }),
-      outputSchema: z.object({ confirmed: z.boolean(), campaignId: z.string().optional() }),
+      // What the user saved on the card is final; productTitles says what they kept or changed.
+      outputSchema: z.object({ confirmed: z.boolean(), campaignId: z.string().optional(), productTitles: z.array(z.string()).optional() }),
+    }),
+
+    generateAds: tool({
+      description:
+        "Generate 4 ads for a confirmed campaign: writes each ad's copy, then makes the 4 images in parallel. The board shows each ad as it finishes. Call once per confirmed campaign, with the campaignId confirmCampaign returned.",
+      inputSchema: z.object({ campaignId: z.string().uuid() }),
+      execute: ({ campaignId }) =>
+        runTool("generateAds", () =>
+          generateAds(brandId, campaignId, {
+            ...defaultGenerationDeps,
+            onVariant: (data) => stream.emit({ type: "data-variant", id: data.id, data }),
+          }),
+        ),
     }),
 
     updateBrandKit: tool({

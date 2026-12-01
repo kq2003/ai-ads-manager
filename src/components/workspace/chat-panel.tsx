@@ -11,6 +11,7 @@ import { PromptInput, PromptInputBody, PromptInputFooter, PromptInputSubmit, Pro
 import { brandKitCache } from "@/lib/brand-kit";
 import { campaignsCache } from "@/lib/campaign";
 import { useBrandKit } from "@/hooks/use-brand-kit";
+import { applyVariant, boardCache, type BoardView, type VariantDataPart } from "@/lib/ads";
 import { ToolProgress } from "./tool-progress";
 import { BrandKitCard } from "./brand-kit-card";
 import { CampaignCard, type CampaignSuggestion } from "./campaign-card";
@@ -88,9 +89,16 @@ export function ChatPanel({
     sendAutomaticallyWhen: ({ messages }) => lastAssistantMessageIsCompleteWithToolCalls({ messages }) && lastStepHasStopCard(messages),
     // Research and updateBrandKit change the brand kit; the sidebar shows the model's title for this
     // chat. Re-read both once a response finishes.
+    // Tiles fill in one by one: each data-variant part goes straight into the board's cache.
+    onData: (part) => {
+      if (part.type !== "data-variant") return;
+      const data = (part as unknown as VariantDataPart).data;
+      queryClient.setQueryData<BoardView>(boardCache.key(brand.id, data.campaignId), (board) => applyVariant(board, data));
+    },
     onFinish: () => {
       queryClient.invalidateQueries({ queryKey: brandKitCache.key(brand.id) });
       queryClient.invalidateQueries({ queryKey: campaignsCache.key(session.id) });
+      queryClient.invalidateQueries({ queryKey: ["board", brand.id] });
       queryClient.invalidateQueries({ queryKey: ["sessions"] });
       router.refresh();
     },
