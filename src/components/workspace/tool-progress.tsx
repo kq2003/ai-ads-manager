@@ -1,0 +1,70 @@
+"use client";
+
+import { CheckIcon, AlertCircleIcon } from "lucide-react";
+import { Shimmer } from "@/components/ai-elements/shimmer";
+
+// One readable progress line per tool call, instead of raw JSON (Product & UX Design, step 2).
+
+type ToolPartLike = {
+  type: string;
+  state: string;
+  output?: unknown;
+  errorText?: string;
+};
+
+type Output = { ok?: boolean; message?: string; [key: string]: unknown };
+
+const RUNNING: Record<string, string> = {
+  researchStore: "Reading the store: products, logo, colors and voice…",
+  readProductPages: "Reading product pages…",
+  listProducts: "Looking through the catalog…",
+};
+
+function doneLine(tool: string, output: Output): string {
+  if (output.ok === false) return output.message ?? "That step failed.";
+  switch (tool) {
+    case "researchStore": {
+      const source = output.productSource === "shopify" ? "from the Shopify feed" : output.productSource === "page" ? "from product pages" : "";
+      const count = Number(output.productCount ?? 0);
+      const parts = [
+        count ? `Read ${count} products ${source}`.trim() : "Found no products with photos",
+        output.logoFound ? "found the logo" : "no logo found",
+        `${output.colors ?? 0} colors`,
+      ];
+      return parts.join(" · ");
+    }
+    case "readProductPages":
+      return `Saved ${output.saved ?? 0} products from product pages`;
+    case "listProducts":
+      return `Looked at ${Array.isArray(output.products) ? output.products.length : 0} products`;
+    default:
+      return "Done";
+  }
+}
+
+export function ToolProgress({ part }: { part: ToolPartLike }) {
+  const tool = part.type.replace(/^tool-/, "");
+  if (part.state === "output-available") {
+    const output = (part.output ?? {}) as Output;
+    const failed = output.ok === false;
+    return (
+      <div className={`flex items-start gap-2 text-sm ${failed ? "text-destructive" : "text-muted-foreground"}`}>
+        {failed ? <AlertCircleIcon className="mt-0.5 size-4 shrink-0" /> : <CheckIcon className="mt-0.5 size-4 shrink-0 text-emerald-600" />}
+        <span>{doneLine(tool, output)}</span>
+      </div>
+    );
+  }
+  if (part.state === "output-error") {
+    return (
+      <div className="flex items-start gap-2 text-sm text-destructive">
+        <AlertCircleIcon className="mt-0.5 size-4 shrink-0" />
+        <span>{part.errorText ?? "That step failed."}</span>
+      </div>
+    );
+  }
+  return (
+    <div className="text-sm">
+      <Shimmer>{RUNNING[tool] ?? "Working…"}</Shimmer>
+    </div>
+  );
+}

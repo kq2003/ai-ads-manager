@@ -237,3 +237,7 @@ export async function listProducts(brandId: string, search?: string, limit = 24,
 export async function checkFeeds(storeUrls: string[]) {
   return Promise.all(storeUrls.slice(0, 10).map((s) => probeFeed(normalizeStoreUrl(s))));
 }
+
+export async function countProducts(brandId: string, db?: Db): Promise<number> {
+  return productsRepo(db).countByBrand(brandId);
+}
