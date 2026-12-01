@@ -51,8 +51,8 @@ test("Looks right saves the brand kit and the agent continues (23)", async ({ pa
   await expect(board.getByText("brand kit confirmed").first()).toBeVisible();
   await board.getByRole("tab", { name: "Brand kit" }).click();
   await expect(board.getByText("playful, giftable, a little extra")).toBeVisible();
-  // The agent replies after the card (the stream continued with the tool result).
-  await expect(page.getByPlaceholder("Tell the agent what to change…")).toBeEnabled();
+  // The stream continued with the tool result: the agent moves on to the campaign card.
+  await expect(page.getByRole("region", { name: "Campaign card" })).toBeVisible();
 });
 
 test("pasting a store that already exists opens its workspace (31)", async ({ page }) => {
