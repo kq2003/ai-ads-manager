@@ -1,0 +1,57 @@
+// Test case 7 (ad copy schema) and the board's stream update.
+import { describe, expect, it } from "vitest";
+import { AdCopy, applyVariant, type BoardView, type VariantDataPart } from "./ads";
+
+const ad = (headline: string) => ({ productId: "p1", angle: "a gift for her", headline, cta: "Shop now" });
+
+describe("AdCopy schema (7)", () => {
+  it("accepts exactly 4 ads with headlines of 6 words or fewer", () => {
+    expect(AdCopy.safeParse({ ads: [ad("Cozy season, in your hand"), ad("Gift it"), ad("Made to be seen"), ad("Your new favorite case")] }).success).toBe(true);
+  });
+
+  it("rejects a headline over 6 words", () => {
+    const result = AdCopy.safeParse({ ads: [ad("This headline has far too many words in it"), ad("Gift it"), ad("Gift it"), ad("Gift it")] });
+    expect(result.success).toBe(false);
+  });
+
+  it("rejects 3 or 5 ads", () => {
+    expect(AdCopy.safeParse({ ads: [ad("a b"), ad("a b"), ad("a b")] }).success).toBe(false);
+    expect(AdCopy.safeParse({ ads: [ad("a b"), ad("a b"), ad("a b"), ad("a b"), ad("a b")] }).success).toBe(false);
+  });
+});
+
+const part = (overrides: Partial<VariantDataPart["data"]>): VariantDataPart["data"] => ({
+  id: "v1",
+  adId: "ad1",
+  campaignId: "c1",
+  version: 1,
+  parentVariantId: null,
+  status: "generating",
+  headline: "Gift it",
+  cta: "Shop now",
+  textMode: "code",
+  feedback: null,
+  error: null,
+  imageUrl: null,
+  createdAt: "2026-12-01T00:00:00Z",
+  productTitle: "Lace Floral",
+  angle: "a gift for her",
+  ...overrides,
+});
+
+describe("applyVariant (data-variant parts into the board cache)", () => {
+  it("adds a new ad, then updates its variant in place by id (generating → draft)", () => {
+    let board: BoardView | undefined = undefined;
+    board = applyVariant(board, part({}));
+    expect(board.ads).toHaveLength(1);
+    board = applyVariant(board, part({ status: "draft", imageUrl: "https://x/ad.png" }));
+    expect(board.ads).toHaveLength(1);
+    expect(board.ads[0].variants).toEqual([expect.objectContaining({ id: "v1", status: "draft", imageUrl: "https://x/ad.png" })]);
+  });
+
+  it("adds v2 next to v1 in version order", () => {
+    let board = applyVariant(undefined, part({ status: "draft" }));
+    board = applyVariant(board, part({ id: "v2", version: 2, parentVariantId: "v1" }));
+    expect(board.ads[0].variants.map((v) => v.id)).toEqual(["v1", "v2"]);
+  });
+});

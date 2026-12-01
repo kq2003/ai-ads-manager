@@ -1,0 +1,89 @@
+// Test case 9 (Technical Design section 8): render layout. Plus the font and color helpers.
+import { describe, expect, it } from "vitest";
+import { readFileSync } from "node:fs";
+import path from "node:path";
+import sharp from "sharp";
+import { AD_HEIGHT, AD_WIDTH, SAFE_ZONES, TEXT_AREA } from "@/lib/safe-zones";
+import { buttonColors, headlineFontSize, renderVariant, textLayerSvg, type RenderInput } from "./render";
+import { googleFamilyCandidates, isVariableFont } from "./fonts";
+
+const fontsDir = path.join(process.cwd(), "src/server/render/fonts");
+const bold = readFileSync(path.join(fontsDir, "Inter-Bold.woff"));
+const input = (overrides: Partial<RenderInput> = {}): RenderInput => ({
+  headline: "Cozy season, right in your hand",
+  cta: "Shop now",
+  offer: null,
+  colors: ["#8FE8B3", "#FFFFFF", "#000000"],
+  logoPng: null,
+  fonts: { headline: { name: "Inter", data: bold, weight: 700 }, text: { name: "Inter", data: bold, weight: 700 } },
+  ...overrides,
+});
+
+/** Bounding box of every non-transparent pixel in the text layer drawn without its fades. */
+async function paintedBox(svg: string) {
+  const { data, info } = await sharp(Buffer.from(svg)).ensureAlpha().raw().toBuffer({ resolveWithObject: true });
+  let top = info.height, bottom = 0, left = info.width, right = 0;
+  for (let y = 0; y < info.height; y++) {
+    for (let x = 0; x < info.width; x++) {
+      if (data[(y * info.width + x) * 4 + 3] > 0) {
+        top = Math.min(top, y); bottom = Math.max(bottom, y); left = Math.min(left, x); right = Math.max(right, x);
+      }
+    }
+  }
+  return { top, bottom, left, right, width: info.width, height: info.height };
+}
+
+describe("render layout (9)", () => {
+  it("keeps a long 6-word headline, the offer and the CTA inside the text area, out of both platforms' safe zones", async () => {
+    const svg = await textLayerSvg(
+      input({ headline: "Extraordinarily giftable cases for everyone special", cta: "Shop the drop", offer: "20% off with code GIFT20" }),
+      { fades: false },
+    );
+    const box = await paintedBox(svg);
+    expect(box.width).toBe(AD_WIDTH);
+    expect(box.height).toBe(AD_HEIGHT);
+    expect(box.top).toBeGreaterThanOrEqual(SAFE_ZONES.instagram.top);
+    expect(box.top).toBeGreaterThanOrEqual(SAFE_ZONES.tiktok.top);
+    expect(box.bottom).toBeLessThanOrEqual(AD_HEIGHT - SAFE_ZONES.tiktok.bottom);
+    expect(box.bottom).toBeLessThanOrEqual(AD_HEIGHT - SAFE_ZONES.instagram.bottom);
+    expect(box.left).toBeGreaterThanOrEqual(TEXT_AREA.left - 40); // text shadow blur may spill slightly
+    expect(box.right).toBeLessThanOrEqual(AD_WIDTH - SAFE_ZONES.tiktok.right);
+  });
+
+  it("produces exactly 1080×1920 from a scene of another size", async () => {
+    const scene = await sharp({ create: { width: 768, height: 1376, channels: 3, background: "#d9c6b0" } }).png().toBuffer();
+    const png = await renderVariant(scene, input());
+    const meta = await sharp(png).metadata();
+    expect([meta.width, meta.height, meta.format]).toEqual([1080, 1920, "png"]);
+  });
+
+  it("shrinks the headline as it gets longer", () => {
+    expect(headlineFontSize("Gift it")).toBeGreaterThan(headlineFontSize("Extraordinarily giftable cases for everyone special"));
+  });
+});
+
+describe("render helpers", () => {
+  it("picks a brand color for the button and a readable text color on it", () => {
+    expect(buttonColors(["#FFFFFF", "#8FE8B3"])).toEqual({ background: "#8FE8B3", text: "#111111" });
+    expect(buttonColors(["#1B3A6B"])).toEqual({ background: "#1B3A6B", text: "#FFFFFF" });
+    expect(buttonColors(["#FFFFFF", "#000000"]).background).toBe("#FFFFFF");
+  });
+
+  it("tries Firecrawl's font name as given and with Google's spacing", () => {
+    expect(googleFamilyCandidates("Exo2")).toEqual(["Exo2", "Exo 2"]);
+    expect(googleFamilyCandidates("PlayfairDisplay")).toContain("Playfair Display");
+    expect(googleFamilyCandidates("Roboto")).toEqual(["Roboto"]);
+  });
+
+  it("detects variable fonts by their fvar table", () => {
+    const table = (tag: string) => Buffer.concat([Buffer.from(tag, "latin1"), Buffer.alloc(12)]);
+    const font = (tags: string[]) => {
+      const header = Buffer.alloc(12);
+      header.writeUInt32BE(0x00010000, 0);
+      header.writeUInt16BE(tags.length, 4);
+      return Buffer.concat([header, ...tags.map(table)]);
+    };
+    expect(isVariableFont(font(["cmap", "fvar", "glyf"]))).toBe(true);
+    expect(isVariableFont(font(["cmap", "glyf"]))).toBe(false);
+  });
+});

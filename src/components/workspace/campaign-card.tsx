@@ -27,7 +27,7 @@ export function CampaignCard({
 }: {
   brandId: string;
   suggestion: CampaignSuggestion;
-  onConfirmed: (campaignId: string) => void;
+  onConfirmed: (campaignId: string, productTitles: string[]) => void;
 }) {
   const suggestedIds = (suggestion.productIds ?? []).slice(0, MAX_PRODUCTS);
   const { data: suggested, isPending } = useProducts(brandId, { ids: suggestedIds });
@@ -44,7 +44,7 @@ function CampaignForm({
   brandId: string;
   suggestion: CampaignSuggestion;
   initialProducts: ProductView[];
-  onConfirmed: (campaignId: string) => void;
+  onConfirmed: (campaignId: string, productTitles: string[]) => void;
 }) {
   const queryClient = useQueryClient();
   const [products, setProducts] = useState<ProductView[]>(initialProducts);
@@ -74,7 +74,7 @@ function CampaignForm({
       });
       if (!result.ok) return setError(result.message);
       await queryClient.invalidateQueries({ queryKey: campaignsCache.key(brandId) });
-      onConfirmed(result.data.id);
+      onConfirmed(result.data.id, products.map((p) => p.title));
     });
 
   return (

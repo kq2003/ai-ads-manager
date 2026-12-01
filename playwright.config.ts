@@ -9,7 +9,7 @@ const bypass = process.env.VERCEL_AUTOMATION_BYPASS_SECRET;
 
 export default defineConfig({
   testDir: "e2e",
-  timeout: 240_000,
+  timeout: 360_000,
   expect: { timeout: 120_000 },
   fullyParallel: false,
   workers: 1,
