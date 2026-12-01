@@ -1,0 +1,100 @@
+// The repository layer against a fresh local Supabase (PR 2's done-when), plus test cases 29 and 30.
+import { afterAll, describe, expect, it } from "vitest";
+import type { Db } from "@/server/db";
+import { brandsRepo } from "@/server/repositories/brands";
+import { productsRepo } from "@/server/repositories/products";
+import { campaignsRepo } from "@/server/repositories/campaigns";
+import { adsRepo } from "@/server/repositories/ads";
+import { variantsRepo } from "@/server/repositories/variants";
+import { chatMessagesRepo } from "@/server/repositories/chatMessages";
+import type { CatalogProduct } from "@/server/clients/shopify";
+import { secretClient } from "./supabase";
+
+const db = secretClient() as unknown as Db;
+const brands = brandsRepo(db);
+const products = productsRepo(db);
+const created: string[] = [];
+
+afterAll(async () => {
+  if (created.length) await db.from("brands").delete().in("id", created);
+});
+
+async function newBrand() {
+  const brand = await brands.insert({ store_url: `https://repo-${crypto.randomUUID().slice(0, 8)}.example` });
+  created.push(brand.id);
+  return brand;
+}
+
+const product = (id: string, title: string): CatalogProduct => ({
+  source: "shopify",
+  external_id: id,
+  title,
+  description: null,
+  url: `https://example.com/products/${id}`,
+  price: 39.99,
+  compare_at_price: null,
+  currency: null,
+  available: true,
+  image_urls: ["https://cdn.shopify.com/a.jpg"],
+});
+
+describe("brands repository", () => {
+  it("inserts, finds by store URL, updates and counts", async () => {
+    const before = await brands.countCreatedSince(new Date(Date.now() - 60_000));
+    const brand = await newBrand();
+    expect((await brands.findByStoreUrl(brand.store_url))?.id).toBe(brand.id);
+    const updated = await brands.update(brand.id, { voice: "playful, giftable", research_status: "needs_confirmation" });
+    expect(updated.voice).toBe("playful, giftable");
+    expect(await brands.countCreatedSince(new Date(Date.now() - 60_000))).toBeGreaterThan(before);
+  });
+});
+
+describe("products repository (29)", () => {
+  it("upserting the same catalog twice updates instead of duplicating, and refreshes synced_at", async () => {
+    const brand = await newBrand();
+    await products.upsertCatalog(brand.id, [product("1", "Lace Floral"), product("2", "Teal Wave")]);
+    const first = await products.listByBrand(brand.id);
+    await new Promise((r) => setTimeout(r, 20));
+    await products.upsertCatalog(brand.id, [product("1", "Lace Floral (new)"), product("2", "Teal Wave")]);
+    const second = await products.listByBrand(brand.id);
+    expect(second).toHaveLength(2);
+    expect(second.map((p) => p.title)).toContain("Lace Floral (new)");
+    expect(new Date(second[0].synced_at).getTime()).toBeGreaterThan(new Date(first[0].synced_at).getTime());
+    expect(await products.listByBrand(brand.id, { search: "teal" })).toHaveLength(1);
+  });
+});
+
+describe("campaigns, ads and variants repositories", () => {
+  it("links products to a campaign, creates ads and variants, and approves atomically", async () => {
+    const brand = await newBrand();
+    await products.upsertCatalog(brand.id, [product("1", "Lace Floral")]);
+    const [p] = await products.listByBrand(brand.id);
+    const campaign = await campaignsRepo(db).insertWithProducts({ brand_id: brand.id, name: "Holiday gifting" }, [p.id]);
+    expect(await campaignsRepo(db).productIds(campaign.id)).toEqual([p.id]);
+
+    const [ad] = await adsRepo(db).insertMany([
+      { campaign_id: campaign.id, product_id: p.id, angle: "gift", headline: "Cozy season", cta: "Shop now" },
+    ]);
+    const variants = variantsRepo(db);
+    const v1 = await variants.insert({ ad_id: ad.id, version: 1, headline: "Cozy season", cta: "Shop now", status: "draft" });
+    const v2 = await variants.insert({ ad_id: ad.id, version: 2, headline: "Cozy season", cta: "Shop now", status: "draft" });
+    expect(await variants.latestVersion(ad.id)).toBe(2);
+
+    await variants.approve(v1.id);
+    await variants.approve(v2.id);
+    const statuses = Object.fromEntries((await variants.listByAds([ad.id])).map((v) => [v.id, v.status]));
+    expect(statuses).toEqual({ [v1.id]: "draft", [v2.id]: "approved" });
+  });
+});
+
+describe("chat messages repository (30)", () => {
+  it("saving the same message id twice leaves one row with the newer content", async () => {
+    const brand = await newBrand();
+    const chat = chatMessagesRepo(db);
+    await chat.upsert(brand.id, [{ id: "msg_1", message: { id: "msg_1", role: "assistant", parts: [{ type: "text", text: "v1" }] } }]);
+    await chat.upsert(brand.id, [{ id: "msg_1", message: { id: "msg_1", role: "assistant", parts: [{ type: "text", text: "v2" }] } }]);
+    const rows = await chat.listByBrand(brand.id);
+    expect(rows).toHaveLength(1);
+    expect(JSON.stringify(rows[0].message)).toContain("v2");
+  });
+});

@@ -1,0 +1,4959 @@
+{
+ "products": [
+  {
+   "id": 15938083422391,
+   "title": "Lace Floral",
+   "handle": "lace-floral",
+   "body_html": "<p><span style=\"color: rgb(128, 128, 128);\"><em>A modern take on a classic floral.</em></span></p>",
+   "published_at": "2026-11-24T05:07:02-06:00",
+   "created_at": "2026-11-06T09:22:24-06:00",
+   "updated_at": "2026-11-30T02:42:33-06:00",
+   "vendor": "LoopyCases\u00ae",
+   "product_type": "cases",
+   "tags": [
+    "Contains i13/i12 6.7 UNI",
+    "new"
+   ],
+   "variants": [
+    {
+     "id": 58011323760823,
+     "title": "Apple / iPhone 18 Pro Max & 17 Pro Max (6.9\" Screen) / Righty",
+     "option1": "Apple",
+     "option2": "iPhone 18 Pro Max & 17 Pro Max (6.9\" Screen)",
+     "option3": "Righty",
+     "sku": "i18/i17-CLR-6.9PROMAX-R-LaceFloral",
+     "requires_shipping": true,
+     "taxable": true,
+     "featured_image": {
+      "id": 81310327636151,
+      "product_id": 15938083422391,
+      "position": 10,
+      "created_at": "2026-11-24T04:57:47-06:00",
+      "updated_at": "2026-11-24T04:57:47-06:00",
+      "alt": "The iPhone 18 Pro Max Lace Floral Loopy Case.",
+      "width": 720,
+      "height": 960,
+      "src": "https://cdn.shopify.com/s/files/1/0199/7596/files/18-6.9-Pro-Lace-Floral.gif?v=1795517867",
+      "variant_ids": [
+       58011323760823,
+       58011323793591,
+       58011323826359
+      ]
+     },
+     "available": true,
+     "price": "42.99",
+     "grams": 60,
+     "compare_at_price": null,
+     "position": 1,
+     "product_id": 15938083422391,
+     "created_at": "2026-11-06T09:22:25-06:00",
+     "updated_at": "2026-11-30T02:42:33-06:00"
+    },
+    {
+     "id": 58011323793591,
+     "title": "Apple / iPhone 18 Pro Max & 17 Pro Max (6.9\" Screen) / Lefty",
+     "option1": "Apple",
+     "option2": "iPhone 18 Pro Max & 17 Pro Max (6.9\" Screen)",
+     "option3": "Lefty",
+     "sku": "i18/i17-CLR-6.9PROMAX-LEFTY-LaceFloral",
+     "requires_shipping": true,
+     "taxable": true,
+     "featured_image": {
+      "id": 81310327636151,
+      "product_id": 15938083422391,
+      "position": 10,
+      "created_at": "2026-11-24T04:57:47-06:00",
+      "updated_at": "2026-11-24T04:57:47-06:00",
+      "alt": "The iPhone 18 Pro Max Lace Floral Loopy Case.",
+      "width": 720,
+      "height": 960,
+      "src": "https://cdn.shopify.com/s/files/1/0199/7596/files/18-6.9-Pro-Lace-Floral.gif?v=1795517867",
+      "variant_ids": [
+       58011323760823,
+       58011323793591,
+       58011323826359
+      ]
+     },
+     "available": true,
+     "price": "42.99",
+     "grams": 60,
+     "compare_at_price": null,
+     "position": 2,
+     "product_id": 15938083422391,
+     "created_at": "2026-11-06T09:22:25-06:00",
+     "updated_at": "2026-11-30T02:42:33-06:00"
+    },
+    {
+     "id": 58011323826359,
+     "title": "Apple / iPhone 18 Pro & 17 Pro (6.3\" Screen) / Righty",
+     "option1": "Apple",
+     "option2": "iPhone 18 Pro & 17 Pro (6.3\" Screen)",
+     "option3": "Righty",
+     "sku": "i18/i17-CLR-6.3PRO-R-LaceFloral",
+     "requires_shipping": true,
+     "taxable": true,
+     "featured_image": {
+      "id": 81310327636151,
+      "product_id": 15938083422391,
+      "position": 10,
+      "created_at": "2026-11-24T04:57:47-06:00",
+      "updated_at": "2026-11-24T04:57:47-06:00",
+      "alt": "The iPhone 18 Pro Max Lace Floral Loopy Case.",
+      "width": 720,
+      "height": 960,
+      "src": "https://cdn.shopify.com/s/files/1/0199/7596/files/18-6.9-Pro-Lace-Floral.gif?v=1795517867",
+      "variant_ids": [
+       58011323760823,
+       58011323793591,
+       58011323826359
+      ]
+     },
+     "available": true,
+     "price": "42.99",
+     "grams": 54,
+     "compare_at_price": null,
+     "position": 3,
+     "product_id": 15938083422391,
+     "created_at": "2026-11-06T09:22:25-06:00",
+     "updated_at": "2026-11-30T02:42:33-06:00"
+    }
+   ],
+   "images": [
+    {
+     "id": 81071414083767,
+     "created_at": "2026-11-12T15:35:53-06:00",
+     "position": 1,
+     "updated_at": "2026-11-12T15:35:54-06:00",
+     "product_id": 15938083422391,
+     "variant_ids": [],
+     "src": "https://cdn.shopify.com/s/files/1/0199/7596/files/lace-floral-1_f58fefc9-3cc3-4860-9c0f-a7ad5742c24d.jpg?v=1794519354",
+     "width": 720,
+     "height": 960
+    },
+    {
+     "id": 81079561617591,
+     "created_at": "2026-11-12T23:40:10-06:00",
+     "position": 2,
+     "updated_at": "2026-11-12T23:40:11-06:00",
+     "product_id": 15938083422391,
+     "variant_ids": [],
+     "src": "https://cdn.shopify.com/s/files/1/0199/7596/files/lace-3.jpg?v=1794548411",
+     "width": 720,
+     "height": 960
+    },
+    {
+     "id": 81079561552055,
+     "created_at": "2026-11-12T23:40:10-06:00",
+     "position": 3,
+     "updated_at": "2026-11-12T23:40:11-06:00",
+     "product_id": 15938083422391,
+     "variant_ids": [],
+     "src": "https://cdn.shopify.com/s/files/1/0199/7596/files/lace-2.jpg?v=1794548411",
+     "width": 720,
+     "height": 960
+    }
+   ],
+   "options": [
+    {
+     "name": "Brand",
+     "position": 1,
+     "values": [
+      "Apple",
+      "Samsung"
+     ]
+    },
+    {
+     "name": "Phone Type",
+     "position": 2,
+     "values": [
+      "iPhone 18 Pro Max & 17 Pro Max (6.9\" Screen)",
+      "iPhone 18 Pro & 17 Pro (6.3\" Screen)",
+      "iPhone 17 Air (6.5\" Screen)",
+      "iPhone 17 (6.3\" Screen)",
+      "iPhone 17e, 16e, 14, & 13 (6.1\" Screen)",
+      "iPhone 16 Pro Max (6.9\" Screen)",
+      "iPhone 16 Pro (6.3\" Screen)",
+      "iPhone 16 Plus (6.7\" Screen)",
+      "iPhone 16 (6.1\" Screen)",
+      "iPhone 15 Pro Max (6.7\" Screen)",
+      "iPhone 15 Pro (6.1\" Screen)",
+      "iPhone 15 Plus (6.7\" Screen)",
+      "iPhone 15 (6.1\" Screen)",
+      "iPhone 14 Pro Max (6.7\" Screen)",
+      "iPhone 14 Pro (6.1\" Screen)",
+      "iPhone 14 Plus (6.7\" Screen)",
+      "iPhone 13 Pro Max & 12 Pro Max (6.7\" Screen)",
+      "iPhone 13 Pro (6.1\" Screen)",
+      "Galaxy S26 Ultra (6.9\" Screen)",
+      "Galaxy S26 Plus (6.7\" Screen)",
+      "Galaxy S25 Ultra (6.9\" Screen)",
+      "Galaxy S25 Plus (6.7\" Screen)"
+     ]
+    },
+    {
+     "name": "Orientation",
+     "position": 3,
+     "values": [
+      "Righty",
+      "Lefty",
+      "Ambidextrous"
+     ]
+    }
+   ]
+  },
+  {
+   "id": 15938173075639,
+   "title": "Ruby Ribbons",
+   "handle": "ruby-ribbons",
+   "body_html": "<p><span style=\"color: rgb(128, 128, 128);\"><em>Modern, a bit trendy and timeless, yet feminine and playful.</em></span></p>",
+   "published_at": "2026-11-24T05:01:04-06:00",
+   "created_at": "2026-11-06T09:47:40-06:00",
+   "updated_at": "2026-11-30T02:42:33-06:00",
+   "vendor": "LoopyCases\u00ae",
+   "product_type": "cases",
+   "tags": [
+    "Contains i13/i12 6.7 UNI",
+    "new"
+   ],
+   "variants": [
+    {
+     "id": 58011654881463,
+     "title": "Apple / iPhone 18 Pro Max & 17 Pro Max (6.9\" Screen) / Righty",
+     "option1": "Apple",
+     "option2": "iPhone 18 Pro Max & 17 Pro Max (6.9\" Screen)",
+     "option3": "Righty",
+     "sku": "i18/i17-og-6.9PROMAX-R-RubyRibbons",
+     "requires_shipping": true,
+     "taxable": true,
+     "featured_image": {
+      "id": 81284864377015,
+      "product_id": 15938173075639,
+      "position": 10,
+      "created_at": "2026-11-23T08:58:35-06:00",
+      "updated_at": "2026-11-23T08:58:36-06:00",
+      "alt": "The iPhone 18 Pro Max Ruby Ribbons Loopy Case.",
+      "width": 720,
+      "height": 960,
+      "src": "https://cdn.shopify.com/s/files/1/0199/7596/files/18-6.9-Pro-Ruby-Ribbons.gif?v=1795445916",
+      "variant_ids": [
+       58011654881463,
+       58011654914231
+      ]
+     },
+     "available": true,
+     "price": "42.99",
+     "grams": 60,
+     "compare_at_price": null,
+     "position": 1,
+     "product_id": 15938173075639,
+     "created_at": "2026-11-06T09:47:40-06:00",
+     "updated_at": "2026-11-30T02:42:33-06:00"
+    },
+    {
+     "id": 58011654914231,
+     "title": "Apple / iPhone 18 Pro Max & 17 Pro Max (6.9\" Screen) / Lefty",
+     "option1": "Apple",
+     "option2": "iPhone 18 Pro Max & 17 Pro Max (6.9\" Screen)",
+     "option3": "Lefty",
+     "sku": "i18/i17-og-6.9PROMAX-LEFTY-RubyRibbons",
+     "requires_shipping": true,
+     "taxable": true,
+     "featured_image": {
+      "id": 81284864377015,
+      "product_id": 15938173075639,
+      "position": 10,
+      "created_at": "2026-11-23T08:58:35-06:00",
+      "updated_at": "2026-11-23T08:58:36-06:00",
+      "alt": "The iPhone 18 Pro Max Ruby Ribbons Loopy Case.",
+      "width": 720,
+      "height": 960,
+      "src": "https://cdn.shopify.com/s/files/1/0199/7596/files/18-6.9-Pro-Ruby-Ribbons.gif?v=1795445916",
+      "variant_ids": [
+       58011654881463,
+       58011654914231
+      ]
+     },
+     "available": true,
+     "price": "42.99",
+     "grams": 60,
+     "compare_at_price": null,
+     "position": 2,
+     "product_id": 15938173075639,
+     "created_at": "2026-11-06T09:47:40-06:00",
+     "updated_at": "2026-11-30T02:42:33-06:00"
+    },
+    {
+     "id": 58011654946999,
+     "title": "Apple / iPhone 18 Pro & 17 Pro (6.3\" Screen) / Righty",
+     "option1": "Apple",
+     "option2": "iPhone 18 Pro & 17 Pro (6.3\" Screen)",
+     "option3": "Righty",
+     "sku": "i18/i17-og-6.3PRO-R-RubyRibbons",
+     "requires_shipping": true,
+     "taxable": true,
+     "featured_image": {
+      "id": 81195156963511,
+      "product_id": 15938173075639,
+      "position": 7,
+      "created_at": "2026-11-19T23:09:44-06:00",
+      "updated_at": "2026-11-19T23:09:45-06:00",
+      "alt": "The iPhone 18 Pro Ruby Ribbons Loopy Case.",
+      "width": 720,
+      "height": 960,
+      "src": "https://cdn.shopify.com/s/files/1/0199/7596/files/18-6.3-Pro-Ruby-Ribbons.gif?v=1795151385",
+      "variant_ids": [
+       58011654946999,
+       58011654979767
+      ]
+     },
+     "available": true,
+     "price": "42.99",
+     "grams": 54,
+     "compare_at_price": null,
+     "position": 3,
+     "product_id": 15938173075639,
+     "created_at": "2026-11-06T09:47:40-06:00",
+     "updated_at": "2026-11-30T02:42:33-06:00"
+    }
+   ],
+   "images": [
+    {
+     "id": 81090074378423,
+     "created_at": "2026-11-13T11:54:16-06:00",
+     "position": 1,
+     "updated_at": "2026-11-13T11:54:18-06:00",
+     "product_id": 15938173075639,
+     "variant_ids": [],
+     "src": "https://cdn.shopify.com/s/files/1/0199/7596/files/ribbons-3.jpg?v=1794592458",
+     "width": 720,
+     "height": 960
+    },
+    {
+     "id": 81079561486519,
+     "created_at": "2026-11-12T23:40:10-06:00",
+     "position": 2,
+     "updated_at": "2026-11-12T23:40:11-06:00",
+     "product_id": 15938173075639,
+     "variant_ids": [],
+     "src": "https://cdn.shopify.com/s/files/1/0199/7596/files/ruby-2.jpg?v=1794548411",
+     "width": 720,
+     "height": 960
+    },
+    {
+     "id": 81090277179575,
+     "created_at": "2026-11-13T12:11:04-06:00",
+     "position": 3,
+     "updated_at": "2026-11-13T12:11:06-06:00",
+     "product_id": 15938173075639,
+     "variant_ids": [],
+     "src": "https://cdn.shopify.com/s/files/1/0199/7596/files/ribbons1.jpg?v=1794593466",
+     "width": 720,
+     "height": 960
+    }
+   ],
+   "options": [
+    {
+     "name": "Brand",
+     "position": 1,
+     "values": [
+      "Apple",
+      "Samsung"
+     ]
+    },
+    {
+     "name": "Phone Type",
+     "position": 2,
+     "values": [
+      "iPhone 18 Pro Max & 17 Pro Max (6.9\" Screen)",
+      "iPhone 18 Pro & 17 Pro (6.3\" Screen)",
+      "iPhone 17 Air (6.5\" Screen)",
+      "iPhone 17 (6.3\" Screen)",
+      "iPhone 17e, 16e, 14, & 13 (6.1\" Screen)",
+      "iPhone 16 Pro Max (6.9\" Screen)",
+      "iPhone 16 Pro (6.3\" Screen)",
+      "iPhone 16 Plus (6.7\" Screen)",
+      "iPhone 16 (6.1\" Screen)",
+      "iPhone 15 Pro Max (6.7\" Screen)",
+      "iPhone 15 Pro (6.1\" Screen)",
+      "iPhone 15 Plus (6.7\" Screen)",
+      "iPhone 15 (6.1\" Screen)",
+      "iPhone 14 Pro Max (6.7\" Screen)",
+      "iPhone 14 Pro (6.1\" Screen)",
+      "iPhone 14 Plus (6.7\" Screen)",
+      "iPhone 13 Pro Max & 12 Pro Max (6.7\" Screen)",
+      "iPhone 13 Pro (6.1\" Screen)",
+      "Galaxy S26 Ultra (6.9\" Screen)",
+      "Galaxy S26 Plus (6.7\" Screen)",
+      "Galaxy S25 Ultra (6.9\" Screen)",
+      "Galaxy S25 Plus (6.7\" Screen)"
+     ]
+    },
+    {
+     "name": "Orientation",
+     "position": 3,
+     "values": [
+      "Righty",
+      "Lefty",
+      "Ambidextrous"
+     ]
+    }
+   ]
+  },
+  {
+   "id": 15938255159479,
+   "title": "Teal Wave",
+   "handle": "teal-wave",
+   "body_html": "<p><span style=\"color: rgb(128, 128, 128);\"><em>Dimensional shimmer that is wearable in any season.</em></span></p>",
+   "published_at": "2026-11-24T05:00:48-06:00",
+   "created_at": "2026-11-06T10:05:22-06:00",
+   "updated_at": "2026-11-30T02:42:33-06:00",
+   "vendor": "LoopyCases\u00ae",
+   "product_type": "cases",
+   "tags": [
+    "Contains i13/i12 6.7 UNI",
+    "new"
+   ],
+   "variants": [
+    {
+     "id": 58012161966263,
+     "title": "Apple / iPhone 18 Pro Max & 17 Pro Max (6.9\" Screen) / Righty",
+     "option1": "Apple",
+     "option2": "iPhone 18 Pro Max & 17 Pro Max (6.9\" Screen)",
+     "option3": "Righty",
+     "sku": "i18/i17-CLR-6.9PROMAX-R-TealWave",
+     "requires_shipping": true,
+     "taxable": true,
+     "featured_image": {
+      "id": 81284906582199,
+      "product_id": 15938255159479,
+      "position": 12,
+      "created_at": "2026-11-23T09:01:46-06:00",
+      "updated_at": "2026-11-23T09:01:47-06:00",
+      "alt": "The iPhone 18 Pro Max Teal Wave Loopy Case.",
+      "width": 720,
+      "height": 960,
+      "src": "https://cdn.shopify.com/s/files/1/0199/7596/files/18-6.9-Pro-Teal-Wave.gif?v=1795446107",
+      "variant_ids": [
+       58012161966263,
+       58012161999031
+      ]
+     },
+     "available": true,
+     "price": "42.99",
+     "grams": 60,
+     "compare_at_price": null,
+     "position": 1,
+     "product_id": 15938255159479,
+     "created_at": "2026-11-06T10:05:22-06:00",
+     "updated_at": "2026-11-30T02:42:33-06:00"
+    },
+    {
+     "id": 58012161999031,
+     "title": "Apple / iPhone 18 Pro Max & 17 Pro Max (6.9\" Screen) / Lefty",
+     "option1": "Apple",
+     "option2": "iPhone 18 Pro Max & 17 Pro Max (6.9\" Screen)",
+     "option3": "Lefty",
+     "sku": "i18/i17-CLR-6.9PROMAX-LEFTY-TealWave",
+     "requires_shipping": true,
+     "taxable": true,
+     "featured_image": {
+      "id": 81284906582199,
+      "product_id": 15938255159479,
+      "position": 12,
+      "created_at": "2026-11-23T09:01:46-06:00",
+      "updated_at": "2026-11-23T09:01:47-06:00",
+      "alt": "The iPhone 18 Pro Max Teal Wave Loopy Case.",
+      "width": 720,
+      "height": 960,
+      "src": "https://cdn.shopify.com/s/files/1/0199/7596/files/18-6.9-Pro-Teal-Wave.gif?v=1795446107",
+      "variant_ids": [
+       58012161966263,
+       58012161999031
+      ]
+     },
+     "available": true,
+     "price": "42.99",
+     "grams": 60,
+     "compare_at_price": null,
+     "position": 2,
+     "product_id": 15938255159479,
+     "created_at": "2026-11-06T10:05:22-06:00",
+     "updated_at": "2026-11-30T02:42:33-06:00"
+    },
+    {
+     "id": 58012162031799,
+     "title": "Apple / iPhone 18 Pro & 17 Pro (6.3\" Screen) / Righty",
+     "option1": "Apple",
+     "option2": "iPhone 18 Pro & 17 Pro (6.3\" Screen)",
+     "option3": "Righty",
+     "sku": "i18/i17-CLR-6.3PRO-R-TealWave",
+     "requires_shipping": true,
+     "taxable": true,
+     "featured_image": {
+      "id": 81154526871735,
+      "product_id": 15938255159479,
+      "position": 7,
+      "created_at": "2026-11-18T12:47:25-06:00",
+      "updated_at": "2026-11-18T12:47:26-06:00",
+      "alt": "The iPhone 18 Pro Teal Wave Loopy Case.",
+      "width": 720,
+      "height": 960,
+      "src": "https://cdn.shopify.com/s/files/1/0199/7596/files/18-6.3-Pro-Teal-Wave.gif?v=1795027646",
+      "variant_ids": [
+       58012162031799,
+       58012162064567
+      ]
+     },
+     "available": true,
+     "price": "42.99",
+     "grams": 54,
+     "compare_at_price": null,
+     "position": 3,
+     "product_id": 15938255159479,
+     "created_at": "2026-11-06T10:05:22-06:00",
+     "updated_at": "2026-11-30T02:42:33-06:00"
+    }
+   ],
+   "images": [
+    {
+     "id": 81207085039799,
+     "created_at": "2026-11-20T09:46:44-06:00",
+     "position": 1,
+     "updated_at": "2026-11-20T09:46:45-06:00",
+     "product_id": 15938255159479,
+     "variant_ids": [],
+     "src": "https://cdn.shopify.com/s/files/1/0199/7596/files/teal-wave-1_4ad484f9-437d-4dd0-b722-ee28a6d9b5c8.jpg?v=1795189605",
+     "width": 720,
+     "height": 960
+    },
+    {
+     "id": 81146301055159,
+     "created_at": "2026-11-17T23:21:19-06:00",
+     "position": 2,
+     "updated_at": "2026-11-17T23:21:20-06:00",
+     "product_id": 15938255159479,
+     "variant_ids": [],
+     "src": "https://cdn.shopify.com/s/files/1/0199/7596/files/wave-5.jpg?v=1794979280",
+     "width": 720,
+     "height": 960
+    },
+    {
+     "id": 81079561453751,
+     "created_at": "2026-11-12T23:40:10-06:00",
+     "position": 3,
+     "updated_at": "2026-11-12T23:40:11-06:00",
+     "product_id": 15938255159479,
+     "variant_ids": [],
+     "src": "https://cdn.shopify.com/s/files/1/0199/7596/files/teal-wave-2.jpg?v=1794548411",
+     "width": 720,
+     "height": 960
+    }
+   ],
+   "options": [
+    {
+     "name": "Brand",
+     "position": 1,
+     "values": [
+      "Apple",
+      "Samsung"
+     ]
+    },
+    {
+     "name": "Phone Type",
+     "position": 2,
+     "values": [
+      "iPhone 18 Pro Max & 17 Pro Max (6.9\" Screen)",
+      "iPhone 18 Pro & 17 Pro (6.3\" Screen)",
+      "iPhone 17 Air (6.5\" Screen)",
+      "iPhone 17 (6.3\" Screen)",
+      "iPhone 17e, 16e, 14, & 13 (6.1\" Screen)",
+      "iPhone 16 Pro Max (6.9\" Screen)",
+      "iPhone 16 Pro (6.3\" Screen)",
+      "iPhone 16 Plus (6.7\" Screen)",
+      "iPhone 16 (6.1\" Screen)",
+      "iPhone 15 Pro Max (6.7\" Screen)",
+      "iPhone 15 Pro (6.1\" Screen)",
+      "iPhone 15 Plus (6.7\" Screen)",
+      "iPhone 15 (6.1\" Screen)",
+      "iPhone 14 Pro Max (6.7\" Screen)",
+      "iPhone 14 Pro (6.1\" Screen)",
+      "iPhone 14 Plus (6.7\" Screen)",
+      "iPhone 13 Pro Max & 12 Pro Max (6.7\" Screen)",
+      "iPhone 13 Pro (6.1\" Screen)",
+      "Galaxy S26 Ultra (6.9\" Screen)",
+      "Galaxy S26 Plus (6.7\" Screen)",
+      "Galaxy S25 Ultra (6.9\" Screen)",
+      "Galaxy S25 Plus (6.7\" Screen)"
+     ]
+    },
+    {
+     "name": "Orientation",
+     "position": 3,
+     "values": [
+      "Righty",
+      "Lefty",
+      "Ambidextrous"
+     ]
+    }
+   ]
+  },
+  {
+   "id": 15949044285623,
+   "title": "Brown Croc",
+   "handle": "brown-croc",
+   "body_html": "<p><span style=\"color: rgb(128, 128, 128);\"><em>A blend of classic and contemporary, sophisticated and rich.</em></span></p>",
+   "published_at": "2026-11-24T05:00:30-06:00",
+   "created_at": "2026-11-10T09:10:11-06:00",
+   "updated_at": "2026-11-30T02:42:33-06:00",
+   "vendor": "LoopyCases\u00ae",
+   "product_type": "cases",
+   "tags": [
+    "Contains i13/i12 6.7 UNI",
+    "new"
+   ],
+   "variants": [
+    {
+     "id": 58061856833719,
+     "title": "Apple / iPhone 18 Pro Max & 17 Pro Max (6.9\" Screen) / Righty",
+     "option1": "Apple",
+     "option2": "iPhone 18 Pro Max & 17 Pro Max (6.9\" Screen)",
+     "option3": "Righty",
+     "sku": "i18/i17-CLR-6.9PROMAX-R-BrownCroc",
+     "requires_shipping": true,
+     "taxable": true,
+     "featured_image": {
+      "id": 81317401362615,
+      "product_id": 15949044285623,
+      "position": 18,
+      "created_at": "2026-11-24T12:12:54-06:00",
+      "updated_at": "2026-11-24T12:12:55-06:00",
+      "alt": "The iPhone 18 Pro Max Brown Croc Loopy Case.",
+      "width": 720,
+      "height": 960,
+      "src": "https://cdn.shopify.com/s/files/1/0199/7596/files/18-6.9-Pro-Brown-Croc.gif?v=1795543975",
+      "variant_ids": [
+       58061856833719,
+       58061856866487
+      ]
+     },
+     "available": true,
+     "price": "42.99",
+     "grams": 60,
+     "compare_at_price": null,
+     "position": 1,
+     "product_id": 15949044285623,
+     "created_at": "2026-11-10T09:10:12-06:00",
+     "updated_at": "2026-11-30T02:42:33-06:00"
+    },
+    {
+     "id": 58061856866487,
+     "title": "Apple / iPhone 18 Pro Max & 17 Pro Max (6.9\" Screen) / Lefty",
+     "option1": "Apple",
+     "option2": "iPhone 18 Pro Max & 17 Pro Max (6.9\" Screen)",
+     "option3": "Lefty",
+     "sku": "i18/i17-CLR-6.9PROMAX-LEFTY-BrownCroc",
+     "requires_shipping": true,
+     "taxable": true,
+     "featured_image": {
+      "id": 81317401362615,
+      "product_id": 15949044285623,
+      "position": 18,
+      "created_at": "2026-11-24T12:12:54-06:00",
+      "updated_at": "2026-11-24T12:12:55-06:00",
+      "alt": "The iPhone 18 Pro Max Brown Croc Loopy Case.",
+      "width": 720,
+      "height": 960,
+      "src": "https://cdn.shopify.com/s/files/1/0199/7596/files/18-6.9-Pro-Brown-Croc.gif?v=1795543975",
+      "variant_ids": [
+       58061856833719,
+       58061856866487
+      ]
+     },
+     "available": true,
+     "price": "42.99",
+     "grams": 60,
+     "compare_at_price": null,
+     "position": 2,
+     "product_id": 15949044285623,
+     "created_at": "2026-11-10T09:10:12-06:00",
+     "updated_at": "2026-11-30T02:42:33-06:00"
+    },
+    {
+     "id": 58061856899255,
+     "title": "Apple / iPhone 18 Pro & 17 Pro (6.3\" Screen) / Righty",
+     "option1": "Apple",
+     "option2": "iPhone 18 Pro & 17 Pro (6.3\" Screen)",
+     "option3": "Righty",
+     "sku": "i18/i17-CLR-6.3PRO-R-BrownCroc",
+     "requires_shipping": true,
+     "taxable": true,
+     "featured_image": {
+      "id": 81195281023159,
+      "product_id": 15949044285623,
+      "position": 7,
+      "created_at": "2026-11-19T23:16:20-06:00",
+      "updated_at": "2026-11-19T23:16:21-06:00",
+      "alt": "The iPhone 17 Pro Brown Croc Loopy Case.",
+      "width": 720,
+      "height": 960,
+      "src": "https://cdn.shopify.com/s/files/1/0199/7596/files/17-6.3-Pro-Brown-Croc.gif?v=1795151781",
+      "variant_ids": [
+       58061856899255,
+       58061856932023
+      ]
+     },
+     "available": true,
+     "price": "42.99",
+     "grams": 54,
+     "compare_at_price": null,
+     "position": 3,
+     "product_id": 15949044285623,
+     "created_at": "2026-11-10T09:10:12-06:00",
+     "updated_at": "2026-11-30T02:42:33-06:00"
+    }
+   ],
+   "images": [
+    {
+     "id": 81071411888311,
+     "created_at": "2026-11-12T15:33:32-06:00",
+     "position": 1,
+     "updated_at": "2026-11-12T15:33:34-06:00",
+     "product_id": 15949044285623,
+     "variant_ids": [],
+     "src": "https://cdn.shopify.com/s/files/1/0199/7596/files/brown-croc-1.jpg?v=1794519214",
+     "width": 720,
+     "height": 960
+    },
+    {
+     "id": 81071411855543,
+     "created_at": "2026-11-12T15:33:32-06:00",
+     "position": 2,
+     "updated_at": "2026-11-12T15:33:34-06:00",
+     "product_id": 15949044285623,
+     "variant_ids": [],
+     "src": "https://cdn.shopify.com/s/files/1/0199/7596/files/brown-croc-2.jpg?v=1794519214",
+     "width": 720,
+     "height": 960
+    },
+    {
+     "id": 81288732115127,
+     "created_at": "2026-11-23T12:32:08-06:00",
+     "position": 3,
+     "updated_at": "2026-11-23T12:32:09-06:00",
+     "product_id": 15949044285623,
+     "variant_ids": [],
+     "src": "https://cdn.shopify.com/s/files/1/0199/7596/files/brown-croc-burg.jpg?v=1795458729",
+     "width": 720,
+     "height": 960
+    }
+   ],
+   "options": [
+    {
+     "name": "Brand",
+     "position": 1,
+     "values": [
+      "Apple",
+      "Samsung"
+     ]
+    },
+    {
+     "name": "Phone Type",
+     "position": 2,
+     "values": [
+      "iPhone 18 Pro Max & 17 Pro Max (6.9\" Screen)",
+      "iPhone 18 Pro & 17 Pro (6.3\" Screen)",
+      "iPhone 17 Air (6.5\" Screen)",
+      "iPhone 17 (6.3\" Screen)",
+      "iPhone 17e, 16e, 14, & 13 (6.1\" Screen)",
+      "iPhone 16 Pro Max (6.9\" Screen)",
+      "iPhone 16 Pro (6.3\" Screen)",
+      "iPhone 16 Plus (6.7\" Screen)",
+      "iPhone 16 (6.1\" Screen)",
+      "iPhone 15 Pro Max (6.7\" Screen)",
+      "iPhone 15 Pro (6.1\" Screen)",
+      "iPhone 15 Plus (6.7\" Screen)",
+      "iPhone 15 (6.1\" Screen)",
+      "iPhone 14 Pro Max (6.7\" Screen)",
+      "iPhone 14 Pro (6.1\" Screen)",
+      "iPhone 14 Plus (6.7\" Screen)",
+      "iPhone 13 Pro Max & 12 Pro Max (6.7\" Screen)",
+      "iPhone 13 Pro (6.1\" Screen)",
+      "Galaxy S26 Ultra (6.9\" Screen)",
+      "Galaxy S26 Plus (6.7\" Screen)",
+      "Galaxy S25 Ultra (6.9\" Screen)",
+      "Galaxy S25 Plus (6.7\" Screen)"
+     ]
+    },
+    {
+     "name": "Orientation",
+     "position": 3,
+     "values": [
+      "Righty",
+      "Lefty",
+      "Ambidextrous"
+     ]
+    }
+   ]
+  },
+  {
+   "id": 8846644805815,
+   "title": "Gingerbread Lane",
+   "handle": "gingerbread-lane",
+   "body_html": "<p><span style=\"color: rgb(128, 128, 128);\"><em>Holiday nostalgia all wrapped up in a Loopy Case.\u00a0</em></span></p>",
+   "published_at": "2026-11-05T22:00:26-06:00",
+   "created_at": "2026-10-14T14:54:44-05:00",
+   "updated_at": "2026-11-30T02:42:33-06:00",
+   "vendor": "LoopyCases\u00ae",
+   "product_type": "cases",
+   "tags": [
+    "Contains i13/i12 6.7 UNI",
+    "new"
+   ],
+   "variants": [
+    {
+     "id": 49354843193527,
+     "title": "Apple / iPhone 18 Pro Max & 17 Pro Max (6.9\" Screen) / Righty",
+     "option1": "Apple",
+     "option2": "iPhone 18 Pro Max & 17 Pro Max (6.9\" Screen)",
+     "option3": "Righty",
+     "sku": "i18/i17-og-6.9PROMAX-R-GingerbreadLane",
+     "requires_shipping": true,
+     "taxable": true,
+     "featured_image": {
+      "id": 80920301338807,
+      "product_id": 8846644805815,
+      "position": 17,
+      "created_at": "2026-11-03T17:56:12-06:00",
+      "updated_at": "2026-11-03T17:56:13-06:00",
+      "alt": "The iPhone 18 Pro Max Gingerbread Lane Loopy Case.",
+      "width": 720,
+      "height": 960,
+      "src": "https://cdn.shopify.com/s/files/1/0199/7596/files/18-6.9-Pro-Gingerbread-Lane.jpg?v=1793750173",
+      "variant_ids": [
+       49354843193527,
+       49354843226295
+      ]
+     },
+     "available": true,
+     "price": "39.99",
+     "grams": 60,
+     "compare_at_price": null,
+     "position": 1,
+     "product_id": 8846644805815,
+     "created_at": "2026-10-14T14:54:45-05:00",
+     "updated_at": "2026-11-30T02:42:33-06:00"
+    },
+    {
+     "id": 49354843226295,
+     "title": "Apple / iPhone 18 Pro Max & 17 Pro Max (6.9\" Screen) / Lefty",
+     "option1": "Apple",
+     "option2": "iPhone 18 Pro Max & 17 Pro Max (6.9\" Screen)",
+     "option3": "Lefty",
+     "sku": "i18/i17-og-6.9PROMAX-LEFTY-GingerbreadLane",
+     "requires_shipping": true,
+     "taxable": true,
+     "featured_image": {
+      "id": 80920301338807,
+      "product_id": 8846644805815,
+      "position": 17,
+      "created_at": "2026-11-03T17:56:12-06:00",
+      "updated_at": "2026-11-03T17:56:13-06:00",
+      "alt": "The iPhone 18 Pro Max Gingerbread Lane Loopy Case.",
+      "width": 720,
+      "height": 960,
+      "src": "https://cdn.shopify.com/s/files/1/0199/7596/files/18-6.9-Pro-Gingerbread-Lane.jpg?v=1793750173",
+      "variant_ids": [
+       49354843193527,
+       49354843226295
+      ]
+     },
+     "available": true,
+     "price": "39.99",
+     "grams": 60,
+     "compare_at_price": null,
+     "position": 2,
+     "product_id": 8846644805815,
+     "created_at": "2026-10-14T14:54:45-05:00",
+     "updated_at": "2026-11-30T02:42:33-06:00"
+    },
+    {
+     "id": 49354843259063,
+     "title": "Apple / iPhone 18 Pro & 17 Pro (6.3\" Screen) / Righty",
+     "option1": "Apple",
+     "option2": "iPhone 18 Pro & 17 Pro (6.3\" Screen)",
+     "option3": "Righty",
+     "sku": "i18/i17-og-6.3PRO-R-GingerbreadLane",
+     "requires_shipping": true,
+     "taxable": true,
+     "featured_image": {
+      "id": 80920301109431,
+      "product_id": 8846644805815,
+      "position": 18,
+      "created_at": "2026-11-03T17:56:12-06:00",
+      "updated_at": "2026-11-03T17:56:14-06:00",
+      "alt": "The iPhone 17 Pro Gingerbread Lane Loopy Case.",
+      "width": 720,
+      "height": 960,
+      "src": "https://cdn.shopify.com/s/files/1/0199/7596/files/17-6.3-Pro-Gingerbread-Lane.jpg?v=1793750174",
+      "variant_ids": [
+       49354843259063,
+       49354843291831
+      ]
+     },
+     "available": true,
+     "price": "39.99",
+     "grams": 54,
+     "compare_at_price": null,
+     "position": 3,
+     "product_id": 8846644805815,
+     "created_at": "2026-10-14T14:54:45-05:00",
+     "updated_at": "2026-11-30T02:42:33-06:00"
+    }
+   ],
+   "images": [
+    {
+     "id": 80863939821751,
+     "created_at": "2026-10-30T23:42:11-05:00",
+     "position": 1,
+     "updated_at": "2026-10-30T23:42:13-05:00",
+     "product_id": 8846644805815,
+     "variant_ids": [],
+     "src": "https://cdn.shopify.com/s/files/1/0199/7596/files/gingerbread-1.jpg?v=1793421733",
+     "width": 720,
+     "height": 960
+    },
+    {
+     "id": 80863939788983,
+     "created_at": "2026-10-30T23:42:11-05:00",
+     "position": 2,
+     "updated_at": "2026-10-30T23:42:13-05:00",
+     "product_id": 8846644805815,
+     "variant_ids": [],
+     "src": "https://cdn.shopify.com/s/files/1/0199/7596/files/gingerbread2.jpg?v=1793421733",
+     "width": 720,
+     "height": 960
+    },
+    {
+     "id": 80863939723447,
+     "created_at": "2026-10-30T23:42:11-05:00",
+     "position": 3,
+     "updated_at": "2026-10-30T23:42:13-05:00",
+     "product_id": 8846644805815,
+     "variant_ids": [],
+     "src": "https://cdn.shopify.com/s/files/1/0199/7596/files/gingerbread-4.jpg?v=1793421733",
+     "width": 720,
+     "height": 960
+    }
+   ],
+   "options": [
+    {
+     "name": "Brand",
+     "position": 1,
+     "values": [
+      "Apple",
+      "Samsung"
+     ]
+    },
+    {
+     "name": "Phone Type",
+     "position": 2,
+     "values": [
+      "iPhone 18 Pro Max & 17 Pro Max (6.9\" Screen)",
+      "iPhone 18 Pro & 17 Pro (6.3\" Screen)",
+      "iPhone 17 Air (6.5\" Screen)",
+      "iPhone 17 (6.3\" Screen)",
+      "iPhone 17e, 16e, 14, & 13 (6.1\" Screen)",
+      "iPhone 16 Pro Max (6.9\" Screen)",
+      "iPhone 16 Pro (6.3\" Screen)",
+      "iPhone 16 Plus (6.7\" Screen)",
+      "iPhone 16 (6.1\" Screen)",
+      "iPhone 15 Pro Max (6.7\" Screen)",
+      "iPhone 15 Pro (6.1\" Screen)",
+      "iPhone 15 Plus (6.7\" Screen)",
+      "iPhone 15 (6.1\" Screen)",
+      "iPhone 14 Pro Max (6.7\" Screen)",
+      "iPhone 14 Pro (6.1\" Screen)",
+      "iPhone 14 Plus (6.7\" Screen)",
+      "iPhone 13 Pro Max & 12 Pro Max (6.7\" Screen)",
+      "iPhone 13 Pro (6.1\" Screen)",
+      "Galaxy S26 Ultra (6.9\" Screen)",
+      "Galaxy S26 Plus (6.7\" Screen)",
+      "Galaxy S25 Ultra (6.9\" Screen)",
+      "Galaxy S25 Plus (6.7\" Screen)"
+     ]
+    },
+    {
+     "name": "Orientation",
+     "position": 3,
+     "values": [
+      "Righty",
+      "Lefty",
+      "Ambidextrous"
+     ]
+    }
+   ]
+  },
+  {
+   "id": 8846667186359,
+   "title": "Alpine Green",
+   "handle": "alpine-green",
+   "body_html": "<p><span style=\"color: rgb(128, 128, 128);\"><em>A touch of luxe with a leather-like feel.</em></span></p>",
+   "published_at": "2026-11-05T22:00:21-06:00",
+   "created_at": "2026-10-14T15:14:25-05:00",
+   "updated_at": "2026-11-30T02:42:33-06:00",
+   "vendor": "LoopyCases\u00ae",
+   "product_type": "cases",
+   "tags": [
+    "Contains i13/i12 6.7 UNI",
+    "new"
+   ],
+   "variants": [
+    {
+     "id": 49354873176247,
+     "title": "Apple / iPhone 18 Pro Max & 17 Pro Max (6.9\" Screen) / Righty",
+     "option1": "Apple",
+     "option2": "iPhone 18 Pro Max & 17 Pro Max (6.9\" Screen)",
+     "option3": "Righty",
+     "sku": "i18/i17-og-6.9PROMAX-R-AlpineGreen",
+     "requires_shipping": true,
+     "taxable": true,
+     "featured_image": {
+      "id": 80944248881335,
+      "product_id": 8846667186359,
+      "position": 7,
+      "created_at": "2026-11-05T09:24:29-06:00",
+      "updated_at": "2026-11-05T09:24:31-06:00",
+      "alt": "The iPhone 18 Pro Max Alpine Green Loopy Case.",
+      "width": 720,
+      "height": 960,
+      "src": "https://cdn.shopify.com/s/files/1/0199/7596/files/18-6.9-Pro-Alpine-Green.jpg?v=1793892271",
+      "variant_ids": [
+       49354873176247,
+       49354873209015
+      ]
+     },
+     "available": true,
+     "price": "45.99",
+     "grams": 60,
+     "compare_at_price": null,
+     "position": 1,
+     "product_id": 8846667186359,
+     "created_at": "2026-10-14T15:14:26-05:00",
+     "updated_at": "2026-11-30T02:42:33-06:00"
+    },
+    {
+     "id": 49354873209015,
+     "title": "Apple / iPhone 18 Pro Max & 17 Pro Max (6.9\" Screen) / Lefty",
+     "option1": "Apple",
+     "option2": "iPhone 18 Pro Max & 17 Pro Max (6.9\" Screen)",
+     "option3": "Lefty",
+     "sku": "i18/i17-og-6.9PROMAX-LEFTY-AlpineGreen",
+     "requires_shipping": true,
+     "taxable": true,
+     "featured_image": {
+      "id": 80944248881335,
+      "product_id": 8846667186359,
+      "position": 7,
+      "created_at": "2026-11-05T09:24:29-06:00",
+      "updated_at": "2026-11-05T09:24:31-06:00",
+      "alt": "The iPhone 18 Pro Max Alpine Green Loopy Case.",
+      "width": 720,
+      "height": 960,
+      "src": "https://cdn.shopify.com/s/files/1/0199/7596/files/18-6.9-Pro-Alpine-Green.jpg?v=1793892271",
+      "variant_ids": [
+       49354873176247,
+       49354873209015
+      ]
+     },
+     "available": true,
+     "price": "45.99",
+     "grams": 60,
+     "compare_at_price": null,
+     "position": 2,
+     "product_id": 8846667186359,
+     "created_at": "2026-10-14T15:14:26-05:00",
+     "updated_at": "2026-11-30T02:42:33-06:00"
+    },
+    {
+     "id": 49354873241783,
+     "title": "Apple / iPhone 18 Pro & 17 Pro (6.3\" Screen) / Righty",
+     "option1": "Apple",
+     "option2": "iPhone 18 Pro & 17 Pro (6.3\" Screen)",
+     "option3": "Righty",
+     "sku": "i18/i17-og-6.3PRO-R-AlpineGreen",
+     "requires_shipping": true,
+     "taxable": true,
+     "featured_image": {
+      "id": 80944248914103,
+      "product_id": 8846667186359,
+      "position": 8,
+      "created_at": "2026-11-05T09:24:29-06:00",
+      "updated_at": "2026-11-05T09:24:30-06:00",
+      "alt": "The iPhone 17 Pro Alpine Green Loopy Case.",
+      "width": 720,
+      "height": 960,
+      "src": "https://cdn.shopify.com/s/files/1/0199/7596/files/17-6.3-Pro-Alpine-Green.jpg?v=1793892270",
+      "variant_ids": [
+       49354873241783,
+       49354873274551
+      ]
+     },
+     "available": true,
+     "price": "45.99",
+     "grams": 54,
+     "compare_at_price": null,
+     "position": 3,
+     "product_id": 8846667186359,
+     "created_at": "2026-10-14T15:14:26-05:00",
+     "updated_at": "2026-11-30T02:42:33-06:00"
+    }
+   ],
+   "images": [
+    {
+     "id": 80864029245623,
+     "created_at": "2026-10-30T23:49:08-05:00",
+     "position": 1,
+     "updated_at": "2026-10-30T23:49:09-05:00",
+     "product_id": 8846667186359,
+     "variant_ids": [],
+     "src": "https://cdn.shopify.com/s/files/1/0199/7596/files/alpine-1.jpg?v=1793422149",
+     "width": 720,
+     "height": 960
+    },
+    {
+     "id": 80864029180087,
+     "created_at": "2026-10-30T23:49:08-05:00",
+     "position": 2,
+     "updated_at": "2026-10-30T23:49:09-05:00",
+     "product_id": 8846667186359,
+     "variant_ids": [],
+     "src": "https://cdn.shopify.com/s/files/1/0199/7596/files/alpine-3.jpg?v=1793422149",
+     "width": 720,
+     "height": 960
+    },
+    {
+     "id": 80864029212855,
+     "created_at": "2026-10-30T23:49:08-05:00",
+     "position": 3,
+     "updated_at": "2026-10-30T23:49:10-05:00",
+     "product_id": 8846667186359,
+     "variant_ids": [],
+     "src": "https://cdn.shopify.com/s/files/1/0199/7596/files/alpine-2.jpg?v=1793422150",
+     "width": 720,
+     "height": 960
+    }
+   ],
+   "options": [
+    {
+     "name": "Brand",
+     "position": 1,
+     "values": [
+      "Apple",
+      "Samsung"
+     ]
+    },
+    {
+     "name": "Phone Type",
+     "position": 2,
+     "values": [
+      "iPhone 18 Pro Max & 17 Pro Max (6.9\" Screen)",
+      "iPhone 18 Pro & 17 Pro (6.3\" Screen)",
+      "iPhone 17 Air (6.5\" Screen)",
+      "iPhone 17 (6.3\" Screen)",
+      "iPhone 17e, 16e, 14, & 13 (6.1\" Screen)",
+      "iPhone 16 Pro Max (6.9\" Screen)",
+      "iPhone 16 Pro (6.3\" Screen)",
+      "iPhone 16 Plus (6.7\" Screen)",
+      "iPhone 16 (6.1\" Screen)",
+      "iPhone 15 Pro Max (6.7\" Screen)",
+      "iPhone 15 Pro (6.1\" Screen)",
+      "iPhone 15 Plus (6.7\" Screen)",
+      "iPhone 15 (6.1\" Screen)",
+      "iPhone 14 Pro Max (6.7\" Screen)",
+      "iPhone 14 Pro (6.1\" Screen)",
+      "iPhone 14 Plus (6.7\" Screen)",
+      "iPhone 13 Pro Max & 12 Pro Max (6.7\" Screen)",
+      "Galaxy S26 Ultra (6.9\" Screen)",
+      "Galaxy S26 Plus (6.7\" Screen)",
+      "Galaxy S25 Ultra (6.9\" Screen)",
+      "Galaxy S25 Plus (6.7\" Screen)"
+     ]
+    },
+    {
+     "name": "Orientation",
+     "position": 3,
+     "values": [
+      "Righty",
+      "Lefty",
+      "Ambidextrous"
+     ]
+    }
+   ]
+  },
+  {
+   "id": 8858145128631,
+   "title": "Green Tartan",
+   "handle": "green-tartan",
+   "body_html": "<p><span style=\"color: rgb(128, 128, 128);\"><em>A classic yet fashion-forward print blended with gold metallic accents.</em></span></p>",
+   "published_at": "2026-11-05T22:00:12-06:00",
+   "created_at": "2026-10-19T09:04:53-05:00",
+   "updated_at": "2026-11-30T02:42:33-06:00",
+   "vendor": "LoopyCases\u00ae",
+   "product_type": "cases",
+   "tags": [
+    "Contains i13/i12 6.7 UNI",
+    "new"
+   ],
+   "variants": [
+    {
+     "id": 49417460023479,
+     "title": "Apple / iPhone 18 Pro Max & 17 Pro Max (6.9\" Screen) / Righty",
+     "option1": "Apple",
+     "option2": "iPhone 18 Pro Max & 17 Pro Max (6.9\" Screen)",
+     "option3": "Righty",
+     "sku": "i18/i17-og-6.9PROMAX-R-GreenTartan",
+     "requires_shipping": true,
+     "taxable": true,
+     "featured_image": {
+      "id": 80944253927607,
+      "product_id": 8858145128631,
+      "position": 7,
+      "created_at": "2026-11-05T09:28:53-06:00",
+      "updated_at": "2026-11-05T09:28:54-06:00",
+      "alt": "The iPhone 18 Pro Max Green Tartan Plaid Loopy Case.",
+      "width": 720,
+      "height": 960,
+      "src": "https://cdn.shopify.com/s/files/1/0199/7596/files/18-6.9-Pro-Green-Tartan-Plaid.gif?v=1793892534",
+      "variant_ids": [
+       49417460023479,
+       49417460056247
+      ]
+     },
+     "available": true,
+     "price": "39.99",
+     "grams": 60,
+     "compare_at_price": null,
+     "position": 1,
+     "product_id": 8858145128631,
+     "created_at": "2026-10-19T09:04:53-05:00",
+     "updated_at": "2026-11-30T02:42:33-06:00"
+    },
+    {
+     "id": 49417460056247,
+     "title": "Apple / iPhone 18 Pro Max & 17 Pro Max (6.9\" Screen) / Lefty",
+     "option1": "Apple",
+     "option2": "iPhone 18 Pro Max & 17 Pro Max (6.9\" Screen)",
+     "option3": "Lefty",
+     "sku": "i18/i17-og-6.9PROMAX-LEFTY-GreenTartan",
+     "requires_shipping": true,
+     "taxable": true,
+     "featured_image": {
+      "id": 80944253927607,
+      "product_id": 8858145128631,
+      "position": 7,
+      "created_at": "2026-11-05T09:28:53-06:00",
+      "updated_at": "2026-11-05T09:28:54-06:00",
+      "alt": "The iPhone 18 Pro Max Green Tartan Plaid Loopy Case.",
+      "width": 720,
+      "height": 960,
+      "src": "https://cdn.shopify.com/s/files/1/0199/7596/files/18-6.9-Pro-Green-Tartan-Plaid.gif?v=1793892534",
+      "variant_ids": [
+       49417460023479,
+       49417460056247
+      ]
+     },
+     "available": false,
+     "price": "39.99",
+     "grams": 60,
+     "compare_at_price": null,
+     "position": 2,
+     "product_id": 8858145128631,
+     "created_at": "2026-10-19T09:04:53-05:00",
+     "updated_at": "2026-11-30T02:42:33-06:00"
+    },
+    {
+     "id": 49417460089015,
+     "title": "Apple / iPhone 18 Pro & 17 Pro (6.3\" Screen) / Righty",
+     "option1": "Apple",
+     "option2": "iPhone 18 Pro & 17 Pro (6.3\" Screen)",
+     "option3": "Righty",
+     "sku": "i18/i17-og-6.3PRO-R-GreenTartan",
+     "requires_shipping": true,
+     "taxable": true,
+     "featured_image": {
+      "id": 80944253763767,
+      "product_id": 8858145128631,
+      "position": 8,
+      "created_at": "2026-11-05T09:28:52-06:00",
+      "updated_at": "2026-11-05T09:28:53-06:00",
+      "alt": "The iPhone 17 Pro Green Tartan Plaid Loopy Case.",
+      "width": 720,
+      "height": 960,
+      "src": "https://cdn.shopify.com/s/files/1/0199/7596/files/17-6.3-Pro-Green-Tartan-Plaid.gif?v=1793892533",
+      "variant_ids": [
+       49417460089015,
+       49417460121783
+      ]
+     },
+     "available": false,
+     "price": "39.99",
+     "grams": 54,
+     "compare_at_price": null,
+     "position": 3,
+     "product_id": 8858145128631,
+     "created_at": "2026-10-19T09:04:53-05:00",
+     "updated_at": "2026-11-30T02:42:33-06:00"
+    }
+   ],
+   "images": [
+    {
+     "id": 80863957745847,
+     "created_at": "2026-10-30T23:43:30-05:00",
+     "position": 1,
+     "updated_at": "2026-10-30T23:43:32-05:00",
+     "product_id": 8858145128631,
+     "variant_ids": [],
+     "src": "https://cdn.shopify.com/s/files/1/0199/7596/files/tartan-3.jpg?v=1793421812",
+     "width": 720,
+     "height": 960
+    },
+    {
+     "id": 80863957778615,
+     "created_at": "2026-10-30T23:43:30-05:00",
+     "position": 2,
+     "updated_at": "2026-10-30T23:43:32-05:00",
+     "product_id": 8858145128631,
+     "variant_ids": [],
+     "src": "https://cdn.shopify.com/s/files/1/0199/7596/files/tartan-2.jpg?v=1793421812",
+     "width": 720,
+     "height": 960
+    },
+    {
+     "id": 80904697282743,
+     "created_at": "2026-11-02T14:47:12-06:00",
+     "position": 3,
+     "updated_at": "2026-11-02T14:47:14-06:00",
+     "product_id": 8858145128631,
+     "variant_ids": [],
+     "src": "https://cdn.shopify.com/s/files/1/0199/7596/files/tartan-6.jpg?v=1793652434",
+     "width": 720,
+     "height": 960
+    }
+   ],
+   "options": [
+    {
+     "name": "Brand",
+     "position": 1,
+     "values": [
+      "Apple",
+      "Samsung"
+     ]
+    },
+    {
+     "name": "Phone Type",
+     "position": 2,
+     "values": [
+      "iPhone 18 Pro Max & 17 Pro Max (6.9\" Screen)",
+      "iPhone 18 Pro & 17 Pro (6.3\" Screen)",
+      "iPhone 17 (6.3\" Screen)",
+      "iPhone 17e, 16e, 14, & 13 (6.1\" Screen)",
+      "iPhone 16 Pro Max (6.9\" Screen)",
+      "iPhone 16 Pro (6.3\" Screen)",
+      "iPhone 16 Plus (6.7\" Screen)",
+      "iPhone 16 (6.1\" Screen)",
+      "iPhone 15 Pro Max (6.7\" Screen)",
+      "iPhone 15 Pro (6.1\" Screen)",
+      "iPhone 15 Plus (6.7\" Screen)",
+      "iPhone 15 (6.1\" Screen)",
+      "iPhone 14 Pro Max (6.7\" Screen)",
+      "iPhone 14 Pro (6.1\" Screen)",
+      "iPhone 14 Plus (6.7\" Screen)",
+      "iPhone 13 Pro Max & 12 Pro Max (6.7\" Screen)",
+      "iPhone 13 Pro (6.1\" Screen)",
+      "Galaxy S26 Ultra (6.9\" Screen)",
+      "Galaxy S26 Plus (6.7\" Screen)",
+      "Galaxy S25 Ultra (6.9\" Screen)",
+      "Galaxy S25 Plus (6.7\" Screen)"
+     ]
+    },
+    {
+     "name": "Orientation",
+     "position": 3,
+     "values": [
+      "Righty",
+      "Lefty",
+      "Ambidextrous"
+     ]
+    }
+   ]
+  },
+  {
+   "id": 8796731113655,
+   "title": "Cranberry Stripes",
+   "handle": "cranberry-stripes",
+   "body_html": "<p><span style=\"color: rgb(128, 128, 128);\"><em>A timeless stripe with an unexpected color play of cranberry red and dusty blue.</em></span></p>",
+   "published_at": "2026-10-29T22:00:30-05:00",
+   "created_at": "2026-09-21T09:01:28-05:00",
+   "updated_at": "2026-11-30T02:42:33-06:00",
+   "vendor": "LoopyCases\u00ae",
+   "product_type": "cases",
+   "tags": [
+    "Contains i13/i12 6.7 UNI",
+    "new",
+    "pf-plp-exp"
+   ],
+   "variants": [
+    {
+     "id": 49220447305911,
+     "title": "Apple / iPhone 18 Pro Max & 17 Pro Max (6.9\" Screen) / Righty",
+     "option1": "Apple",
+     "option2": "iPhone 18 Pro Max & 17 Pro Max (6.9\" Screen)",
+     "option3": "Righty",
+     "sku": "i18/i17-CLR-6.9PROMAX-R-CranberryStripes",
+     "requires_shipping": true,
+     "taxable": true,
+     "featured_image": {
+      "id": 80826557726903,
+      "product_id": 8796731113655,
+      "position": 28,
+      "created_at": "2026-10-28T09:17:15-05:00",
+      "updated_at": "2026-10-28T09:17:17-05:00",
+      "alt": "The iPhone 17 Pro Max Cranberry Stripes Loopy Case.",
+      "width": 720,
+      "height": 960,
+      "src": "https://cdn.shopify.com/s/files/1/0199/7596/files/17-6.9-Pro-Cranberry-Stripes.jpg?v=1793197037",
+      "variant_ids": [
+       49220447305911,
+       49220447338679
+      ]
+     },
+     "available": true,
+     "price": "42.99",
+     "grams": 60,
+     "compare_at_price": null,
+     "position": 1,
+     "product_id": 8796731113655,
+     "created_at": "2026-09-21T09:01:29-05:00",
+     "updated_at": "2026-11-30T02:42:33-06:00"
+    },
+    {
+     "id": 49220447338679,
+     "title": "Apple / iPhone 18 Pro Max & 17 Pro Max (6.9\" Screen) / Lefty",
+     "option1": "Apple",
+     "option2": "iPhone 18 Pro Max & 17 Pro Max (6.9\" Screen)",
+     "option3": "Lefty",
+     "sku": "i18/i17-CLR-6.9PROMAX-LEFTY-CranberryStripes",
+     "requires_shipping": true,
+     "taxable": true,
+     "featured_image": {
+      "id": 80826557726903,
+      "product_id": 8796731113655,
+      "position": 28,
+      "created_at": "2026-10-28T09:17:15-05:00",
+      "updated_at": "2026-10-28T09:17:17-05:00",
+      "alt": "The iPhone 17 Pro Max Cranberry Stripes Loopy Case.",
+      "width": 720,
+      "height": 960,
+      "src": "https://cdn.shopify.com/s/files/1/0199/7596/files/17-6.9-Pro-Cranberry-Stripes.jpg?v=1793197037",
+      "variant_ids": [
+       49220447305911,
+       49220447338679
+      ]
+     },
+     "available": true,
+     "price": "42.99",
+     "grams": 60,
+     "compare_at_price": null,
+     "position": 2,
+     "product_id": 8796731113655,
+     "created_at": "2026-09-21T09:01:29-05:00",
+     "updated_at": "2026-11-30T02:42:33-06:00"
+    },
+    {
+     "id": 49220447371447,
+     "title": "Apple / iPhone 18 Pro & 17 Pro (6.3\" Screen) / Righty",
+     "option1": "Apple",
+     "option2": "iPhone 18 Pro & 17 Pro (6.3\" Screen)",
+     "option3": "Righty",
+     "sku": "i18/i17-CLR-6.3PRO-R-CranberryStripes",
+     "requires_shipping": true,
+     "taxable": true,
+     "featured_image": {
+      "id": 80780972949687,
+      "product_id": 8796731113655,
+      "position": 7,
+      "created_at": "2026-10-26T10:38:45-05:00",
+      "updated_at": "2026-10-26T10:38:47-05:00",
+      "alt": "The iPhone 17 Pro Cranberry Stripes Loopy Case.",
+      "width": 720,
+      "height": 960,
+      "src": "https://cdn.shopify.com/s/files/1/0199/7596/files/17-6.3-Pro-Cranberry-Stripes.jpg?v=1793029127",
+      "variant_ids": [
+       49220447371447,
+       49220447404215
+      ]
+     },
+     "available": true,
+     "price": "42.99",
+     "grams": 54,
+     "compare_at_price": null,
+     "position": 3,
+     "product_id": 8796731113655,
+     "created_at": "2026-09-21T09:01:29-05:00",
+     "updated_at": "2026-11-30T02:42:33-06:00"
+    }
+   ],
+   "images": [
+    {
+     "id": 80689437507767,
+     "created_at": "2026-10-21T10:49:42-05:00",
+     "position": 1,
+     "updated_at": "2026-10-21T10:50:06-05:00",
+     "product_id": 8796731113655,
+     "variant_ids": [],
+     "src": "https://cdn.shopify.com/s/files/1/0199/7596/files/cranberry5.jpg?v=1792597806",
+     "width": 720,
+     "height": 960
+    },
+    {
+     "id": 48129820459191,
+     "created_at": "2026-10-15T14:13:28-05:00",
+     "position": 2,
+     "updated_at": "2026-10-15T14:13:29-05:00",
+     "product_id": 8796731113655,
+     "variant_ids": [],
+     "src": "https://cdn.shopify.com/s/files/1/0199/7596/files/cranberry2.jpg?v=1792091609",
+     "width": 720,
+     "height": 960
+    },
+    {
+     "id": 48191941410999,
+     "created_at": "2026-10-20T12:58:34-05:00",
+     "position": 3,
+     "updated_at": "2026-10-20T12:58:35-05:00",
+     "product_id": 8796731113655,
+     "variant_ids": [],
+     "src": "https://cdn.shopify.com/s/files/1/0199/7596/files/cranberry3.jpg?v=1792519115",
+     "width": 720,
+     "height": 960
+    }
+   ],
+   "options": [
+    {
+     "name": "Brand",
+     "position": 1,
+     "values": [
+      "Apple",
+      "Samsung"
+     ]
+    },
+    {
+     "name": "Phone Type",
+     "position": 2,
+     "values": [
+      "iPhone 18 Pro Max & 17 Pro Max (6.9\" Screen)",
+      "iPhone 18 Pro & 17 Pro (6.3\" Screen)",
+      "iPhone 17 Air (6.5\" Screen)",
+      "iPhone 17 (6.3\" Screen)",
+      "iPhone 17e, 16e, 14, & 13 (6.1\" Screen)",
+      "iPhone 16 Pro Max (6.9\" Screen)",
+      "iPhone 16 Pro (6.3\" Screen)",
+      "iPhone 16 Plus (6.7\" Screen)",
+      "iPhone 16 (6.1\" Screen)",
+      "iPhone 15 Pro Max (6.7\" Screen)",
+      "iPhone 15 Pro (6.1\" Screen)",
+      "iPhone 15 Plus (6.7\" Screen)",
+      "iPhone 15 (6.1\" Screen)",
+      "iPhone 14 Pro Max (6.7\" Screen)",
+      "iPhone 14 Pro (6.1\" Screen)",
+      "iPhone 14 Plus (6.7\" Screen)",
+      "iPhone 13 Pro Max & 12 Pro Max (6.7\" Screen)",
+      "iPhone 13 Pro (6.1\" Screen)",
+      "Galaxy S26 Ultra (6.9\" Screen)",
+      "Galaxy S26 Plus (6.7\" Screen)",
+      "Galaxy S25 Ultra (6.9\" Screen)",
+      "Galaxy S25 Plus (6.7\" Screen)"
+     ]
+    },
+    {
+     "name": "Orientation",
+     "position": 3,
+     "values": [
+      "Righty",
+      "Lefty",
+      "Ambidextrous"
+     ]
+    }
+   ]
+  },
+  {
+   "id": 8794973077687,
+   "title": "Ivy Stripes",
+   "handle": "ivy-stripes",
+   "body_html": "<p><span style=\"color: rgb(128, 128, 128);\"><em>A timeless stripe with an unexpected color play of pink and dark green.</em></span></p>",
+   "published_at": "2026-10-29T22:00:10-05:00",
+   "created_at": "2026-09-20T11:34:09-05:00",
+   "updated_at": "2026-11-30T02:42:33-06:00",
+   "vendor": "LoopyCases\u00ae",
+   "product_type": "cases",
+   "tags": [
+    "Contains i13/i12 6.7 UNI",
+    "new",
+    "pf-plp-exp"
+   ],
+   "variants": [
+    {
+     "id": 49216487817399,
+     "title": "Apple / iPhone 18 Pro Max & 17 Pro Max (6.9\" Screen) / Righty",
+     "option1": "Apple",
+     "option2": "iPhone 18 Pro Max & 17 Pro Max (6.9\" Screen)",
+     "option3": "Righty",
+     "sku": "i18/i17-CLR-6.9PROMAX-R-IvyStripes",
+     "requires_shipping": true,
+     "taxable": true,
+     "featured_image": {
+      "id": 80825997721783,
+      "product_id": 8794973077687,
+      "position": 8,
+      "created_at": "2026-10-28T09:08:08-05:00",
+      "updated_at": "2026-10-28T09:08:09-05:00",
+      "alt": "The iPhone 18 Pro Max Ivy Stripes Loopy Case.",
+      "width": 720,
+      "height": 960,
+      "src": "https://cdn.shopify.com/s/files/1/0199/7596/files/18-6.9-Pro-Ivy-Stripes.jpg?v=1793196489",
+      "variant_ids": [
+       49216487817399,
+       49216487850167
+      ]
+     },
+     "available": true,
+     "price": "42.99",
+     "grams": 60,
+     "compare_at_price": null,
+     "position": 1,
+     "product_id": 8794973077687,
+     "created_at": "2026-09-20T11:34:10-05:00",
+     "updated_at": "2026-11-30T02:42:33-06:00"
+    },
+    {
+     "id": 49216487850167,
+     "title": "Apple / iPhone 18 Pro Max & 17 Pro Max (6.9\" Screen) / Lefty",
+     "option1": "Apple",
+     "option2": "iPhone 18 Pro Max & 17 Pro Max (6.9\" Screen)",
+     "option3": "Lefty",
+     "sku": "i18/i17-CLR-6.9PROMAX-LEFTY-IvyStripes",
+     "requires_shipping": true,
+     "taxable": true,
+     "featured_image": {
+      "id": 80825997721783,
+      "product_id": 8794973077687,
+      "position": 8,
+      "created_at": "2026-10-28T09:08:08-05:00",
+      "updated_at": "2026-10-28T09:08:09-05:00",
+      "alt": "The iPhone 18 Pro Max Ivy Stripes Loopy Case.",
+      "width": 720,
+      "height": 960,
+      "src": "https://cdn.shopify.com/s/files/1/0199/7596/files/18-6.9-Pro-Ivy-Stripes.jpg?v=1793196489",
+      "variant_ids": [
+       49216487817399,
+       49216487850167
+      ]
+     },
+     "available": true,
+     "price": "42.99",
+     "grams": 60,
+     "compare_at_price": null,
+     "position": 2,
+     "product_id": 8794973077687,
+     "created_at": "2026-09-20T11:34:10-05:00",
+     "updated_at": "2026-11-30T02:42:33-06:00"
+    },
+    {
+     "id": 49216487882935,
+     "title": "Apple / iPhone 18 Pro & 17 Pro (6.3\" Screen) / Righty",
+     "option1": "Apple",
+     "option2": "iPhone 18 Pro & 17 Pro (6.3\" Screen)",
+     "option3": "Righty",
+     "sku": "i18/i17-CLR-6.3PRO-R-IvyStripes",
+     "requires_shipping": true,
+     "taxable": true,
+     "featured_image": {
+      "id": 80780972884151,
+      "product_id": 8794973077687,
+      "position": 7,
+      "created_at": "2026-10-26T10:38:41-05:00",
+      "updated_at": "2026-10-26T10:38:43-05:00",
+      "alt": "The iPhone 17 Pro Ivy Stripes Loopy Case.",
+      "width": 720,
+      "height": 960,
+      "src": "https://cdn.shopify.com/s/files/1/0199/7596/files/17-6.3-Pro-Ivy-Stripes.jpg?v=1793029123",
+      "variant_ids": [
+       49216487882935,
+       49216487915703
+      ]
+     },
+     "available": true,
+     "price": "42.99",
+     "grams": 54,
+     "compare_at_price": null,
+     "position": 3,
+     "product_id": 8794973077687,
+     "created_at": "2026-09-20T11:34:10-05:00",
+     "updated_at": "2026-11-30T02:42:33-06:00"
+    }
+   ],
+   "images": [
+    {
+     "id": 80706782363831,
+     "created_at": "2026-10-22T14:48:09-05:00",
+     "position": 1,
+     "updated_at": "2026-10-22T14:48:11-05:00",
+     "product_id": 8794973077687,
+     "variant_ids": [],
+     "src": "https://cdn.shopify.com/s/files/1/0199/7596/files/ivy-1.jpg?v=1792698491",
+     "width": 720,
+     "height": 960
+    },
+    {
+     "id": 48129818067127,
+     "created_at": "2026-10-15T14:12:41-05:00",
+     "position": 2,
+     "updated_at": "2026-10-15T14:12:43-05:00",
+     "product_id": 8794973077687,
+     "variant_ids": [],
+     "src": "https://cdn.shopify.com/s/files/1/0199/7596/files/ivy3.jpg?v=1792091563",
+     "width": 720,
+     "height": 960
+    },
+    {
+     "id": 80706782331063,
+     "created_at": "2026-10-22T14:48:09-05:00",
+     "position": 3,
+     "updated_at": "2026-10-22T14:48:11-05:00",
+     "product_id": 8794973077687,
+     "variant_ids": [],
+     "src": "https://cdn.shopify.com/s/files/1/0199/7596/files/ivy-2.jpg?v=1792698491",
+     "width": 720,
+     "height": 960
+    }
+   ],
+   "options": [
+    {
+     "name": "Brand",
+     "position": 1,
+     "values": [
+      "Apple",
+      "Samsung"
+     ]
+    },
+    {
+     "name": "Phone Type",
+     "position": 2,
+     "values": [
+      "iPhone 18 Pro Max & 17 Pro Max (6.9\" Screen)",
+      "iPhone 18 Pro & 17 Pro (6.3\" Screen)",
+      "iPhone 17 Air (6.5\" Screen)",
+      "iPhone 17 (6.3\" Screen)",
+      "iPhone 17e, 16e, 14, & 13 (6.1\" Screen)",
+      "iPhone 16 Pro Max (6.9\" Screen)",
+      "iPhone 16 Pro (6.3\" Screen)",
+      "iPhone 16 Plus (6.7\" Screen)",
+      "iPhone 16 (6.1\" Screen)",
+      "iPhone 15 Pro Max (6.7\" Screen)",
+      "iPhone 15 Pro (6.1\" Screen)",
+      "iPhone 15 Plus (6.7\" Screen)",
+      "iPhone 15 (6.1\" Screen)",
+      "iPhone 14 Pro Max (6.7\" Screen)",
+      "iPhone 14 Pro (6.1\" Screen)",
+      "iPhone 14 Plus (6.7\" Screen)",
+      "iPhone 13 Pro Max & 12 Pro Max (6.7\" Screen)",
+      "iPhone 13 Pro (6.1\" Screen)",
+      "Galaxy S26 Ultra (6.9\" Screen)",
+      "Galaxy S26 Plus (6.7\" Screen)",
+      "Galaxy S25 Ultra (6.9\" Screen)",
+      "Galaxy S25 Plus (6.7\" Screen)"
+     ]
+    },
+    {
+     "name": "Orientation",
+     "position": 3,
+     "values": [
+      "Righty",
+      "Lefty",
+      "Ambidextrous"
+     ]
+    }
+   ]
+  },
+  {
+   "id": 8791516086455,
+   "title": "Raspberry Dots",
+   "handle": "raspberry-dots",
+   "body_html": "<p><span style=\"color: rgb(179, 179, 179);\"><em>Adds a pop of color to your everyday look, no matter the season.</em></span></p>",
+   "published_at": "2026-10-08T22:00:50-05:00",
+   "created_at": "2026-09-18T10:17:19-05:00",
+   "updated_at": "2026-11-30T02:42:33-06:00",
+   "vendor": "LoopyCases\u00ae",
+   "product_type": "cases",
+   "tags": [
+    "Contains i13/i12 6.7 UNI",
+    "new"
+   ],
+   "variants": [
+    {
+     "id": 49207959388343,
+     "title": "Apple / iPhone 18 Pro Max & 17 Pro Max (6.9\" Screen) / Righty",
+     "option1": "Apple",
+     "option2": "iPhone 18 Pro Max & 17 Pro Max (6.9\" Screen)",
+     "option3": "Righty",
+     "sku": "i18/i17-CLR-6.9PROMAX-R-RaspberryDots",
+     "requires_shipping": true,
+     "taxable": true,
+     "featured_image": {
+      "id": 48020465352887,
+      "product_id": 8791516086455,
+      "position": 9,
+      "created_at": "2026-10-06T10:29:20-05:00",
+      "updated_at": "2026-10-06T10:29:22-05:00",
+      "alt": "The iPhone 18 Pro Max Raspberry Dots Loopy Case.",
+      "width": 720,
+      "height": 960,
+      "src": "https://cdn.shopify.com/s/files/1/0199/7596/files/18-6.9-Pro-Raspberry-Dots.jpg?v=1791300562",
+      "variant_ids": [
+       49207959388343,
+       49207959421111
+      ]
+     },
+     "available": true,
+     "price": "42.99",
+     "grams": 60,
+     "compare_at_price": null,
+     "position": 1,
+     "product_id": 8791516086455,
+     "created_at": "2026-09-18T10:17:20-05:00",
+     "updated_at": "2026-11-30T02:42:33-06:00"
+    },
+    {
+     "id": 49207959421111,
+     "title": "Apple / iPhone 18 Pro Max & 17 Pro Max (6.9\" Screen) / Lefty",
+     "option1": "Apple",
+     "option2": "iPhone 18 Pro Max & 17 Pro Max (6.9\" Screen)",
+     "option3": "Lefty",
+     "sku": "i18/i17-CLR-6.9PROMAX-LEFTY-RaspberryDots",
+     "requires_shipping": true,
+     "taxable": true,
+     "featured_image": {
+      "id": 48020465352887,
+      "product_id": 8791516086455,
+      "position": 9,
+      "created_at": "2026-10-06T10:29:20-05:00",
+      "updated_at": "2026-10-06T10:29:22-05:00",
+      "alt": "The iPhone 18 Pro Max Raspberry Dots Loopy Case.",
+      "width": 720,
+      "height": 960,
+      "src": "https://cdn.shopify.com/s/files/1/0199/7596/files/18-6.9-Pro-Raspberry-Dots.jpg?v=1791300562",
+      "variant_ids": [
+       49207959388343,
+       49207959421111
+      ]
+     },
+     "available": false,
+     "price": "42.99",
+     "grams": 60,
+     "compare_at_price": null,
+     "position": 2,
+     "product_id": 8791516086455,
+     "created_at": "2026-09-18T10:17:20-05:00",
+     "updated_at": "2026-11-30T02:42:33-06:00"
+    },
+    {
+     "id": 49207959453879,
+     "title": "Apple / iPhone 18 Pro & 17 Pro (6.3\" Screen) / Righty",
+     "option1": "Apple",
+     "option2": "iPhone 18 Pro & 17 Pro (6.3\" Screen)",
+     "option3": "Righty",
+     "sku": "i18/i17-CLR-6.3PRO-R-RaspberryDots",
+     "requires_shipping": true,
+     "taxable": true,
+     "featured_image": {
+      "id": 48014305394871,
+      "product_id": 8791516086455,
+      "position": 8,
+      "created_at": "2026-10-05T09:54:03-05:00",
+      "updated_at": "2026-10-05T09:54:04-05:00",
+      "alt": "The iPhone 17 Pro Raspberry Dots Loopy Case.",
+      "width": 720,
+      "height": 960,
+      "src": "https://cdn.shopify.com/s/files/1/0199/7596/files/17-6.3-Pro-Raspberry-Dots.jpg?v=1791212044",
+      "variant_ids": [
+       49207959453879,
+       49207959486647
+      ]
+     },
+     "available": true,
+     "price": "42.99",
+     "grams": 54,
+     "compare_at_price": null,
+     "position": 3,
+     "product_id": 8791516086455,
+     "created_at": "2026-09-18T10:17:20-05:00",
+     "updated_at": "2026-11-30T02:42:33-06:00"
+    }
+   ],
+   "images": [
+    {
+     "id": 48015865643191,
+     "created_at": "2026-10-05T21:27:05-05:00",
+     "position": 1,
+     "updated_at": "2026-10-05T21:27:06-05:00",
+     "product_id": 8791516086455,
+     "variant_ids": [],
+     "src": "https://cdn.shopify.com/s/files/1/0199/7596/files/rasp-dots-1.jpg?v=1791253626",
+     "width": 720,
+     "height": 960
+    },
+    {
+     "id": 48015865610423,
+     "created_at": "2026-10-05T21:27:05-05:00",
+     "position": 2,
+     "updated_at": "2026-10-05T21:27:06-05:00",
+     "product_id": 8791516086455,
+     "variant_ids": [],
+     "src": "https://cdn.shopify.com/s/files/1/0199/7596/files/rasp-dots-5.jpg?v=1791253626",
+     "width": 720,
+     "height": 960
+    },
+    {
+     "id": 48015865741495,
+     "created_at": "2026-10-05T21:27:05-05:00",
+     "position": 3,
+     "updated_at": "2026-10-05T21:27:06-05:00",
+     "product_id": 8791516086455,
+     "variant_ids": [],
+     "src": "https://cdn.shopify.com/s/files/1/0199/7596/files/rasp-dots-2.jpg?v=1791253626",
+     "width": 720,
+     "height": 960
+    }
+   ],
+   "options": [
+    {
+     "name": "Brand",
+     "position": 1,
+     "values": [
+      "Apple",
+      "Samsung"
+     ]
+    },
+    {
+     "name": "Phone Type",
+     "position": 2,
+     "values": [
+      "iPhone 18 Pro Max & 17 Pro Max (6.9\" Screen)",
+      "iPhone 18 Pro & 17 Pro (6.3\" Screen)",
+      "iPhone 17 Air (6.5\" Screen)",
+      "iPhone 17 (6.3\" Screen)",
+      "iPhone 17e, 16e, 14, & 13 (6.1\" Screen)",
+      "iPhone 16 Pro Max (6.9\" Screen)",
+      "iPhone 16 Pro (6.3\" Screen)",
+      "iPhone 16 Plus (6.7\" Screen)",
+      "iPhone 16 (6.1\" Screen)",
+      "iPhone 15 Pro Max (6.7\" Screen)",
+      "iPhone 15 Pro (6.1\" Screen)",
+      "iPhone 15 Plus (6.7\" Screen)",
+      "iPhone 15 (6.1\" Screen)",
+      "iPhone 14 Pro Max (6.7\" Screen)",
+      "iPhone 14 Pro (6.1\" Screen)",
+      "iPhone 14 Plus (6.7\" Screen)",
+      "iPhone 13 Pro Max & 12 Pro Max (6.7\" Screen)",
+      "Galaxy S26 Ultra (6.9\" Screen)",
+      "Galaxy S26 Plus (6.7\" Screen)",
+      "Galaxy S25 Ultra (6.9\" Screen)",
+      "Galaxy S25 Plus (6.7\" Screen)"
+     ]
+    },
+    {
+     "name": "Orientation",
+     "position": 3,
+     "values": [
+      "Righty",
+      "Lefty",
+      "Ambidextrous"
+     ]
+    }
+   ]
+  },
+  {
+   "id": 8779983650999,
+   "title": "Java Dots",
+   "handle": "java-dots",
+   "body_html": "<p><meta charset=\"utf-8\"><span style=\"color: rgb(128, 128, 128);\"><em>A rich neutral that's easy to style with every wardrobe.</em></span><br></p>",
+   "published_at": "2026-10-08T22:00:33-05:00",
+   "created_at": "2026-09-14T09:01:46-05:00",
+   "updated_at": "2026-11-30T02:42:33-06:00",
+   "vendor": "LoopyCases\u00ae",
+   "product_type": "cases",
+   "tags": [
+    "Contains i13/i12 6.7 UNI",
+    "new"
+   ],
+   "variants": [
+    {
+     "id": 49181581934775,
+     "title": "Apple / iPhone 18 Pro Max & 17 Pro Max (6.9\" Screen) / Righty",
+     "option1": "Apple",
+     "option2": "iPhone 18 Pro Max & 17 Pro Max (6.9\" Screen)",
+     "option3": "Righty",
+     "sku": "i18/i17-og-6.9PROMAX-R-JavaDots",
+     "requires_shipping": true,
+     "taxable": true,
+     "featured_image": {
+      "id": 48044950323383,
+      "product_id": 8779983650999,
+      "position": 14,
+      "created_at": "2026-10-08T21:14:52-05:00",
+      "updated_at": "2026-10-08T21:14:54-05:00",
+      "alt": "The iPhone 18 Pro Max Java Dots Loopy Case.",
+      "width": 720,
+      "height": 960,
+      "src": "https://cdn.shopify.com/s/files/1/0199/7596/files/18-6.9-Pro-Java-Dots.jpg?v=1791512094",
+      "variant_ids": [
+       49181581934775,
+       49181581967543
+      ]
+     },
+     "available": false,
+     "price": "39.99",
+     "grams": 60,
+     "compare_at_price": null,
+     "position": 1,
+     "product_id": 8779983650999,
+     "created_at": "2026-09-14T09:01:46-05:00",
+     "updated_at": "2026-11-30T02:42:33-06:00"
+    },
+    {
+     "id": 49181581967543,
+     "title": "Apple / iPhone 18 Pro Max & 17 Pro Max (6.9\" Screen) / Lefty",
+     "option1": "Apple",
+     "option2": "iPhone 18 Pro Max & 17 Pro Max (6.9\" Screen)",
+     "option3": "Lefty",
+     "sku": "i18/i17-og-6.9PROMAX-LEFTY-JavaDots",
+     "requires_shipping": true,
+     "taxable": true,
+     "featured_image": {
+      "id": 48044950323383,
+      "product_id": 8779983650999,
+      "position": 14,
+      "created_at": "2026-10-08T21:14:52-05:00",
+      "updated_at": "2026-10-08T21:14:54-05:00",
+      "alt": "The iPhone 18 Pro Max Java Dots Loopy Case.",
+      "width": 720,
+      "height": 960,
+      "src": "https://cdn.shopify.com/s/files/1/0199/7596/files/18-6.9-Pro-Java-Dots.jpg?v=1791512094",
+      "variant_ids": [
+       49181581934775,
+       49181581967543
+      ]
+     },
+     "available": false,
+     "price": "39.99",
+     "grams": 60,
+     "compare_at_price": null,
+     "position": 2,
+     "product_id": 8779983650999,
+     "created_at": "2026-09-14T09:01:46-05:00",
+     "updated_at": "2026-11-30T02:42:33-06:00"
+    },
+    {
+     "id": 49181582000311,
+     "title": "Apple / iPhone 18 Pro & 17 Pro (6.3\" Screen) / Righty",
+     "option1": "Apple",
+     "option2": "iPhone 18 Pro & 17 Pro (6.3\" Screen)",
+     "option3": "Righty",
+     "sku": "i18/i17-og-6.3PRO-R-JavaDots",
+     "requires_shipping": true,
+     "taxable": true,
+     "featured_image": {
+      "id": 48028453470391,
+      "product_id": 8779983650999,
+      "position": 7,
+      "created_at": "2026-10-07T08:30:11-05:00",
+      "updated_at": "2026-10-07T08:30:12-05:00",
+      "alt": "The iPhone 17 Pro Java Dots Loopy Case.",
+      "width": 720,
+      "height": 960,
+      "src": "https://cdn.shopify.com/s/files/1/0199/7596/files/17-6.3-Pro-Java-Dots.jpg?v=1791379812",
+      "variant_ids": [
+       49181582000311,
+       49181582033079
+      ]
+     },
+     "available": false,
+     "price": "39.99",
+     "grams": 54,
+     "compare_at_price": null,
+     "position": 3,
+     "product_id": 8779983650999,
+     "created_at": "2026-09-14T09:01:46-05:00",
+     "updated_at": "2026-11-30T02:42:33-06:00"
+    }
+   ],
+   "images": [
+    {
+     "id": 48020755349687,
+     "created_at": "2026-10-06T12:45:28-05:00",
+     "position": 1,
+     "updated_at": "2026-10-06T12:45:30-05:00",
+     "product_id": 8779983650999,
+     "variant_ids": [],
+     "src": "https://cdn.shopify.com/s/files/1/0199/7596/files/java-2.jpg?v=1791308730",
+     "width": 720,
+     "height": 960
+    },
+    {
+     "id": 48020755284151,
+     "created_at": "2026-10-06T12:45:27-05:00",
+     "position": 2,
+     "updated_at": "2026-10-06T12:45:29-05:00",
+     "product_id": 8779983650999,
+     "variant_ids": [],
+     "src": "https://cdn.shopify.com/s/files/1/0199/7596/files/java-3.jpg?v=1791308729",
+     "width": 720,
+     "height": 960
+    },
+    {
+     "id": 48020755251383,
+     "created_at": "2026-10-06T12:45:27-05:00",
+     "position": 3,
+     "updated_at": "2026-10-06T12:45:29-05:00",
+     "product_id": 8779983650999,
+     "variant_ids": [],
+     "src": "https://cdn.shopify.com/s/files/1/0199/7596/files/java-5.jpg?v=1791308729",
+     "width": 720,
+     "height": 960
+    }
+   ],
+   "options": [
+    {
+     "name": "Brand",
+     "position": 1,
+     "values": [
+      "Apple",
+      "Samsung"
+     ]
+    },
+    {
+     "name": "Phone Type",
+     "position": 2,
+     "values": [
+      "iPhone 18 Pro Max & 17 Pro Max (6.9\" Screen)",
+      "iPhone 18 Pro & 17 Pro (6.3\" Screen)",
+      "iPhone 17 Air (6.5\" Screen)",
+      "iPhone 17 (6.3\" Screen)",
+      "iPhone 17e, 16e, 14, & 13 (6.1\" Screen)",
+      "iPhone 16 Pro Max (6.9\" Screen)",
+      "iPhone 16 Pro (6.3\" Screen)",
+      "iPhone 16 Plus (6.7\" Screen)",
+      "iPhone 16 (6.1\" Screen)",
+      "iPhone 15 Pro Max (6.7\" Screen)",
+      "iPhone 15 Pro (6.1\" Screen)",
+      "iPhone 15 Plus (6.7\" Screen)",
+      "iPhone 15 (6.1\" Screen)",
+      "iPhone 14 Pro Max (6.7\" Screen)",
+      "iPhone 14 Pro (6.1\" Screen)",
+      "iPhone 14 Plus (6.7\" Screen)",
+      "iPhone 13 Pro Max & 12 Pro Max (6.7\" Screen)",
+      "Galaxy S26 Ultra (6.9\" Screen)",
+      "Galaxy S26 Plus (6.7\" Screen)",
+      "Galaxy S25 Ultra (6.9\" Screen)",
+      "Galaxy S25 Plus (6.7\" Screen)"
+     ]
+    },
+    {
+     "name": "Orientation",
+     "position": 3,
+     "values": [
+      "Righty",
+      "Lefty",
+      "Ambidextrous"
+     ]
+    }
+   ]
+  },
+  {
+   "id": 8758891839671,
+   "title": "Night Sky",
+   "handle": "night-sky",
+   "body_html": "<div>\n<div><span style=\"color: rgb(179, 179, 179);\"><em>A touch of whimsy with a modern edge, this golden-metallic celestial print can be worn in every season, from autumn nights to winter dreams to the start of spring and summer evenings.</em></span></div>\n</div>",
+   "published_at": "2026-09-24T22:00:29-05:00",
+   "created_at": "2026-09-08T11:59:39-05:00",
+   "updated_at": "2026-11-30T02:42:33-06:00",
+   "vendor": "LoopyCases\u00ae",
+   "product_type": "cases",
+   "tags": [
+    "Contains i13/i12 6.7 UNI"
+   ],
+   "variants": [
+    {
+     "id": 49131665588407,
+     "title": "Apple / iPhone 18 Pro Max & 17 Pro Max (6.9\" Screen) / Righty",
+     "option1": "Apple",
+     "option2": "iPhone 18 Pro Max & 17 Pro Max (6.9\" Screen)",
+     "option3": "Righty",
+     "sku": "i18/i17-og-6.9PROMAX-R-NightSky",
+     "requires_shipping": true,
+     "taxable": true,
+     "featured_image": {
+      "id": 47894604710071,
+      "product_id": 8758891839671,
+      "position": 8,
+      "created_at": "2026-09-24T20:18:18-05:00",
+      "updated_at": "2026-09-24T20:18:19-05:00",
+      "alt": "The iPhone 18 Pro Max Night Sky Loopy Case.",
+      "width": 720,
+      "height": 960,
+      "src": "https://cdn.shopify.com/s/files/1/0199/7596/files/18-6.9-Pro-Night-Sky.gif?v=1790299099",
+      "variant_ids": [
+       49131665588407,
+       49131665621175
+      ]
+     },
+     "available": true,
+     "price": "42.99",
+     "grams": 60,
+     "compare_at_price": null,
+     "position": 1,
+     "product_id": 8758891839671,
+     "created_at": "2026-09-08T11:59:39-05:00",
+     "updated_at": "2026-11-30T02:42:33-06:00"
+    },
+    {
+     "id": 49131665621175,
+     "title": "Apple / iPhone 18 Pro Max & 17 Pro Max (6.9\" Screen) / Lefty",
+     "option1": "Apple",
+     "option2": "iPhone 18 Pro Max & 17 Pro Max (6.9\" Screen)",
+     "option3": "Lefty",
+     "sku": "i18/i17-og-6.9PROMAX-LEFTY-NightSky",
+     "requires_shipping": true,
+     "taxable": true,
+     "featured_image": {
+      "id": 47894604710071,
+      "product_id": 8758891839671,
+      "position": 8,
+      "created_at": "2026-09-24T20:18:18-05:00",
+      "updated_at": "2026-09-24T20:18:19-05:00",
+      "alt": "The iPhone 18 Pro Max Night Sky Loopy Case.",
+      "width": 720,
+      "height": 960,
+      "src": "https://cdn.shopify.com/s/files/1/0199/7596/files/18-6.9-Pro-Night-Sky.gif?v=1790299099",
+      "variant_ids": [
+       49131665588407,
+       49131665621175
+      ]
+     },
+     "available": true,
+     "price": "42.99",
+     "grams": 60,
+     "compare_at_price": null,
+     "position": 2,
+     "product_id": 8758891839671,
+     "created_at": "2026-09-08T11:59:39-05:00",
+     "updated_at": "2026-11-30T02:42:33-06:00"
+    },
+    {
+     "id": 49131665653943,
+     "title": "Apple / iPhone 18 Pro & 17 Pro (6.3\" Screen) / Righty",
+     "option1": "Apple",
+     "option2": "iPhone 18 Pro & 17 Pro (6.3\" Screen)",
+     "option3": "Righty",
+     "sku": "i18/i17-og-6.3PRO-R-NightSky",
+     "requires_shipping": true,
+     "taxable": true,
+     "featured_image": {
+      "id": 47872943947959,
+      "product_id": 8758891839671,
+      "position": 5,
+      "created_at": "2026-09-22T22:45:02-05:00",
+      "updated_at": "2026-09-22T22:45:03-05:00",
+      "alt": "The iPhone 16 Pro Night Sky Loopy Case.",
+      "width": 720,
+      "height": 960,
+      "src": "https://cdn.shopify.com/s/files/1/0199/7596/files/17-6.3-Pro-Night-Sky.gif?v=1790135103",
+      "variant_ids": [
+       49131665653943,
+       49131665686711
+      ]
+     },
+     "available": true,
+     "price": "42.99",
+     "grams": 54,
+     "compare_at_price": null,
+     "position": 3,
+     "product_id": 8758891839671,
+     "created_at": "2026-09-08T11:59:39-05:00",
+     "updated_at": "2026-11-30T02:42:33-06:00"
+    }
+   ],
+   "images": [
+    {
+     "id": 47765973401783,
+     "created_at": "2026-09-18T12:04:30-05:00",
+     "position": 1,
+     "updated_at": "2026-09-18T12:04:31-05:00",
+     "product_id": 8758891839671,
+     "variant_ids": [],
+     "src": "https://cdn.shopify.com/s/files/1/0199/7596/files/sky-1.jpg?v=1789751071",
+     "width": 720,
+     "height": 960
+    },
+    {
+     "id": 47765973369015,
+     "created_at": "2026-09-18T12:04:30-05:00",
+     "position": 2,
+     "updated_at": "2026-09-18T12:04:31-05:00",
+     "product_id": 8758891839671,
+     "variant_ids": [],
+     "src": "https://cdn.shopify.com/s/files/1/0199/7596/files/sky-2.jpg?v=1789751071",
+     "width": 720,
+     "height": 960
+    },
+    {
+     "id": 47844574888119,
+     "created_at": "2026-09-21T10:43:05-05:00",
+     "position": 3,
+     "updated_at": "2026-09-21T10:43:06-05:00",
+     "product_id": 8758891839671,
+     "variant_ids": [],
+     "src": "https://cdn.shopify.com/s/files/1/0199/7596/files/sky-3.jpg?v=1790005386",
+     "width": 720,
+     "height": 960
+    }
+   ],
+   "options": [
+    {
+     "name": "Brand",
+     "position": 1,
+     "values": [
+      "Apple",
+      "Samsung"
+     ]
+    },
+    {
+     "name": "Phone Type",
+     "position": 2,
+     "values": [
+      "iPhone 18 Pro Max & 17 Pro Max (6.9\" Screen)",
+      "iPhone 18 Pro & 17 Pro (6.3\" Screen)",
+      "iPhone 17 Air (6.5\" Screen)",
+      "iPhone 17 (6.3\" Screen)",
+      "iPhone 17e, 16e, 14, & 13 (6.1\" Screen)",
+      "iPhone 16 Pro Max (6.9\" Screen)",
+      "iPhone 16 Pro (6.3\" Screen)",
+      "iPhone 16 Plus (6.7\" Screen)",
+      "iPhone 16 (6.1\" Screen)",
+      "iPhone 15 Pro Max (6.7\" Screen)",
+      "iPhone 15 Pro (6.1\" Screen)",
+      "iPhone 15 Plus (6.7\" Screen)",
+      "iPhone 15 (6.1\" Screen)",
+      "iPhone 14 Pro Max (6.7\" Screen)",
+      "iPhone 14 Pro (6.1\" Screen)",
+      "iPhone 14 Plus (6.7\" Screen)",
+      "iPhone 13 Pro Max & 12 Pro Max (6.7\" Screen)",
+      "iPhone 13 Pro (6.1\" Screen)",
+      "Galaxy S26 Ultra (6.9\" Screen)",
+      "Galaxy S26 Plus (6.7\" Screen)",
+      "Galaxy S25 Ultra (6.9\" Screen)",
+      "Galaxy S25 Plus (6.7\" Screen)"
+     ]
+    },
+    {
+     "name": "Orientation",
+     "position": 3,
+     "values": [
+      "Righty",
+      "Lefty",
+      "Ambidextrous"
+     ]
+    }
+   ]
+  },
+  {
+   "id": 8758838689975,
+   "title": "Lavender Pearl",
+   "handle": "lavender-pearl",
+   "body_html": "<p><span style=\"color: rgb(179, 179, 179);\"><em>A dreamy light purple with blues, pinks, and every color in between. Features a chrome-like, iridescent finish that shifts with the light.</em></span></p>",
+   "published_at": "2026-09-24T22:00:11-05:00",
+   "created_at": "2026-09-08T11:02:56-05:00",
+   "updated_at": "2026-11-30T02:42:33-06:00",
+   "vendor": "LoopyCases\u00ae",
+   "product_type": "cases",
+   "tags": [
+    "Contains i13/i12 6.7 UNI"
+   ],
+   "variants": [
+    {
+     "id": 49131503616183,
+     "title": "Apple / iPhone 18 Pro Max & 17 Pro Max (6.9\" Screen) / Righty",
+     "option1": "Apple",
+     "option2": "iPhone 18 Pro Max & 17 Pro Max (6.9\" Screen)",
+     "option3": "Righty",
+     "sku": "i18/i17-CLR-6.9PROMAX-R-LavenderPearl",
+     "requires_shipping": true,
+     "taxable": true,
+     "featured_image": {
+      "id": 47890950127799,
+      "product_id": 8758838689975,
+      "position": 20,
+      "created_at": "2026-09-24T12:29:56-05:00",
+      "updated_at": "2026-09-24T12:29:58-05:00",
+      "alt": "The iPhone 18 Pro Max Lavender Pearl Loopy Case.",
+      "width": 720,
+      "height": 960,
+      "src": "https://cdn.shopify.com/s/files/1/0199/7596/files/18-6.9-Pro-Lavender-Pearl.gif?v=1790270998",
+      "variant_ids": [
+       49131503616183,
+       49131503648951
+      ]
+     },
+     "available": true,
+     "price": "43.99",
+     "grams": 60,
+     "compare_at_price": null,
+     "position": 1,
+     "product_id": 8758838689975,
+     "created_at": "2026-09-08T11:02:57-05:00",
+     "updated_at": "2026-11-30T02:42:33-06:00"
+    },
+    {
+     "id": 49131503648951,
+     "title": "Apple / iPhone 18 Pro Max & 17 Pro Max (6.9\" Screen) / Lefty",
+     "option1": "Apple",
+     "option2": "iPhone 18 Pro Max & 17 Pro Max (6.9\" Screen)",
+     "option3": "Lefty",
+     "sku": "i18/i17-CLR-6.9PROMAX-LEFTY-LavenderPearl",
+     "requires_shipping": true,
+     "taxable": true,
+     "featured_image": {
+      "id": 47890950127799,
+      "product_id": 8758838689975,
+      "position": 20,
+      "created_at": "2026-09-24T12:29:56-05:00",
+      "updated_at": "2026-09-24T12:29:58-05:00",
+      "alt": "The iPhone 18 Pro Max Lavender Pearl Loopy Case.",
+      "width": 720,
+      "height": 960,
+      "src": "https://cdn.shopify.com/s/files/1/0199/7596/files/18-6.9-Pro-Lavender-Pearl.gif?v=1790270998",
+      "variant_ids": [
+       49131503616183,
+       49131503648951
+      ]
+     },
+     "available": true,
+     "price": "43.99",
+     "grams": 60,
+     "compare_at_price": null,
+     "position": 2,
+     "product_id": 8758838689975,
+     "created_at": "2026-09-08T11:02:57-05:00",
+     "updated_at": "2026-11-30T02:42:33-06:00"
+    },
+    {
+     "id": 49131503681719,
+     "title": "Apple / iPhone 18 Pro & 17 Pro (6.3\" Screen) / Righty",
+     "option1": "Apple",
+     "option2": "iPhone 18 Pro & 17 Pro (6.3\" Screen)",
+     "option3": "Righty",
+     "sku": "i18/i17-CLR-6.3PRO-R-LavenderPearl",
+     "requires_shipping": true,
+     "taxable": true,
+     "featured_image": {
+      "id": 47861024260279,
+      "product_id": 8758838689975,
+      "position": 6,
+      "created_at": "2026-09-22T09:59:36-05:00",
+      "updated_at": "2026-09-22T09:59:37-05:00",
+      "alt": "The iPhone 17 Pro Lavender Pearl Loopy Case.",
+      "width": 720,
+      "height": 960,
+      "src": "https://cdn.shopify.com/s/files/1/0199/7596/files/17-6.3-Pro-Lavender-Pearl.gif?v=1790089177",
+      "variant_ids": [
+       49131503681719,
+       49131503714487
+      ]
+     },
+     "available": true,
+     "price": "43.99",
+     "grams": 54,
+     "compare_at_price": null,
+     "position": 3,
+     "product_id": 8758838689975,
+     "created_at": "2026-09-08T11:02:57-05:00",
+     "updated_at": "2026-11-30T02:42:33-06:00"
+    }
+   ],
+   "images": [
+    {
+     "id": 47844508926135,
+     "created_at": "2026-09-21T10:33:42-05:00",
+     "position": 1,
+     "updated_at": "2026-09-21T10:33:44-05:00",
+     "product_id": 8758838689975,
+     "variant_ids": [],
+     "src": "https://cdn.shopify.com/s/files/1/0199/7596/files/pearl-4.gif?v=1790004824",
+     "width": 720,
+     "height": 960
+    },
+    {
+     "id": 47766115909815,
+     "created_at": "2026-09-18T12:05:57-05:00",
+     "position": 2,
+     "updated_at": "2026-09-18T12:05:58-05:00",
+     "product_id": 8758838689975,
+     "variant_ids": [],
+     "src": "https://cdn.shopify.com/s/files/1/0199/7596/files/pearl-3.jpg?v=1789751158",
+     "width": 720,
+     "height": 960
+    },
+    {
+     "id": 47766115975351,
+     "created_at": "2026-09-18T12:05:57-05:00",
+     "position": 3,
+     "updated_at": "2026-09-18T12:05:58-05:00",
+     "product_id": 8758838689975,
+     "variant_ids": [],
+     "src": "https://cdn.shopify.com/s/files/1/0199/7596/files/pearl-1.jpg?v=1789751158",
+     "width": 720,
+     "height": 960
+    }
+   ],
+   "options": [
+    {
+     "name": "Brand",
+     "position": 1,
+     "values": [
+      "Apple",
+      "Samsung"
+     ]
+    },
+    {
+     "name": "Phone Type",
+     "position": 2,
+     "values": [
+      "iPhone 18 Pro Max & 17 Pro Max (6.9\" Screen)",
+      "iPhone 18 Pro & 17 Pro (6.3\" Screen)",
+      "iPhone 17 Air (6.5\" Screen)",
+      "iPhone 17 (6.3\" Screen)",
+      "iPhone 17e, 16e, 14, & 13 (6.1\" Screen)",
+      "iPhone 16 Pro Max (6.9\" Screen)",
+      "iPhone 16 Pro (6.3\" Screen)",
+      "iPhone 16 Plus (6.7\" Screen)",
+      "iPhone 16 (6.1\" Screen)",
+      "iPhone 15 Pro Max (6.7\" Screen)",
+      "iPhone 15 Pro (6.1\" Screen)",
+      "iPhone 15 Plus (6.7\" Screen)",
+      "iPhone 15 (6.1\" Screen)",
+      "iPhone 14 Pro Max (6.7\" Screen)",
+      "iPhone 14 Pro (6.1\" Screen)",
+      "iPhone 14 Plus (6.7\" Screen)",
+      "iPhone 13 Pro Max & 12 Pro Max (6.7\" Screen)",
+      "iPhone 13 Pro (6.1\" Screen)",
+      "Galaxy S26 Ultra (6.9\" Screen)",
+      "Galaxy S26 Plus (6.7\" Screen)",
+      "Galaxy S25 Ultra (6.9\" Screen)",
+      "Galaxy S25 Plus (6.7\" Screen)"
+     ]
+    },
+    {
+     "name": "Orientation",
+     "position": 3,
+     "values": [
+      "Righty",
+      "Lefty",
+      "Ambidextrous"
+     ]
+    }
+   ]
+  },
+  {
+   "id": 8750627127479,
+   "title": "Brown Gingham",
+   "handle": "brown-gingham",
+   "body_html": "<p><span style=\"color: rgb(128, 128, 128);\"><em>Captures the warmth of fall in a timeless pattern you'll reach for long after the season ends.</em></span></p>",
+   "published_at": "2026-09-17T22:00:47-05:00",
+   "created_at": "2026-09-04T08:49:49-05:00",
+   "updated_at": "2026-11-30T02:42:33-06:00",
+   "vendor": "LoopyCases\u00ae",
+   "product_type": "cases",
+   "tags": [
+    "Contains i13/i12 6.7 UNI"
+   ],
+   "variants": [
+    {
+     "id": 49113860931767,
+     "title": "Apple / iPhone 18 Pro Max & 17 Pro Max (6.9\" Screen) / Righty",
+     "option1": "Apple",
+     "option2": "iPhone 18 Pro Max & 17 Pro Max (6.9\" Screen)",
+     "option3": "Righty",
+     "sku": "i18/i17-og-6.9PROMAX-R-BrownGingham",
+     "requires_shipping": true,
+     "taxable": true,
+     "featured_image": {
+      "id": 47717639192759,
+      "product_id": 8750627127479,
+      "position": 29,
+      "created_at": "2026-09-17T10:31:20-05:00",
+      "updated_at": "2026-09-17T10:31:21-05:00",
+      "alt": "The iPhone 18 Pro Max Brown Gingham Loopy Case.",
+      "width": 720,
+      "height": 960,
+      "src": "https://cdn.shopify.com/s/files/1/0199/7596/files/18-6.9-Pro-Brown-Gingham.jpg?v=1789659081",
+      "variant_ids": [
+       49113860931767,
+       49113860964535
+      ]
+     },
+     "available": true,
+     "price": "39.99",
+     "grams": 57,
+     "compare_at_price": null,
+     "position": 1,
+     "product_id": 8750627127479,
+     "created_at": "2026-09-04T08:49:49-05:00",
+     "updated_at": "2026-11-30T02:42:33-06:00"
+    },
+    {
+     "id": 49113860964535,
+     "title": "Apple / iPhone 18 Pro Max & 17 Pro Max (6.9\" Screen) / Lefty",
+     "option1": "Apple",
+     "option2": "iPhone 18 Pro Max & 17 Pro Max (6.9\" Screen)",
+     "option3": "Lefty",
+     "sku": "i18/i17-og-6.9PROMAX-LEFTY-BrownGingham",
+     "requires_shipping": true,
+     "taxable": true,
+     "featured_image": {
+      "id": 47717639192759,
+      "product_id": 8750627127479,
+      "position": 29,
+      "created_at": "2026-09-17T10:31:20-05:00",
+      "updated_at": "2026-09-17T10:31:21-05:00",
+      "alt": "The iPhone 18 Pro Max Brown Gingham Loopy Case.",
+      "width": 720,
+      "height": 960,
+      "src": "https://cdn.shopify.com/s/files/1/0199/7596/files/18-6.9-Pro-Brown-Gingham.jpg?v=1789659081",
+      "variant_ids": [
+       49113860931767,
+       49113860964535
+      ]
+     },
+     "available": true,
+     "price": "39.99",
+     "grams": 57,
+     "compare_at_price": null,
+     "position": 2,
+     "product_id": 8750627127479,
+     "created_at": "2026-09-04T08:49:49-05:00",
+     "updated_at": "2026-11-30T02:42:33-06:00"
+    },
+    {
+     "id": 49113860997303,
+     "title": "Apple / iPhone 18 Pro & 17 Pro (6.3\" Screen) / Righty",
+     "option1": "Apple",
+     "option2": "iPhone 18 Pro & 17 Pro (6.3\" Screen)",
+     "option3": "Righty",
+     "sku": "i18/i17-og-6.3PRO-R-BrownGingham",
+     "requires_shipping": true,
+     "taxable": true,
+     "featured_image": {
+      "id": 47681748992183,
+      "product_id": 8750627127479,
+      "position": 14,
+      "created_at": "2026-09-16T09:06:08-05:00",
+      "updated_at": "2026-09-16T09:06:10-05:00",
+      "alt": "The iPhone 17 Pro Brown Gingham Loopy Case.",
+      "width": 720,
+      "height": 960,
+      "src": "https://cdn.shopify.com/s/files/1/0199/7596/files/17-6.3-Pro-Brown-Gingham.jpg?v=1789567570",
+      "variant_ids": [
+       49113860997303,
+       49113861030071
+      ]
+     },
+     "available": true,
+     "price": "39.99",
+     "grams": 57,
+     "compare_at_price": null,
+     "position": 3,
+     "product_id": 8750627127479,
+     "created_at": "2026-09-04T08:49:49-05:00",
+     "updated_at": "2026-11-30T02:42:33-06:00"
+    }
+   ],
+   "images": [
+    {
+     "id": 47645095887031,
+     "created_at": "2026-09-14T14:50:37-05:00",
+     "position": 1,
+     "updated_at": "2026-09-14T14:50:38-05:00",
+     "product_id": 8750627127479,
+     "variant_ids": [],
+     "src": "https://cdn.shopify.com/s/files/1/0199/7596/files/brown-gingham-2.jpg?v=1789415438",
+     "width": 720,
+     "height": 960
+    },
+    {
+     "id": 47645095821495,
+     "created_at": "2026-09-14T14:50:36-05:00",
+     "position": 2,
+     "updated_at": "2026-09-14T14:50:38-05:00",
+     "product_id": 8750627127479,
+     "variant_ids": [],
+     "src": "https://cdn.shopify.com/s/files/1/0199/7596/files/brown-gingham-6.jpg?v=1789415438",
+     "width": 720,
+     "height": 960
+    },
+    {
+     "id": 47645095854263,
+     "created_at": "2026-09-14T14:50:37-05:00",
+     "position": 3,
+     "updated_at": "2026-09-14T14:50:38-05:00",
+     "product_id": 8750627127479,
+     "variant_ids": [],
+     "src": "https://cdn.shopify.com/s/files/1/0199/7596/files/brown-gingham-1.jpg?v=1789415438",
+     "width": 720,
+     "height": 960
+    }
+   ],
+   "options": [
+    {
+     "name": "Brand",
+     "position": 1,
+     "values": [
+      "Apple",
+      "Samsung"
+     ]
+    },
+    {
+     "name": "Phone Type",
+     "position": 2,
+     "values": [
+      "iPhone 18 Pro Max & 17 Pro Max (6.9\" Screen)",
+      "iPhone 18 Pro & 17 Pro (6.3\" Screen)",
+      "iPhone 17 Air (6.5\" Screen)",
+      "iPhone 17 (6.3\" Screen)",
+      "iPhone 17e, 16e, 14, & 13 (6.1\" Screen)",
+      "iPhone 16 Pro Max (6.9\" Screen)",
+      "iPhone 16 Pro (6.3\" Screen)",
+      "iPhone 16 Plus (6.7\" Screen)",
+      "iPhone 16 (6.1\" Screen)",
+      "iPhone 15 Pro Max (6.7\" Screen)",
+      "iPhone 15 Pro (6.1\" Screen)",
+      "iPhone 15 Plus (6.7\" Screen)",
+      "iPhone 15 (6.1\" Screen)",
+      "iPhone 14 Pro Max (6.7\" Screen)",
+      "iPhone 14 Pro (6.1\" Screen)",
+      "iPhone 14 Plus (6.7\" Screen)",
+      "iPhone 13 Pro Max & 12 Pro Max (6.7\" Screen)",
+      "Galaxy S26 Ultra (6.9\" Screen)",
+      "Galaxy S26 Plus (6.7\" Screen)",
+      "Galaxy S25 Ultra (6.9\" Screen)",
+      "Galaxy S25 Plus (6.7\" Screen)"
+     ]
+    },
+    {
+     "name": "Orientation",
+     "position": 3,
+     "values": [
+      "Righty",
+      "Lefty",
+      "Ambidextrous"
+     ]
+    }
+   ]
+  },
+  {
+   "id": 8733137371319,
+   "title": "Ice Blue",
+   "handle": "ice-blue",
+   "body_html": "<p><span style=\"color: rgb(128, 128, 128);\"><em>A clean, understated, and endlessly wearable color that pairs with everything.</em></span></p>",
+   "published_at": "2026-09-10T22:00:30-05:00",
+   "created_at": "2026-08-25T11:53:47-05:00",
+   "updated_at": "2026-11-30T02:42:33-06:00",
+   "vendor": "LoopyCases\u00ae",
+   "product_type": "cases",
+   "tags": [
+    "Contains i13/i12 6.7 UNI"
+   ],
+   "variants": [
+    {
+     "id": 49053946151095,
+     "title": "Apple / iPhone 18 Pro Max & 17 Pro Max (6.9\" Screen) / Righty",
+     "option1": "Apple",
+     "option2": "iPhone 18 Pro Max & 17 Pro Max (6.9\" Screen)",
+     "option3": "Righty",
+     "sku": "i18/i17-CLR-6.9PROMAX-R-IceBlue",
+     "requires_shipping": true,
+     "taxable": true,
+     "featured_image": {
+      "id": 47659258773687,
+      "product_id": 8733137371319,
+      "position": 8,
+      "created_at": "2026-09-15T09:41:08-05:00",
+      "updated_at": "2026-09-15T09:41:09-05:00",
+      "alt": "The iPhone 18/17 Pro Max Ice Blue Loopy Case.",
+      "width": 720,
+      "height": 960,
+      "src": "https://cdn.shopify.com/s/files/1/0199/7596/files/18-6.9-Pro-Ice-Blue-2.jpg?v=1789483269",
+      "variant_ids": [
+       49053946151095,
+       49053946183863
+      ]
+     },
+     "available": true,
+     "price": "42.99",
+     "grams": 60,
+     "compare_at_price": null,
+     "position": 1,
+     "product_id": 8733137371319,
+     "created_at": "2026-08-25T11:53:47-05:00",
+     "updated_at": "2026-11-30T02:42:33-06:00"
+    },
+    {
+     "id": 49053946183863,
+     "title": "Apple / iPhone 18 Pro Max & 17 Pro Max (6.9\" Screen) / Lefty",
+     "option1": "Apple",
+     "option2": "iPhone 18 Pro Max & 17 Pro Max (6.9\" Screen)",
+     "option3": "Lefty",
+     "sku": "i18/i17-CLR-6.9PROMAX-LEFTY-IceBlue",
+     "requires_shipping": true,
+     "taxable": true,
+     "featured_image": {
+      "id": 47659258773687,
+      "product_id": 8733137371319,
+      "position": 8,
+      "created_at": "2026-09-15T09:41:08-05:00",
+      "updated_at": "2026-09-15T09:41:09-05:00",
+      "alt": "The iPhone 18/17 Pro Max Ice Blue Loopy Case.",
+      "width": 720,
+      "height": 960,
+      "src": "https://cdn.shopify.com/s/files/1/0199/7596/files/18-6.9-Pro-Ice-Blue-2.jpg?v=1789483269",
+      "variant_ids": [
+       49053946151095,
+       49053946183863
+      ]
+     },
+     "available": true,
+     "price": "42.99",
+     "grams": 60,
+     "compare_at_price": null,
+     "position": 2,
+     "product_id": 8733137371319,
+     "created_at": "2026-08-25T11:53:47-05:00",
+     "updated_at": "2026-11-30T02:42:33-06:00"
+    },
+    {
+     "id": 49053946216631,
+     "title": "Apple / iPhone 18 Pro & 17 Pro (6.3\" Screen) / Righty",
+     "option1": "Apple",
+     "option2": "iPhone 18 Pro & 17 Pro (6.3\" Screen)",
+     "option3": "Righty",
+     "sku": "i18/i17-CLR-6.3PRO-R-IceBlue",
+     "requires_shipping": true,
+     "taxable": true,
+     "featured_image": {
+      "id": 47659258904759,
+      "product_id": 8733137371319,
+      "position": 30,
+      "created_at": "2026-09-15T09:41:08-05:00",
+      "updated_at": "2026-09-15T09:41:09-05:00",
+      "alt": "The 17 Pro Ice Blue Loopy Case.",
+      "width": 720,
+      "height": 960,
+      "src": "https://cdn.shopify.com/s/files/1/0199/7596/files/17-6.3-Pro-Ice-Blue-2.jpg?v=1789483269",
+      "variant_ids": [
+       49053946216631,
+       49053946249399
+      ]
+     },
+     "available": true,
+     "price": "42.99",
+     "grams": 54,
+     "compare_at_price": null,
+     "position": 3,
+     "product_id": 8733137371319,
+     "created_at": "2026-08-25T11:53:47-05:00",
+     "updated_at": "2026-11-30T02:42:33-06:00"
+    }
+   ],
+   "images": [
+    {
+     "id": 47530170351799,
+     "created_at": "2026-09-10T09:37:02-05:00",
+     "position": 1,
+     "updated_at": "2026-09-10T09:37:05-05:00",
+     "product_id": 8733137371319,
+     "variant_ids": [],
+     "src": "https://cdn.shopify.com/s/files/1/0199/7596/files/ice-hero-4.jpg?v=1789051025",
+     "width": 720,
+     "height": 960
+    },
+    {
+     "id": 47530170646711,
+     "created_at": "2026-09-10T09:37:02-05:00",
+     "position": 2,
+     "updated_at": "2026-09-10T09:37:04-05:00",
+     "product_id": 8733137371319,
+     "variant_ids": [],
+     "src": "https://cdn.shopify.com/s/files/1/0199/7596/files/ice-hero-1.jpg?v=1789051024",
+     "width": 720,
+     "height": 960
+    },
+    {
+     "id": 47530170319031,
+     "created_at": "2026-09-10T09:37:02-05:00",
+     "position": 3,
+     "updated_at": "2026-09-10T09:37:04-05:00",
+     "product_id": 8733137371319,
+     "variant_ids": [],
+     "src": "https://cdn.shopify.com/s/files/1/0199/7596/files/ice-hero-3.jpg?v=1789051024",
+     "width": 720,
+     "height": 960
+    }
+   ],
+   "options": [
+    {
+     "name": "Brand",
+     "position": 1,
+     "values": [
+      "Apple",
+      "Samsung"
+     ]
+    },
+    {
+     "name": "Phone Type",
+     "position": 2,
+     "values": [
+      "iPhone 18 Pro Max & 17 Pro Max (6.9\" Screen)",
+      "iPhone 18 Pro & 17 Pro (6.3\" Screen)",
+      "iPhone 17 Air (6.5\" Screen)",
+      "iPhone 17 (6.3\" Screen)",
+      "iPhone 17e, 16e, 14, & 13 (6.1\" Screen)",
+      "iPhone 16 Pro Max (6.9\" Screen)",
+      "iPhone 16 Pro (6.3\" Screen)",
+      "iPhone 16 Plus (6.7\" Screen)",
+      "iPhone 16 (6.1\" Screen)",
+      "iPhone 15 Pro Max (6.7\" Screen)",
+      "iPhone 15 Pro (6.1\" Screen)",
+      "iPhone 15 Plus (6.7\" Screen)",
+      "iPhone 15 (6.1\" Screen)",
+      "iPhone 14 Pro Max (6.7\" Screen)",
+      "iPhone 14 Pro (6.1\" Screen)",
+      "iPhone 14 Plus (6.7\" Screen)",
+      "iPhone 13 Pro Max & 12 Pro Max (6.7\" Screen)",
+      "iPhone 13 Pro (6.1\" Screen)",
+      "Galaxy S26 Ultra (6.9\" Screen)",
+      "Galaxy S26 Plus (6.7\" Screen)",
+      "Galaxy S25 Ultra (6.9\" Screen)",
+      "Galaxy S25 Plus (6.7\" Screen)"
+     ]
+    },
+    {
+     "name": "Orientation",
+     "position": 3,
+     "values": [
+      "Righty",
+      "Lefty",
+      "Ambidextrous"
+     ]
+    }
+   ]
+  },
+  {
+   "id": 8733126197431,
+   "title": "Chocolate Tortoise",
+   "handle": "chocolate-tortoise",
+   "body_html": "<p><span style=\"color: rgb(128, 128, 128);\"><em>An effortlessly elevated, sophisticated, and timeless neutral.</em></span></p>\n<p><meta charset=\"utf-8\"><span style=\"color: rgb(128, 128, 128);\"><em>*<strong>Chocolate Tortoise</strong>\u00a0is a <strong>semi-transparent</strong> case. The design coloring on your phone may vary from photos shown depending on your phone color.</em></span></p>",
+   "published_at": "2026-09-10T22:00:13-05:00",
+   "created_at": "2026-08-25T11:26:03-05:00",
+   "updated_at": "2026-11-30T02:42:33-06:00",
+   "vendor": "LoopyCases\u00ae",
+   "product_type": "cases",
+   "tags": [
+    "Contains i13/i12 6.7 UNI"
+   ],
+   "variants": [
+    {
+     "id": 49053942743223,
+     "title": "Apple / iPhone 18 Pro Max & 17 Pro Max (6.9\" Screen) / Righty",
+     "option1": "Apple",
+     "option2": "iPhone 18 Pro Max & 17 Pro Max (6.9\" Screen)",
+     "option3": "Righty",
+     "sku": "i18/i17-CLR-6.9PROMAX-R-ChocolateTortoise",
+     "requires_shipping": true,
+     "taxable": true,
+     "featured_image": {
+      "id": 47541176074423,
+      "product_id": 8733126197431,
+      "position": 21,
+      "created_at": "2026-09-10T20:41:55-05:00",
+      "updated_at": "2026-09-10T20:41:57-05:00",
+      "alt": "The iPhone 18 Pro Max Chocolate Tortoise Loopy Case.",
+      "width": 720,
+      "height": 960,
+      "src": "https://cdn.shopify.com/s/files/1/0199/7596/files/18-6.9-Pro-Chocolate-Tortoise.jpg?v=1789090917",
+      "variant_ids": [
+       49053942743223,
+       49053944414391
+      ]
+     },
+     "available": true,
+     "price": "42.99",
+     "grams": 60,
+     "compare_at_price": null,
+     "position": 1,
+     "product_id": 8733126197431,
+     "created_at": "2026-08-25T11:49:28-05:00",
+     "updated_at": "2026-11-30T02:42:33-06:00"
+    },
+    {
+     "id": 49053944414391,
+     "title": "Apple / iPhone 18 Pro Max & 17 Pro Max (6.9\" Screen) / Lefty",
+     "option1": "Apple",
+     "option2": "iPhone 18 Pro Max & 17 Pro Max (6.9\" Screen)",
+     "option3": "Lefty",
+     "sku": "i18/i17-CLR-6.9PROMAX-LEFTY-ChocolateTortoise",
+     "requires_shipping": true,
+     "taxable": true,
+     "featured_image": {
+      "id": 47541176074423,
+      "product_id": 8733126197431,
+      "position": 21,
+      "created_at": "2026-09-10T20:41:55-05:00",
+      "updated_at": "2026-09-10T20:41:57-05:00",
+      "alt": "The iPhone 18 Pro Max Chocolate Tortoise Loopy Case.",
+      "width": 720,
+      "height": 960,
+      "src": "https://cdn.shopify.com/s/files/1/0199/7596/files/18-6.9-Pro-Chocolate-Tortoise.jpg?v=1789090917",
+      "variant_ids": [
+       49053942743223,
+       49053944414391
+      ]
+     },
+     "available": true,
+     "price": "42.99",
+     "grams": 60,
+     "compare_at_price": null,
+     "position": 2,
+     "product_id": 8733126197431,
+     "created_at": "2026-08-25T11:51:39-05:00",
+     "updated_at": "2026-11-30T02:42:33-06:00"
+    },
+    {
+     "id": 49053943136439,
+     "title": "Apple / iPhone 18 Pro & 17 Pro (6.3\" Screen) / Righty",
+     "option1": "Apple",
+     "option2": "iPhone 18 Pro & 17 Pro (6.3\" Screen)",
+     "option3": "Righty",
+     "sku": "i18/i17-CLR-6.3PRO-R-ChocolateTortoise",
+     "requires_shipping": true,
+     "taxable": true,
+     "featured_image": {
+      "id": 47485681762487,
+      "product_id": 8733126197431,
+      "position": 7,
+      "created_at": "2026-09-09T09:25:07-05:00",
+      "updated_at": "2026-09-09T09:25:09-05:00",
+      "alt": "The iPhone 17 Pro Chocolate Tortoise Loopy Case.",
+      "width": 720,
+      "height": 960,
+      "src": "https://cdn.shopify.com/s/files/1/0199/7596/files/17-6.3-Pro-Chocolate-Tortoise.jpg?v=1788963909",
+      "variant_ids": [
+       49053943136439,
+       49053944610999
+      ]
+     },
+     "available": true,
+     "price": "42.99",
+     "grams": 54,
+     "compare_at_price": null,
+     "position": 3,
+     "product_id": 8733126197431,
+     "created_at": "2026-08-25T11:50:27-05:00",
+     "updated_at": "2026-11-30T02:42:33-06:00"
+    }
+   ],
+   "images": [
+    {
+     "id": 47513313411255,
+     "created_at": "2026-09-09T22:08:51-05:00",
+     "position": 1,
+     "updated_at": "2026-09-09T22:08:52-05:00",
+     "product_id": 8733126197431,
+     "variant_ids": [],
+     "src": "https://cdn.shopify.com/s/files/1/0199/7596/files/tort-hero-4.jpg?v=1789009732",
+     "width": 720,
+     "height": 960
+    },
+    {
+     "id": 47513313476791,
+     "created_at": "2026-09-09T22:08:51-05:00",
+     "position": 2,
+     "updated_at": "2026-09-09T22:08:52-05:00",
+     "product_id": 8733126197431,
+     "variant_ids": [],
+     "src": "https://cdn.shopify.com/s/files/1/0199/7596/files/tort-hero-1.jpg?v=1789009732",
+     "width": 720,
+     "height": 960
+    },
+    {
+     "id": 47513313378487,
+     "created_at": "2026-09-09T22:08:51-05:00",
+     "position": 3,
+     "updated_at": "2026-09-09T22:08:52-05:00",
+     "product_id": 8733126197431,
+     "variant_ids": [],
+     "src": "https://cdn.shopify.com/s/files/1/0199/7596/files/tort-hero-2.jpg?v=1789009732",
+     "width": 720,
+     "height": 960
+    }
+   ],
+   "options": [
+    {
+     "name": "Brand",
+     "position": 1,
+     "values": [
+      "Apple",
+      "Samsung"
+     ]
+    },
+    {
+     "name": "Phone Type",
+     "position": 2,
+     "values": [
+      "iPhone 18 Pro Max & 17 Pro Max (6.9\" Screen)",
+      "iPhone 18 Pro & 17 Pro (6.3\" Screen)",
+      "iPhone 17 Air (6.5\" Screen)",
+      "iPhone 17 (6.3\" Screen)",
+      "iPhone 17e, 16e, 14, & 13 (6.1\" Screen)",
+      "iPhone 16 Pro Max (6.9\" Screen)",
+      "iPhone 16 Pro (6.3\" Screen)",
+      "iPhone 16 Plus (6.7\" Screen)",
+      "iPhone 16 (6.1\" Screen)",
+      "iPhone 15 Pro Max (6.7\" Screen)",
+      "iPhone 15 Pro (6.1\" Screen)",
+      "iPhone 15 Plus (6.7\" Screen)",
+      "iPhone 15 (6.1\" Screen)",
+      "iPhone 14 Pro Max (6.7\" Screen)",
+      "iPhone 14 Pro (6.1\" Screen)",
+      "iPhone 14 Plus (6.7\" Screen)",
+      "iPhone 13 Pro Max & 12 Pro Max (6.7\" Screen)",
+      "iPhone 13 Pro (6.1\" Screen)",
+      "Galaxy S26 Ultra (6.9\" Screen)",
+      "Galaxy S26 Plus (6.7\" Screen)",
+      "Galaxy S25 Ultra (6.9\" Screen)",
+      "Galaxy S25 Plus (6.7\" Screen)"
+     ]
+    },
+    {
+     "name": "Orientation",
+     "position": 3,
+     "values": [
+      "Righty",
+      "Lefty",
+      "Ambidextrous"
+     ]
+    }
+   ]
+  },
+  {
+   "id": 8697697829047,
+   "title": "Boo Crew",
+   "handle": "boo-crew",
+   "body_html": "<p><span style=\"color: rgb(128, 128, 128);\"><em>A bit spooky, a whole lot of cute, and\u00a0stays spooktacular long after the lights go out.</em></span></p>",
+   "published_at": "2026-08-27T22:01:18-05:00",
+   "created_at": "2026-08-04T11:35:54-05:00",
+   "updated_at": "2026-11-30T02:42:33-06:00",
+   "vendor": "LoopyCases\u00ae",
+   "product_type": "cases",
+   "tags": [
+    "limited",
+    "pf-plp-exp"
+   ],
+   "variants": [
+    {
+     "id": 49138894569655,
+     "title": "Apple / iPhone 18 Pro Max & 17 Pro Max (6.9\" Screen) / Righty",
+     "option1": "Apple",
+     "option2": "iPhone 18 Pro Max & 17 Pro Max (6.9\" Screen)",
+     "option3": "Righty",
+     "sku": "i18/i17-og-6.9PROMAX-R-BooCrew",
+     "requires_shipping": true,
+     "taxable": true,
+     "featured_image": {
+      "id": 47214791098551,
+      "product_id": 8697697829047,
+      "position": 24,
+      "created_at": "2026-08-26T21:57:55-05:00",
+      "updated_at": "2026-08-26T21:57:56-05:00",
+      "alt": "The iPhone 17 Pro Max Boo Crew Loopy Case.",
+      "width": 720,
+      "height": 960,
+      "src": "https://cdn.shopify.com/s/files/1/0199/7596/files/17-6.9-Pro-Boo-Crew.gif?v=1787799476",
+      "variant_ids": [
+       49138894569655,
+       49138896240823
+      ]
+     },
+     "available": true,
+     "price": "42.99",
+     "grams": 60,
+     "compare_at_price": null,
+     "position": 1,
+     "product_id": 8697697829047,
+     "created_at": "2026-09-09T14:05:09-05:00",
+     "updated_at": "2026-11-30T02:42:33-06:00"
+    },
+    {
+     "id": 49138896240823,
+     "title": "Apple / iPhone 18 Pro Max & 17 Pro Max (6.9\" Screen) / Lefty",
+     "option1": "Apple",
+     "option2": "iPhone 18 Pro Max & 17 Pro Max (6.9\" Screen)",
+     "option3": "Lefty",
+     "sku": "i18/i17-og-6.9PROMAX-LEFTY-BooCrew",
+     "requires_shipping": true,
+     "taxable": true,
+     "featured_image": {
+      "id": 47214791098551,
+      "product_id": 8697697829047,
+      "position": 24,
+      "created_at": "2026-08-26T21:57:55-05:00",
+      "updated_at": "2026-08-26T21:57:56-05:00",
+      "alt": "The iPhone 17 Pro Max Boo Crew Loopy Case.",
+      "width": 720,
+      "height": 960,
+      "src": "https://cdn.shopify.com/s/files/1/0199/7596/files/17-6.9-Pro-Boo-Crew.gif?v=1787799476",
+      "variant_ids": [
+       49138894569655,
+       49138896240823
+      ]
+     },
+     "available": true,
+     "price": "42.99",
+     "grams": 60,
+     "compare_at_price": null,
+     "position": 2,
+     "product_id": 8697697829047,
+     "created_at": "2026-09-09T14:05:39-05:00",
+     "updated_at": "2026-11-30T02:42:33-06:00"
+    },
+    {
+     "id": 49138910036151,
+     "title": "Apple / iPhone 18 Pro & 17 Pro (6.3\" Screen) / Righty",
+     "option1": "Apple",
+     "option2": "iPhone 18 Pro & 17 Pro (6.3\" Screen)",
+     "option3": "Righty",
+     "sku": "i18/i17-og-6.3PRO-R-BooCrew",
+     "requires_shipping": true,
+     "taxable": true,
+     "featured_image": {
+      "id": 47204935073975,
+      "product_id": 8697697829047,
+      "position": 6,
+      "created_at": "2026-08-26T09:17:40-05:00",
+      "updated_at": "2026-08-26T09:17:41-05:00",
+      "alt": "The iPhone 17 Pro Boo Crew Loopy Case.",
+      "width": 720,
+      "height": 960,
+      "src": "https://cdn.shopify.com/s/files/1/0199/7596/files/17-6.3-Pro-Boo-Crew.gif?v=1787753861",
+      "variant_ids": [
+       49138910036151,
+       49138938806455
+      ]
+     },
+     "available": true,
+     "price": "42.99",
+     "grams": 54,
+     "compare_at_price": null,
+     "position": 3,
+     "product_id": 8697697829047,
+     "created_at": "2026-09-09T14:06:50-05:00",
+     "updated_at": "2026-11-30T02:42:33-06:00"
+    }
+   ],
+   "images": [
+    {
+     "id": 47162527776951,
+     "created_at": "2026-08-24T09:33:47-05:00",
+     "position": 1,
+     "updated_at": "2026-08-24T09:34:18-05:00",
+     "product_id": 8697697829047,
+     "variant_ids": [],
+     "src": "https://cdn.shopify.com/s/files/1/0199/7596/files/boo-1.2.gif?v=1787582058",
+     "width": 720,
+     "height": 960
+    },
+    {
+     "id": 47223929209015,
+     "created_at": "2026-08-27T09:35:15-05:00",
+     "position": 2,
+     "updated_at": "2026-08-27T09:35:17-05:00",
+     "product_id": 8697697829047,
+     "variant_ids": [],
+     "src": "https://cdn.shopify.com/s/files/1/0199/7596/files/boo-4_e2920670-70b3-453e-948b-a15fb784df22.jpg?v=1787841317",
+     "width": 720,
+     "height": 960
+    },
+    {
+     "id": 47162515554487,
+     "created_at": "2026-08-24T09:30:53-05:00",
+     "position": 3,
+     "updated_at": "2026-08-24T09:30:55-05:00",
+     "product_id": 8697697829047,
+     "variant_ids": [],
+     "src": "https://cdn.shopify.com/s/files/1/0199/7596/files/boo-2.jpg?v=1787581855",
+     "width": 720,
+     "height": 960
+    }
+   ],
+   "options": [
+    {
+     "name": "Brand",
+     "position": 1,
+     "values": [
+      "Apple",
+      "Samsung"
+     ]
+    },
+    {
+     "name": "Phone Type",
+     "position": 2,
+     "values": [
+      "iPhone 18 Pro Max & 17 Pro Max (6.9\" Screen)",
+      "iPhone 18 Pro & 17 Pro (6.3\" Screen)",
+      "iPhone 17 Air (6.5\" Screen)",
+      "iPhone 17 (6.3\" Screen)",
+      "iPhone 17e, 16e, 14, & 13 (6.1\" Screen)",
+      "iPhone 16 Pro Max (6.9\" Screen)",
+      "iPhone 16 Pro (6.3\" Screen)",
+      "iPhone 16 Plus (6.7\" Screen)",
+      "iPhone 16 (6.1\" Screen)",
+      "iPhone 15 Pro Max (6.7\" Screen)",
+      "iPhone 15 Pro (6.1\" Screen)",
+      "iPhone 15 Plus (6.7\" Screen)",
+      "iPhone 15 (6.1\" Screen)",
+      "iPhone 14 Pro Max (6.7\" Screen)",
+      "iPhone 14 Pro (6.1\" Screen)",
+      "iPhone 14 Plus (6.7\" Screen)",
+      "Galaxy S26 Ultra (6.9\" Screen)",
+      "Galaxy S26 Plus (6.7\" Screen)",
+      "Galaxy S25 Ultra (6.9\" Screen)",
+      "Galaxy S25 Plus (6.7\" Screen)"
+     ]
+    },
+    {
+     "name": "Orientation",
+     "position": 3,
+     "values": [
+      "Righty",
+      "Lefty",
+      "Ambidextrous"
+     ]
+    }
+   ]
+  },
+  {
+   "id": 8688111583415,
+   "title": "Itsy Bitsy",
+   "handle": "itsy-bitsy",
+   "body_html": "<p><span style=\"color: rgb(128, 128, 128);\"><em>Spooky can be surprisingly glamorous. \ud83d\udd78\ufe0f \ud83d\udd77\ufe0f</em></span></p>",
+   "published_at": "2026-08-27T22:00:52-05:00",
+   "created_at": "2026-07-27T13:11:13-05:00",
+   "updated_at": "2026-11-30T02:42:33-06:00",
+   "vendor": "LoopyCases\u00ae",
+   "product_type": "cases",
+   "tags": [
+    "limited",
+    "pf-plp-exp"
+   ],
+   "variants": [
+    {
+     "id": 49138842599607,
+     "title": "Apple / iPhone 18 Pro Max & 17 Pro Max (6.9\" Screen) / Righty",
+     "option1": "Apple",
+     "option2": "iPhone 18 Pro Max & 17 Pro Max (6.9\" Screen)",
+     "option3": "Righty",
+     "sku": "i18/i17-og-6.9PROMAX-R-ItsyBitsy",
+     "requires_shipping": true,
+     "taxable": true,
+     "featured_image": {
+      "id": 47230032052407,
+      "product_id": 8688111583415,
+      "position": 9,
+      "created_at": "2026-08-27T17:08:57-05:00",
+      "updated_at": "2026-08-27T17:08:59-05:00",
+      "alt": "The iPhone 17 Pro Max Itsy Bitsy Loopy Case.",
+      "width": 720,
+      "height": 960,
+      "src": "https://cdn.shopify.com/s/files/1/0199/7596/files/17-6.9-Pro-Itsy-Bitsy.gif?v=1787868539",
+      "variant_ids": [
+       49138842599607,
+       49138869502135
+      ]
+     },
+     "available": true,
+     "price": "42.99",
+     "grams": 60,
+     "compare_at_price": null,
+     "position": 1,
+     "product_id": 8688111583415,
+     "created_at": "2026-09-09T13:59:52-05:00",
+     "updated_at": "2026-11-30T02:42:33-06:00"
+    },
+    {
+     "id": 49138869502135,
+     "title": "Apple / iPhone 18 Pro Max & 17 Pro Max (6.9\" Screen) / Lefty",
+     "option1": "Apple",
+     "option2": "iPhone 18 Pro Max & 17 Pro Max (6.9\" Screen)",
+     "option3": "Lefty",
+     "sku": "i18/i17-og-6.9PROMAX-LEFTY-ItsyBitsy",
+     "requires_shipping": true,
+     "taxable": true,
+     "featured_image": {
+      "id": 47230032052407,
+      "product_id": 8688111583415,
+      "position": 9,
+      "created_at": "2026-08-27T17:08:57-05:00",
+      "updated_at": "2026-08-27T17:08:59-05:00",
+      "alt": "The iPhone 17 Pro Max Itsy Bitsy Loopy Case.",
+      "width": 720,
+      "height": 960,
+      "src": "https://cdn.shopify.com/s/files/1/0199/7596/files/17-6.9-Pro-Itsy-Bitsy.gif?v=1787868539",
+      "variant_ids": [
+       49138842599607,
+       49138869502135
+      ]
+     },
+     "available": true,
+     "price": "42.99",
+     "grams": 60,
+     "compare_at_price": null,
+     "position": 2,
+     "product_id": 8688111583415,
+     "created_at": "2026-09-09T14:00:29-05:00",
+     "updated_at": "2026-11-30T02:42:33-06:00"
+    },
+    {
+     "id": 49138880643255,
+     "title": "Apple / iPhone 18 Pro & 17 Pro (6.3\" Screen) / Righty",
+     "option1": "Apple",
+     "option2": "iPhone 18 Pro & 17 Pro (6.3\" Screen)",
+     "option3": "Righty",
+     "sku": "i18/i17-og-6.3PRO-R-ItsyBitsy",
+     "requires_shipping": true,
+     "taxable": true,
+     "featured_image": {
+      "id": 47204923769015,
+      "product_id": 8688111583415,
+      "position": 6,
+      "created_at": "2026-08-26T09:16:42-05:00",
+      "updated_at": "2026-08-26T09:16:44-05:00",
+      "alt": "The iPhone 17 Pro Itsy Bitsy Loopy Case.",
+      "width": 720,
+      "height": 960,
+      "src": "https://cdn.shopify.com/s/files/1/0199/7596/files/17-6.3-Pro-Itsy-Bitsy.gif?v=1787753804",
+      "variant_ids": [
+       49138880643255,
+       49138884411575
+      ]
+     },
+     "available": true,
+     "price": "42.99",
+     "grams": 54,
+     "compare_at_price": null,
+     "position": 3,
+     "product_id": 8688111583415,
+     "created_at": "2026-09-09T14:02:13-05:00",
+     "updated_at": "2026-11-30T02:42:33-06:00"
+    }
+   ],
+   "images": [
+    {
+     "id": 47226028982455,
+     "created_at": "2026-08-27T11:17:02-05:00",
+     "position": 1,
+     "updated_at": "2026-08-27T11:17:04-05:00",
+     "product_id": 8688111583415,
+     "variant_ids": [],
+     "src": "https://cdn.shopify.com/s/files/1/0199/7596/files/itsy-bitsy-3.jpg?v=1787847424",
+     "width": 720,
+     "height": 960
+    },
+    {
+     "id": 47226028916919,
+     "created_at": "2026-08-27T11:17:02-05:00",
+     "position": 2,
+     "updated_at": "2026-08-27T11:17:04-05:00",
+     "product_id": 8688111583415,
+     "variant_ids": [],
+     "src": "https://cdn.shopify.com/s/files/1/0199/7596/files/itsy-bitsy-5.jpg?v=1787847424",
+     "width": 720,
+     "height": 960
+    },
+    {
+     "id": 47226028949687,
+     "created_at": "2026-08-27T11:17:02-05:00",
+     "position": 3,
+     "updated_at": "2026-08-27T11:17:04-05:00",
+     "product_id": 8688111583415,
+     "variant_ids": [],
+     "src": "https://cdn.shopify.com/s/files/1/0199/7596/files/itsy-bitsy-4.jpg?v=1787847424",
+     "width": 720,
+     "height": 960
+    }
+   ],
+   "options": [
+    {
+     "name": "Brand",
+     "position": 1,
+     "values": [
+      "Apple",
+      "Samsung"
+     ]
+    },
+    {
+     "name": "Phone Type",
+     "position": 2,
+     "values": [
+      "iPhone 18 Pro Max & 17 Pro Max (6.9\" Screen)",
+      "iPhone 18 Pro & 17 Pro (6.3\" Screen)",
+      "iPhone 17 Air (6.5\" Screen)",
+      "iPhone 17 (6.3\" Screen)",
+      "iPhone 17e, 16e, 14, & 13 (6.1\" Screen)",
+      "iPhone 16 Pro Max (6.9\" Screen)",
+      "iPhone 16 Pro (6.3\" Screen)",
+      "iPhone 16 Plus (6.7\" Screen)",
+      "iPhone 16 (6.1\" Screen)",
+      "iPhone 15 Pro Max (6.7\" Screen)",
+      "iPhone 15 Pro (6.1\" Screen)",
+      "iPhone 15 Plus (6.7\" Screen)",
+      "iPhone 15 (6.1\" Screen)",
+      "iPhone 14 Pro Max (6.7\" Screen)",
+      "iPhone 14 Pro (6.1\" Screen)",
+      "iPhone 14 Plus (6.7\" Screen)",
+      "Galaxy S26 Ultra (6.9\" Screen)",
+      "Galaxy S26 Plus (6.7\" Screen)",
+      "Galaxy S25 Ultra (6.9\" Screen)",
+      "Galaxy S25 Plus (6.7\" Screen)"
+     ]
+    },
+    {
+     "name": "Orientation",
+     "position": 3,
+     "values": [
+      "Righty",
+      "Lefty",
+      "Ambidextrous"
+     ]
+    }
+   ]
+  },
+  {
+   "id": 8674686369975,
+   "title": "Dark Cherry",
+   "handle": "dark-cherry",
+   "body_html": "<p><meta charset=\"utf-8\"><span style=\"color: rgb(128, 128, 128);\"><em>Delivers a quiet-luxury feel that seamlessly integrates into both casual routines and elevated looks.</em></span></p>",
+   "published_at": "2026-08-20T22:00:25-05:00",
+   "created_at": "2026-07-17T11:11:01-05:00",
+   "updated_at": "2026-11-30T02:42:33-06:00",
+   "vendor": "LoopyCases\u00ae",
+   "product_type": "cases",
+   "tags": [
+    "Contains i13/i12 6.7 UNI",
+    "pf-plp-exp"
+   ],
+   "variants": [
+    {
+     "id": 49138536382647,
+     "title": "Apple / iPhone 18 Pro Max & 17 Pro Max (6.9\" Screen) / Righty",
+     "option1": "Apple",
+     "option2": "iPhone 18 Pro Max & 17 Pro Max (6.9\" Screen)",
+     "option3": "Righty",
+     "sku": "i18/i17-CLR-6.9PROMAX-R-DarkCherry",
+     "requires_shipping": true,
+     "taxable": true,
+     "featured_image": {
+      "id": 47100052406455,
+      "product_id": 8674686369975,
+      "position": 13,
+      "created_at": "2026-08-20T21:46:24-05:00",
+      "updated_at": "2026-08-20T21:46:26-05:00",
+      "alt": "The iPhone 17 Pro Max Dark Cherry Loopy Case.",
+      "width": 720,
+      "height": 960,
+      "src": "https://cdn.shopify.com/s/files/1/0199/7596/files/17-6.9-Pro-Dark-Cherry.jpg?v=1787280386",
+      "variant_ids": [
+       49138536382647,
+       49138542084279
+      ]
+     },
+     "available": true,
+     "price": "42.99",
+     "grams": 60,
+     "compare_at_price": null,
+     "position": 1,
+     "product_id": 8674686369975,
+     "created_at": "2026-09-09T13:41:26-05:00",
+     "updated_at": "2026-11-30T02:42:33-06:00"
+    },
+    {
+     "id": 49138542084279,
+     "title": "Apple / iPhone 18 Pro Max & 17 Pro Max (6.9\" Screen) / Lefty",
+     "option1": "Apple",
+     "option2": "iPhone 18 Pro Max & 17 Pro Max (6.9\" Screen)",
+     "option3": "Lefty",
+     "sku": "i18/i17-CLR-6.9PROMAX-LEFTY-DarkCherry",
+     "requires_shipping": true,
+     "taxable": true,
+     "featured_image": {
+      "id": 47100052406455,
+      "product_id": 8674686369975,
+      "position": 13,
+      "created_at": "2026-08-20T21:46:24-05:00",
+      "updated_at": "2026-08-20T21:46:26-05:00",
+      "alt": "The iPhone 17 Pro Max Dark Cherry Loopy Case.",
+      "width": 720,
+      "height": 960,
+      "src": "https://cdn.shopify.com/s/files/1/0199/7596/files/17-6.9-Pro-Dark-Cherry.jpg?v=1787280386",
+      "variant_ids": [
+       49138536382647,
+       49138542084279
+      ]
+     },
+     "available": true,
+     "price": "42.99",
+     "grams": 60,
+     "compare_at_price": null,
+     "position": 2,
+     "product_id": 8674686369975,
+     "created_at": "2026-09-09T13:42:21-05:00",
+     "updated_at": "2026-11-30T02:42:33-06:00"
+    },
+    {
+     "id": 49138556403895,
+     "title": "Apple / iPhone 18 Pro & 17 Pro (6.3\" Screen) / Righty",
+     "option1": "Apple",
+     "option2": "iPhone 18 Pro & 17 Pro (6.3\" Screen)",
+     "option3": "Righty",
+     "sku": "i18/i17-CLR-6.3PRO-R-DarkCherry",
+     "requires_shipping": true,
+     "taxable": true,
+     "featured_image": {
+      "id": 47058897567927,
+      "product_id": 8674686369975,
+      "position": 6,
+      "created_at": "2026-08-18T09:01:25-05:00",
+      "updated_at": "2026-08-18T09:01:26-05:00",
+      "alt": "The iPhone 17 Pro Dark Cherry Loopy Case.",
+      "width": 720,
+      "height": 960,
+      "src": "https://cdn.shopify.com/s/files/1/0199/7596/files/17-6.3-Pro-Dark-Cherry.jpg?v=1787061686",
+      "variant_ids": [
+       48896633045175,
+       49138556403895,
+       49138600673463
+      ]
+     },
+     "available": true,
+     "price": "42.99",
+     "grams": 54,
+     "compare_at_price": null,
+     "position": 3,
+     "product_id": 8674686369975,
+     "created_at": "2026-09-09T13:44:11-05:00",
+     "updated_at": "2026-11-30T02:42:33-06:00"
+    }
+   ],
+   "images": [
+    {
+     "id": 47037489414327,
+     "created_at": "2026-08-17T08:25:04-05:00",
+     "position": 1,
+     "updated_at": "2026-08-17T08:25:06-05:00",
+     "product_id": 8674686369975,
+     "variant_ids": [],
+     "src": "https://cdn.shopify.com/s/files/1/0199/7596/files/dark-cherry-1.jpg?v=1786973106",
+     "width": 720,
+     "height": 960
+    },
+    {
+     "id": 47037489447095,
+     "created_at": "2026-08-17T08:25:04-05:00",
+     "position": 2,
+     "updated_at": "2026-08-17T08:25:06-05:00",
+     "product_id": 8674686369975,
+     "variant_ids": [],
+     "src": "https://cdn.shopify.com/s/files/1/0199/7596/files/dark-cherry-4.jpg?v=1786973106",
+     "width": 720,
+     "height": 960
+    },
+    {
+     "id": 47037489479863,
+     "created_at": "2026-08-17T08:25:04-05:00",
+     "position": 3,
+     "updated_at": "2026-08-17T08:25:06-05:00",
+     "product_id": 8674686369975,
+     "variant_ids": [],
+     "src": "https://cdn.shopify.com/s/files/1/0199/7596/files/dark-cherry-3.jpg?v=1786973106",
+     "width": 720,
+     "height": 960
+    }
+   ],
+   "options": [
+    {
+     "name": "Brand",
+     "position": 1,
+     "values": [
+      "Apple",
+      "Samsung"
+     ]
+    },
+    {
+     "name": "Phone Type",
+     "position": 2,
+     "values": [
+      "iPhone 18 Pro Max & 17 Pro Max (6.9\" Screen)",
+      "iPhone 18 Pro & 17 Pro (6.3\" Screen)",
+      "iPhone 17 Pro (6.3\" Screen)",
+      "iPhone 17 Air (6.5\" Screen)",
+      "iPhone 17 (6.3\" Screen)",
+      "iPhone 17e, 16e, 14, & 13 (6.1\" Screen)",
+      "iPhone 16 Pro Max (6.9\" Screen)",
+      "iPhone 16 Pro (6.3\" Screen)",
+      "iPhone 16 Plus (6.7\" Screen)",
+      "iPhone 16 (6.1\" Screen)",
+      "iPhone 15 Pro Max (6.7\" Screen)",
+      "iPhone 15 Pro (6.1\" Screen)",
+      "iPhone 15 Plus (6.7\" Screen)",
+      "iPhone 15 (6.1\" Screen)",
+      "iPhone 14 Pro Max (6.7\" Screen)",
+      "iPhone 14 Pro (6.1\" Screen)",
+      "iPhone 14 Plus (6.7\" Screen)",
+      "iPhone 13 Pro Max & 12 Pro Max (6.7\" Screen)",
+      "iPhone 13 Pro (6.1\" Screen)",
+      "Galaxy S26 Ultra (6.9\" Screen)",
+      "Galaxy S26 Plus (6.7\" Screen)",
+      "Galaxy S25 Ultra (6.9\" Screen)",
+      "Galaxy S25 Plus (6.7\" Screen)"
+     ]
+    },
+    {
+     "name": "Orientation",
+     "position": 3,
+     "values": [
+      "Righty",
+      "Lefty",
+      "Ambidextrous"
+     ]
+    }
+   ]
+  },
+  {
+   "id": 8640433782967,
+   "title": "Chloe Floral",
+   "handle": "chloe-floral",
+   "body_html": "<p><span style=\"color: rgb(128, 128, 128);\"><meta charset=\"utf-8\">\n<em>A vintage-inspired print that is refined and charming, making it polished enough for professional meetings and relaxed enough for coffee runs.</em></span></p>",
+   "published_at": "2026-08-20T22:00:07-05:00",
+   "created_at": "2026-07-01T14:29:54-05:00",
+   "updated_at": "2026-11-30T02:42:33-06:00",
+   "vendor": "LoopyCases\u00ae",
+   "product_type": "cases",
+   "tags": [
+    "Contains i13/i12 6.7 UNI",
+    "pf-plp-exp"
+   ],
+   "variants": [
+    {
+     "id": 49138409078967,
+     "title": "Apple / iPhone 18 Pro Max & 17 Pro Max (6.9\" Screen) / Righty",
+     "option1": "Apple",
+     "option2": "iPhone 18 Pro Max & 17 Pro Max (6.9\" Screen)",
+     "option3": "Righty",
+     "sku": "i18/i17-og-6.9PROMAX-R-ChloeFloral",
+     "requires_shipping": true,
+     "taxable": true,
+     "featured_image": {
+      "id": 47071414419639,
+      "product_id": 8640433782967,
+      "position": 20,
+      "created_at": "2026-08-19T07:59:10-05:00",
+      "updated_at": "2026-08-19T07:59:11-05:00",
+      "alt": "The iPhone 17 Pro Max Chloe Floral Loopy Case.",
+      "width": 720,
+      "height": 960,
+      "src": "https://cdn.shopify.com/s/files/1/0199/7596/files/17-6.9-Pro-Chloe-Floral.jpg?v=1787144351",
+      "variant_ids": [
+       49138409078967,
+       49138416189623
+      ]
+     },
+     "available": true,
+     "price": "39.99",
+     "grams": 60,
+     "compare_at_price": null,
+     "position": 1,
+     "product_id": 8640433782967,
+     "created_at": "2026-09-09T13:34:11-05:00",
+     "updated_at": "2026-11-30T02:42:33-06:00"
+    },
+    {
+     "id": 49138416189623,
+     "title": "Apple / iPhone 18 Pro Max & 17 Pro Max (6.9\" Screen) / Lefty",
+     "option1": "Apple",
+     "option2": "iPhone 18 Pro Max & 17 Pro Max (6.9\" Screen)",
+     "option3": "Lefty",
+     "sku": "i18/i17-og-6.9PROMAX-LEFTY-ChloeFloral",
+     "requires_shipping": true,
+     "taxable": true,
+     "featured_image": {
+      "id": 47071414419639,
+      "product_id": 8640433782967,
+      "position": 20,
+      "created_at": "2026-08-19T07:59:10-05:00",
+      "updated_at": "2026-08-19T07:59:11-05:00",
+      "alt": "The iPhone 17 Pro Max Chloe Floral Loopy Case.",
+      "width": 720,
+      "height": 960,
+      "src": "https://cdn.shopify.com/s/files/1/0199/7596/files/17-6.9-Pro-Chloe-Floral.jpg?v=1787144351",
+      "variant_ids": [
+       49138409078967,
+       49138416189623
+      ]
+     },
+     "available": true,
+     "price": "39.99",
+     "grams": 60,
+     "compare_at_price": null,
+     "position": 2,
+     "product_id": 8640433782967,
+     "created_at": "2026-09-09T13:35:27-05:00",
+     "updated_at": "2026-11-30T02:42:33-06:00"
+    },
+    {
+     "id": 49138466029751,
+     "title": "Apple / iPhone 18 Pro & 17 Pro (6.3\" Screen) / Righty",
+     "option1": "Apple",
+     "option2": "iPhone 18 Pro & 17 Pro (6.3\" Screen)",
+     "option3": "Righty",
+     "sku": "i18/i17-og-6.3PRO-R-ChloeFloral",
+     "requires_shipping": true,
+     "taxable": true,
+     "featured_image": {
+      "id": 47037677404343,
+      "product_id": 8640433782967,
+      "position": 15,
+      "created_at": "2026-08-17T08:40:53-05:00",
+      "updated_at": "2026-08-17T08:40:54-05:00",
+      "alt": "The iPhone 17 Pro Chloe Floral Loopy Case.",
+      "width": 720,
+      "height": 960,
+      "src": "https://cdn.shopify.com/s/files/1/0199/7596/files/17-6.3-Pro-Chloe-Floral.jpg?v=1786974054",
+      "variant_ids": [
+       49138466029751,
+       49138508759223
+      ]
+     },
+     "available": true,
+     "price": "39.99",
+     "grams": 54,
+     "compare_at_price": null,
+     "position": 3,
+     "product_id": 8640433782967,
+     "created_at": "2026-09-09T13:36:53-05:00",
+     "updated_at": "2026-11-30T02:42:33-06:00"
+    }
+   ],
+   "images": [
+    {
+     "id": 47037444456631,
+     "created_at": "2026-08-17T08:23:40-05:00",
+     "position": 1,
+     "updated_at": "2026-08-17T08:23:42-05:00",
+     "product_id": 8640433782967,
+     "variant_ids": [],
+     "src": "https://cdn.shopify.com/s/files/1/0199/7596/files/chloe-1.jpg?v=1786973022",
+     "width": 720,
+     "height": 960
+    },
+    {
+     "id": 47037444489399,
+     "created_at": "2026-08-17T08:23:40-05:00",
+     "position": 2,
+     "updated_at": "2026-08-17T08:23:42-05:00",
+     "product_id": 8640433782967,
+     "variant_ids": [],
+     "src": "https://cdn.shopify.com/s/files/1/0199/7596/files/chloe-2.jpg?v=1786973022",
+     "width": 720,
+     "height": 960
+    },
+    {
+     "id": 47037444522167,
+     "created_at": "2026-08-17T08:23:40-05:00",
+     "position": 3,
+     "updated_at": "2026-08-17T08:23:42-05:00",
+     "product_id": 8640433782967,
+     "variant_ids": [],
+     "src": "https://cdn.shopify.com/s/files/1/0199/7596/files/chloe-3.jpg?v=1786973022",
+     "width": 720,
+     "height": 960
+    }
+   ],
+   "options": [
+    {
+     "name": "Brand",
+     "position": 1,
+     "values": [
+      "Apple",
+      "Samsung"
+     ]
+    },
+    {
+     "name": "Phone Type",
+     "position": 2,
+     "values": [
+      "iPhone 18 Pro Max & 17 Pro Max (6.9\" Screen)",
+      "iPhone 18 Pro & 17 Pro (6.3\" Screen)",
+      "iPhone 17 Air (6.5\" Screen)",
+      "iPhone 17 (6.3\" Screen)",
+      "iPhone 17e, 16e, 14, & 13 (6.1\" Screen)",
+      "iPhone 16 Pro Max (6.9\" Screen)",
+      "iPhone 16 Pro (6.3\" Screen)",
+      "iPhone 16 Plus (6.7\" Screen)",
+      "iPhone 16 (6.1\" Screen)",
+      "iPhone 15 Pro Max (6.7\" Screen)",
+      "iPhone 15 Pro (6.1\" Screen)",
+      "iPhone 15 Plus (6.7\" Screen)",
+      "iPhone 15 (6.1\" Screen)",
+      "iPhone 14 Pro Max (6.7\" Screen)",
+      "iPhone 14 Pro (6.1\" Screen)",
+      "iPhone 14 Plus (6.7\" Screen)",
+      "iPhone 13 Pro Max & 12 Pro Max (6.7\" Screen)",
+      "iPhone 13 Pro (6.1\" Screen)",
+      "Galaxy S26 Ultra (6.9\" Screen)",
+      "Galaxy S26 Plus (6.7\" Screen)",
+      "Galaxy S25 Ultra (6.9\" Screen)",
+      "Galaxy S25 Plus (6.7\" Screen)"
+     ]
+    },
+    {
+     "name": "Orientation",
+     "position": 3,
+     "values": [
+      "Righty",
+      "Lefty",
+      "Ambidextrous"
+     ]
+    }
+   ]
+  },
+  {
+   "id": 8636969910455,
+   "title": "Lucky Girl Club x Krista Horton",
+   "handle": "lucky-girl-club-x-krista-horton",
+   "body_html": "<p><span style=\"color: rgb(128, 128, 128);\"><em>A bold, playful pop of retro with a boss babe vibe.</em></span></p>",
+   "published_at": "2026-08-06T22:00:05-05:00",
+   "created_at": "2026-06-30T08:51:44-05:00",
+   "updated_at": "2026-11-30T02:42:33-06:00",
+   "vendor": "LoopyCases\u00ae",
+   "product_type": "cases",
+   "tags": [
+    "Contains i13/i12 6.7 UNI",
+    "limited",
+    "pf-plp-exp"
+   ],
+   "variants": [
+    {
+     "id": 48772735140023,
+     "title": "Apple / iPhone 18 Pro Max & 17 Pro Max (6.9\" Screen) / Righty",
+     "option1": "Apple",
+     "option2": "iPhone 18 Pro Max & 17 Pro Max (6.9\" Screen)",
+     "option3": "Righty",
+     "sku": "i18/i17-og-6.9PROMAX-R-LuckyGirlClub[KH]",
+     "requires_shipping": true,
+     "taxable": true,
+     "featured_image": {
+      "id": 46819017916599,
+      "product_id": 8636969910455,
+      "position": 13,
+      "created_at": "2026-08-05T08:37:58-05:00",
+      "updated_at": "2026-08-05T08:37:59-05:00",
+      "alt": "The iPhone 17 Pro Max Lucky Girl Club Loopy Case.",
+      "width": 720,
+      "height": 960,
+      "src": "https://cdn.shopify.com/s/files/1/0199/7596/files/17-6.9-Pro-Lucky-Girl-Club.jpg?v=1785937079",
+      "variant_ids": [
+       48772735140023,
+       48772735172791
+      ]
+     },
+     "available": false,
+     "price": "44.99",
+     "grams": 57,
+     "compare_at_price": null,
+     "position": 1,
+     "product_id": 8636969910455,
+     "created_at": "2026-06-30T08:51:45-05:00",
+     "updated_at": "2026-11-30T02:42:33-06:00"
+    },
+    {
+     "id": 48772735172791,
+     "title": "Apple / iPhone 18 Pro Max & 17 Pro Max (6.9\" Screen) / Lefty",
+     "option1": "Apple",
+     "option2": "iPhone 18 Pro Max & 17 Pro Max (6.9\" Screen)",
+     "option3": "Lefty",
+     "sku": "i18/i17-og-6.9PROMAX-LEFTY-LuckyGirlClub[KH]",
+     "requires_shipping": true,
+     "taxable": true,
+     "featured_image": {
+      "id": 46819017916599,
+      "product_id": 8636969910455,
+      "position": 13,
+      "created_at": "2026-08-05T08:37:58-05:00",
+      "updated_at": "2026-08-05T08:37:59-05:00",
+      "alt": "The iPhone 17 Pro Max Lucky Girl Club Loopy Case.",
+      "width": 720,
+      "height": 960,
+      "src": "https://cdn.shopify.com/s/files/1/0199/7596/files/17-6.9-Pro-Lucky-Girl-Club.jpg?v=1785937079",
+      "variant_ids": [
+       48772735140023,
+       48772735172791
+      ]
+     },
+     "available": false,
+     "price": "44.99",
+     "grams": 57,
+     "compare_at_price": null,
+     "position": 2,
+     "product_id": 8636969910455,
+     "created_at": "2026-06-30T08:51:45-05:00",
+     "updated_at": "2026-11-30T02:42:33-06:00"
+    },
+    {
+     "id": 48772735205559,
+     "title": "Apple / iPhone 18 Pro & 17 Pro (6.3\" Screen) / Righty",
+     "option1": "Apple",
+     "option2": "iPhone 18 Pro & 17 Pro (6.3\" Screen)",
+     "option3": "Righty",
+     "sku": "i18/i17-og-6.3PRO-R-LuckyGirlClub[KH]",
+     "requires_shipping": true,
+     "taxable": true,
+     "featured_image": {
+      "id": 46819017949367,
+      "product_id": 8636969910455,
+      "position": 12,
+      "created_at": "2026-08-05T08:37:58-05:00",
+      "updated_at": "2026-08-05T08:38:00-05:00",
+      "alt": "The iPhone 17 Pro Lucky Girl Club Loopy Case.",
+      "width": 720,
+      "height": 960,
+      "src": "https://cdn.shopify.com/s/files/1/0199/7596/files/17-6.3-Pro-Lucky-Girl-Club.jpg?v=1785937080",
+      "variant_ids": [
+       48772735205559,
+       48772735238327
+      ]
+     },
+     "available": true,
+     "price": "44.99",
+     "grams": 51,
+     "compare_at_price": null,
+     "position": 3,
+     "product_id": 8636969910455,
+     "created_at": "2026-06-30T08:51:45-05:00",
+     "updated_at": "2026-11-30T02:42:33-06:00"
+    }
+   ],
+   "images": [
+    {
+     "id": 46649951748279,
+     "created_at": "2026-07-27T22:42:40-05:00",
+     "position": 1,
+     "updated_at": "2026-07-27T22:42:41-05:00",
+     "product_id": 8636969910455,
+     "variant_ids": [],
+     "src": "https://cdn.shopify.com/s/files/1/0199/7596/files/kh-hero-1.jpg?v=1785210161",
+     "width": 720,
+     "height": 960
+    },
+    {
+     "id": 46660424990903,
+     "created_at": "2026-07-28T10:54:13-05:00",
+     "position": 2,
+     "updated_at": "2026-07-28T10:54:15-05:00",
+     "product_id": 8636969910455,
+     "variant_ids": [],
+     "src": "https://cdn.shopify.com/s/files/1/0199/7596/files/kh-hero-2.jpg?v=1785254055",
+     "width": 720,
+     "height": 960
+    },
+    {
+     "id": 46660425023671,
+     "created_at": "2026-07-28T10:54:13-05:00",
+     "position": 3,
+     "updated_at": "2026-07-28T10:54:15-05:00",
+     "product_id": 8636969910455,
+     "variant_ids": [],
+     "src": "https://cdn.shopify.com/s/files/1/0199/7596/files/kh-hero-3.jpg?v=1785254055",
+     "width": 720,
+     "height": 960
+    }
+   ],
+   "options": [
+    {
+     "name": "Brand",
+     "position": 1,
+     "values": [
+      "Apple",
+      "Samsung"
+     ]
+    },
+    {
+     "name": "Phone Type",
+     "position": 2,
+     "values": [
+      "iPhone 18 Pro Max & 17 Pro Max (6.9\" Screen)",
+      "iPhone 18 Pro & 17 Pro (6.3\" Screen)",
+      "iPhone 17 Air (6.5\" Screen)",
+      "iPhone 17 (6.3\" Screen)",
+      "iPhone 17e, 16e, 14, & 13 (6.1\" Screen)",
+      "iPhone 16 Pro Max (6.9\" Screen)",
+      "iPhone 16 Pro (6.3\" Screen)",
+      "iPhone 16 Plus (6.7\" Screen)",
+      "iPhone 16 (6.1\" Screen)",
+      "iPhone 15 Pro Max (6.7\" Screen)",
+      "iPhone 15 Pro (6.1\" Screen)",
+      "iPhone 15 Plus (6.7\" Screen)",
+      "iPhone 15 (6.1\" Screen)",
+      "iPhone 14 Pro Max (6.7\" Screen)",
+      "iPhone 14 Pro (6.1\" Screen)",
+      "iPhone 14 Plus (6.7\" Screen)",
+      "iPhone 13 Pro Max & 12 Pro Max (6.7\" Screen)",
+      "iPhone 13 Pro (6.1\" Screen)",
+      "Galaxy S26 Ultra (6.9\" Screen)",
+      "Galaxy S26 Plus (6.7\" Screen)",
+      "Galaxy S25 Ultra (6.9\" Screen)",
+      "Galaxy S25 Plus (6.7\" Screen)"
+     ]
+    },
+    {
+     "name": "Orientation",
+     "position": 3,
+     "values": [
+      "Righty",
+      "Lefty",
+      "Ambidextrous"
+     ]
+    }
+   ]
+  },
+  {
+   "id": 8604688613559,
+   "title": "Blue Polka Dot",
+   "handle": "blue-polka-dot",
+   "body_html": "<p><span style=\"color: #808080;\"><i>Captures the charm of a summer spent wandering coastal streets, lingering over iced coffee, and collecting memories of slow mornings.</i></span></p>",
+   "published_at": "2026-07-23T22:00:24-05:00",
+   "created_at": "2026-06-11T15:16:14-05:00",
+   "updated_at": "2026-11-30T02:42:33-06:00",
+   "vendor": "LoopyCases\u00ae",
+   "product_type": "cases",
+   "tags": [
+    "Contains i13/i12 6.7 UNI",
+    "pf-plp-exp"
+   ],
+   "variants": [
+    {
+     "id": 49138661064887,
+     "title": "Apple / iPhone 18 Pro Max & 17 Pro Max (6.9\" Screen) / Righty",
+     "option1": "Apple",
+     "option2": "iPhone 18 Pro Max & 17 Pro Max (6.9\" Screen)",
+     "option3": "Righty",
+     "sku": "i18/i17-og-6.9PROMAX-R-BluePolkaDot",
+     "requires_shipping": true,
+     "taxable": true,
+     "featured_image": {
+      "id": 46415072067767,
+      "product_id": 8604688613559,
+      "position": 6,
+      "created_at": "2026-07-15T09:14:41-05:00",
+      "updated_at": "2026-07-15T09:14:43-05:00",
+      "alt": "The iPhone 17 Pro Max Blue Polka Dots Loopy Case.",
+      "width": 720,
+      "height": 960,
+      "src": "https://cdn.shopify.com/s/files/1/0199/7596/files/17-6.9-Pro-Blue-Polka-Dots.jpg?v=1784124883",
+      "variant_ids": [
+       49138661064887,
+       49138670436535
+      ]
+     },
+     "available": true,
+     "price": "39.99",
+     "grams": 60,
+     "compare_at_price": null,
+     "position": 1,
+     "product_id": 8604688613559,
+     "created_at": "2026-09-09T13:51:07-05:00",
+     "updated_at": "2026-11-30T02:42:33-06:00"
+    },
+    {
+     "id": 49138670436535,
+     "title": "Apple / iPhone 18 Pro Max & 17 Pro Max (6.9\" Screen) / Lefty",
+     "option1": "Apple",
+     "option2": "iPhone 18 Pro Max & 17 Pro Max (6.9\" Screen)",
+     "option3": "Lefty",
+     "sku": "i18/i17-og-6.9PROMAX-LEFTY-BluePolkaDot",
+     "requires_shipping": true,
+     "taxable": true,
+     "featured_image": {
+      "id": 46415072067767,
+      "product_id": 8604688613559,
+      "position": 6,
+      "created_at": "2026-07-15T09:14:41-05:00",
+      "updated_at": "2026-07-15T09:14:43-05:00",
+      "alt": "The iPhone 17 Pro Max Blue Polka Dots Loopy Case.",
+      "width": 720,
+      "height": 960,
+      "src": "https://cdn.shopify.com/s/files/1/0199/7596/files/17-6.9-Pro-Blue-Polka-Dots.jpg?v=1784124883",
+      "variant_ids": [
+       49138661064887,
+       49138670436535
+      ]
+     },
+     "available": true,
+     "price": "39.99",
+     "grams": 60,
+     "compare_at_price": null,
+     "position": 2,
+     "product_id": 8604688613559,
+     "created_at": "2026-09-09T13:51:22-05:00",
+     "updated_at": "2026-11-30T02:42:33-06:00"
+    },
+    {
+     "id": 49138687705271,
+     "title": "Apple / iPhone 18 Pro & 17 Pro (6.3\" Screen) / Righty",
+     "option1": "Apple",
+     "option2": "iPhone 18 Pro & 17 Pro (6.3\" Screen)",
+     "option3": "Righty",
+     "sku": "i18/i17-og-6.3PRO-R-BluePolkaDot",
+     "requires_shipping": true,
+     "taxable": true,
+     "featured_image": {
+      "id": 46415072034999,
+      "product_id": 8604688613559,
+      "position": 7,
+      "created_at": "2026-07-15T09:14:41-05:00",
+      "updated_at": "2026-07-15T09:14:43-05:00",
+      "alt": "The iPhone 17 Pro Blue Polka Dots Loopy Case.",
+      "width": 720,
+      "height": 960,
+      "src": "https://cdn.shopify.com/s/files/1/0199/7596/files/17-6.3-Pro-Blue-Polka-Dots.jpg?v=1784124883",
+      "variant_ids": [
+       49138687705271,
+       49138700353719
+      ]
+     },
+     "available": true,
+     "price": "39.99",
+     "grams": 54,
+     "compare_at_price": null,
+     "position": 3,
+     "product_id": 8604688613559,
+     "created_at": "2026-09-09T13:51:41-05:00",
+     "updated_at": "2026-11-30T02:42:33-06:00"
+    }
+   ],
+   "images": [
+    {
+     "id": 46448468000951,
+     "created_at": "2026-07-16T16:01:51-05:00",
+     "position": 1,
+     "updated_at": "2026-07-16T16:01:52-05:00",
+     "product_id": 8604688613559,
+     "variant_ids": [],
+     "src": "https://cdn.shopify.com/s/files/1/0199/7596/files/hero-images-blue-polka-dot-1.jpg?v=1784235712",
+     "width": 720,
+     "height": 960
+    },
+    {
+     "id": 46448468033719,
+     "created_at": "2026-07-16T16:01:51-05:00",
+     "position": 2,
+     "updated_at": "2026-07-16T16:01:52-05:00",
+     "product_id": 8604688613559,
+     "variant_ids": [],
+     "src": "https://cdn.shopify.com/s/files/1/0199/7596/files/hero-images-blue-polka-dot-3.jpg?v=1784235712",
+     "width": 720,
+     "height": 960
+    },
+    {
+     "id": 46448468099255,
+     "created_at": "2026-07-16T16:01:51-05:00",
+     "position": 3,
+     "updated_at": "2026-07-16T16:01:52-05:00",
+     "product_id": 8604688613559,
+     "variant_ids": [],
+     "src": "https://cdn.shopify.com/s/files/1/0199/7596/files/hero-images-blue-polka-dot-2.jpg?v=1784235712",
+     "width": 720,
+     "height": 960
+    }
+   ],
+   "options": [
+    {
+     "name": "Brand",
+     "position": 1,
+     "values": [
+      "Apple",
+      "Samsung"
+     ]
+    },
+    {
+     "name": "Phone Type",
+     "position": 2,
+     "values": [
+      "iPhone 18 Pro Max & 17 Pro Max (6.9\" Screen)",
+      "iPhone 18 Pro & 17 Pro (6.3\" Screen)",
+      "iPhone 17 Air (6.5\" Screen)",
+      "iPhone 17 (6.3\" Screen)",
+      "iPhone 17e, 16e, 14, & 13 (6.1\" Screen)",
+      "iPhone 16 Pro Max (6.9\" Screen)",
+      "iPhone 16 Pro (6.3\" Screen)",
+      "iPhone 16 Plus (6.7\" Screen)",
+      "iPhone 16 (6.1\" Screen)",
+      "iPhone 15 Pro Max (6.7\" Screen)",
+      "iPhone 15 Pro (6.1\" Screen)",
+      "iPhone 15 Plus (6.7\" Screen)",
+      "iPhone 15 (6.1\" Screen)",
+      "iPhone 14 Pro Max (6.7\" Screen)",
+      "iPhone 14 Pro (6.1\" Screen)",
+      "iPhone 14 Plus (6.7\" Screen)",
+      "iPhone 13 Pro Max & 12 Pro Max (6.7\" Screen)",
+      "Galaxy S26 Ultra (6.9\" Screen)",
+      "Galaxy S26 Plus (6.7\" Screen)",
+      "Galaxy S26 (6.3\" Screen)",
+      "Galaxy S25 Ultra (6.9\" Screen)"
+     ]
+    },
+    {
+     "name": "Orientation",
+     "position": 3,
+     "values": [
+      "Righty",
+      "Lefty",
+      "Ambidextrous"
+     ]
+    }
+   ]
+  },
+  {
+   "id": 8601480265911,
+   "title": "Caramel Checkered",
+   "handle": "caramel-checkered",
+   "body_html": "<p><span style=\"color: rgb(128, 128, 128);\"><em>A warm, grounded neutral designed to bring a sense of comfort and quiet luxury to everyday life.</em></span></p>",
+   "published_at": "2026-07-23T22:00:08-05:00",
+   "created_at": "2026-06-09T09:03:55-05:00",
+   "updated_at": "2026-11-30T02:42:33-06:00",
+   "vendor": "LoopyCases\u00ae",
+   "product_type": "cases",
+   "tags": [
+    "Contains i13/i12 6.7 UNI",
+    "pf-plp-exp"
+   ],
+   "variants": [
+    {
+     "id": 49138754617527,
+     "title": "Apple / iPhone 18 Pro Max & 17 Pro Max (6.9\" Screen) / Righty",
+     "option1": "Apple",
+     "option2": "iPhone 18 Pro Max & 17 Pro Max (6.9\" Screen)",
+     "option3": "Righty",
+     "sku": "i18/i17-og-6.9PROMAX-R-CaramelCheckered",
+     "requires_shipping": true,
+     "taxable": true,
+     "featured_image": {
+      "id": 46415061418167,
+      "product_id": 8601480265911,
+      "position": 6,
+      "created_at": "2026-07-15T09:11:37-05:00",
+      "updated_at": "2026-07-15T09:11:38-05:00",
+      "alt": "The iPhone 17 Pro Max Caramel Checkered Loopy Case.",
+      "width": 720,
+      "height": 960,
+      "src": "https://cdn.shopify.com/s/files/1/0199/7596/files/17-6.9-Pro-Caramel-Check.jpg?v=1784124698",
+      "variant_ids": [
+       48535553704119,
+       48535553736887,
+       49138754617527,
+       49138755109047
+      ]
+     },
+     "available": true,
+     "price": "39.99",
+     "grams": 60,
+     "compare_at_price": null,
+     "position": 1,
+     "product_id": 8601480265911,
+     "created_at": "2026-09-09T13:53:42-05:00",
+     "updated_at": "2026-11-30T02:42:33-06:00"
+    },
+    {
+     "id": 49138755109047,
+     "title": "Apple / iPhone 18 Pro Max & 17 Pro Max (6.9\" Screen) / Lefty",
+     "option1": "Apple",
+     "option2": "iPhone 18 Pro Max & 17 Pro Max (6.9\" Screen)",
+     "option3": "Lefty",
+     "sku": "i18/i17-og-6.9PROMAX-LEFTY-CaramelCheckered",
+     "requires_shipping": true,
+     "taxable": true,
+     "featured_image": {
+      "id": 46415061418167,
+      "product_id": 8601480265911,
+      "position": 6,
+      "created_at": "2026-07-15T09:11:37-05:00",
+      "updated_at": "2026-07-15T09:11:38-05:00",
+      "alt": "The iPhone 17 Pro Max Caramel Checkered Loopy Case.",
+      "width": 720,
+      "height": 960,
+      "src": "https://cdn.shopify.com/s/files/1/0199/7596/files/17-6.9-Pro-Caramel-Check.jpg?v=1784124698",
+      "variant_ids": [
+       48535553704119,
+       48535553736887,
+       49138754617527,
+       49138755109047
+      ]
+     },
+     "available": true,
+     "price": "39.99",
+     "grams": 60,
+     "compare_at_price": null,
+     "position": 2,
+     "product_id": 8601480265911,
+     "created_at": "2026-09-09T13:53:54-05:00",
+     "updated_at": "2026-11-30T02:42:33-06:00"
+    },
+    {
+     "id": 49138756780215,
+     "title": "Apple / iPhone 18 Pro & 17 Pro (6.3\" Screen) / Righty",
+     "option1": "Apple",
+     "option2": "iPhone 18 Pro & 17 Pro (6.3\" Screen)",
+     "option3": "Righty",
+     "sku": "i18/i17-og-6.3PRO-R-CaramelCheckered",
+     "requires_shipping": true,
+     "taxable": true,
+     "featured_image": {
+      "id": 46415061647543,
+      "product_id": 8601480265911,
+      "position": 7,
+      "created_at": "2026-07-15T09:11:37-05:00",
+      "updated_at": "2026-07-15T09:11:38-05:00",
+      "alt": "The iPhone 17 Pro Caramel Checkered Loopy Case.",
+      "width": 720,
+      "height": 960,
+      "src": "https://cdn.shopify.com/s/files/1/0199/7596/files/17-6.3-Pro-Caramel-Check.jpg?v=1784124698",
+      "variant_ids": [
+       48535553802423,
+       49138756780215,
+       49138757075127
+      ]
+     },
+     "available": true,
+     "price": "39.99",
+     "grams": 54,
+     "compare_at_price": null,
+     "position": 3,
+     "product_id": 8601480265911,
+     "created_at": "2026-09-09T13:54:13-05:00",
+     "updated_at": "2026-11-30T02:42:33-06:00"
+    }
+   ],
+   "images": [
+    {
+     "id": 46448526360759,
+     "created_at": "2026-07-16T16:41:12-05:00",
+     "position": 1,
+     "updated_at": "2026-07-16T16:41:13-05:00",
+     "product_id": 8601480265911,
+     "variant_ids": [],
+     "src": "https://cdn.shopify.com/s/files/1/0199/7596/files/hero-images-caramel-check-1.jpg?v=1784238073",
+     "width": 720,
+     "height": 960
+    },
+    {
+     "id": 46448526426295,
+     "created_at": "2026-07-16T16:41:12-05:00",
+     "position": 2,
+     "updated_at": "2026-07-16T16:41:13-05:00",
+     "product_id": 8601480265911,
+     "variant_ids": [],
+     "src": "https://cdn.shopify.com/s/files/1/0199/7596/files/hero-images-caramel-check-3.jpg?v=1784238073",
+     "width": 720,
+     "height": 960
+    },
+    {
+     "id": 46448526459063,
+     "created_at": "2026-07-16T16:41:12-05:00",
+     "position": 3,
+     "updated_at": "2026-07-16T16:41:13-05:00",
+     "product_id": 8601480265911,
+     "variant_ids": [],
+     "src": "https://cdn.shopify.com/s/files/1/0199/7596/files/hero-images-caramel-check-2.jpg?v=1784238073",
+     "width": 720,
+     "height": 960
+    }
+   ],
+   "options": [
+    {
+     "name": "Brand",
+     "position": 1,
+     "values": [
+      "Apple",
+      "Samsung"
+     ]
+    },
+    {
+     "name": "Phone Type",
+     "position": 2,
+     "values": [
+      "iPhone 18 Pro Max & 17 Pro Max (6.9\" Screen)",
+      "iPhone 18 Pro & 17 Pro (6.3\" Screen)",
+      "iPhone 17 Pro Max (6.9\" Screen)",
+      "iPhone 17 Pro (6.3\" Screen)",
+      "iPhone 17 Air (6.5\" Screen)",
+      "iPhone 17 (6.3\" Screen)",
+      "iPhone 17e, 16e, 14, & 13 (6.1\" Screen)",
+      "iPhone 16 Pro Max (6.9\" Screen)",
+      "iPhone 16 Pro (6.3\" Screen)",
+      "iPhone 16 Plus (6.7\" Screen)",
+      "iPhone 16 (6.1\" Screen)",
+      "iPhone 15 Pro Max (6.7\" Screen)",
+      "iPhone 15 Pro (6.1\" Screen)",
+      "iPhone 15 Plus (6.7\" Screen)",
+      "iPhone 15 (6.1\" Screen)",
+      "iPhone 14 Pro Max (6.7\" Screen)",
+      "iPhone 14 Pro (6.1\" Screen)",
+      "iPhone 14 Plus (6.7\" Screen)",
+      "iPhone 13 Pro Max & 12 Pro Max (6.7\" Screen)",
+      "Galaxy S26 Ultra (6.9\" Screen)",
+      "Galaxy S26 Plus (6.7\" Screen)",
+      "Galaxy S26 (6.3\" Screen)",
+      "Galaxy S25 Ultra (6.9\" Screen)"
+     ]
+    },
+    {
+     "name": "Orientation",
+     "position": 3,
+     "values": [
+      "Righty",
+      "Lefty",
+      "Ambidextrous"
+     ]
+    }
+   ]
+  },
+  {
+   "id": 8610507522231,
+   "title": "Lilac Fields",
+   "handle": "lilac-fields",
+   "body_html": "<p><span style=\"color: rgb(128, 128, 128);\"><em>Escape into tranquility in a dreamy, calm, blooming meadow with Lilac Fields.</em></span></p>",
+   "published_at": "2026-07-09T22:00:18-05:00",
+   "created_at": "2026-06-16T12:58:37-05:00",
+   "updated_at": "2026-11-30T02:42:33-06:00",
+   "vendor": "LoopyCases\u00ae",
+   "product_type": "cases",
+   "tags": [
+    "Contains i13/i12 6.7 UNI"
+   ],
+   "variants": [
+    {
+     "id": 49138080448695,
+     "title": "Apple / iPhone 18 Pro Max & 17 Pro Max (6.9\" Screen) / Righty",
+     "option1": "Apple",
+     "option2": "iPhone 18 Pro Max & 17 Pro Max (6.9\" Screen)",
+     "option3": "Righty",
+     "sku": "i18/i17-CLR-6.9PROMAX-R-LilacFields",
+     "requires_shipping": true,
+     "taxable": true,
+     "featured_image": {
+      "id": 46073843024055,
+      "product_id": 8610507522231,
+      "position": 6,
+      "created_at": "2026-06-29T22:53:39-05:00",
+      "updated_at": "2026-06-29T22:53:41-05:00",
+      "alt": "The iPhone 17 Pro Max Lilac Fields Loopy Case.",
+      "width": 720,
+      "height": 960,
+      "src": "https://cdn.shopify.com/s/files/1/0199/7596/files/17-6.9-Pro-Lilac-Fields.jpg?v=1782791621",
+      "variant_ids": [
+       48618534371511,
+       48618534404279,
+       49138080448695,
+       49138091262135
+      ]
+     },
+     "available": true,
+     "price": "42.99",
+     "grams": 60,
+     "compare_at_price": null,
+     "position": 1,
+     "product_id": 8610507522231,
+     "created_at": "2026-09-09T13:13:25-05:00",
+     "updated_at": "2026-11-30T02:42:33-06:00"
+    },
+    {
+     "id": 49138091262135,
+     "title": "Apple / iPhone 18 Pro Max & 17 Pro Max (6.9\" Screen) / Lefty",
+     "option1": "Apple",
+     "option2": "iPhone 18 Pro Max & 17 Pro Max (6.9\" Screen)",
+     "option3": "Lefty",
+     "sku": "i18/i17-CLR-6.9PROMAX-LEFTY-LilacFields",
+     "requires_shipping": true,
+     "taxable": true,
+     "featured_image": {
+      "id": 46073843024055,
+      "product_id": 8610507522231,
+      "position": 6,
+      "created_at": "2026-06-29T22:53:39-05:00",
+      "updated_at": "2026-06-29T22:53:41-05:00",
+      "alt": "The iPhone 17 Pro Max Lilac Fields Loopy Case.",
+      "width": 720,
+      "height": 960,
+      "src": "https://cdn.shopify.com/s/files/1/0199/7596/files/17-6.9-Pro-Lilac-Fields.jpg?v=1782791621",
+      "variant_ids": [
+       48618534371511,
+       48618534404279,
+       49138080448695,
+       49138091262135
+      ]
+     },
+     "available": true,
+     "price": "42.99",
+     "grams": 60,
+     "compare_at_price": null,
+     "position": 2,
+     "product_id": 8610507522231,
+     "created_at": "2026-09-09T13:13:37-05:00",
+     "updated_at": "2026-11-30T02:42:33-06:00"
+    },
+    {
+     "id": 49138106073271,
+     "title": "Apple / iPhone 18 Pro & 17 Pro (6.3\" Screen) / Righty",
+     "option1": "Apple",
+     "option2": "iPhone 18 Pro & 17 Pro (6.3\" Screen)",
+     "option3": "Righty",
+     "sku": "i18/i17-CLR-6.3PRO-R-LilacFields",
+     "requires_shipping": true,
+     "taxable": true,
+     "featured_image": {
+      "id": 46073843220663,
+      "product_id": 8610507522231,
+      "position": 7,
+      "created_at": "2026-06-29T22:53:39-05:00",
+      "updated_at": "2026-06-29T22:53:41-05:00",
+      "alt": "The iPhone 17 Pro Lilac Fields Loopy Case.",
+      "width": 720,
+      "height": 960,
+      "src": "https://cdn.shopify.com/s/files/1/0199/7596/files/17-6.3-Pro-Lilac-Fields.jpg?v=1782791621",
+      "variant_ids": [
+       48618534437047,
+       48618534469815,
+       49138106073271,
+       49138129764535
+      ]
+     },
+     "available": true,
+     "price": "42.99",
+     "grams": 54,
+     "compare_at_price": null,
+     "position": 3,
+     "product_id": 8610507522231,
+     "created_at": "2026-09-09T13:13:54-05:00",
+     "updated_at": "2026-11-30T02:42:33-06:00"
+    }
+   ],
+   "images": [
+    {
+     "id": 45863068729527,
+     "created_at": "2026-06-18T12:22:42-05:00",
+     "position": 1,
+     "updated_at": "2026-06-18T12:22:44-05:00",
+     "product_id": 8610507522231,
+     "variant_ids": [],
+     "src": "https://cdn.shopify.com/s/files/1/0199/7596/files/lilac-fields-1.jpg?v=1781803364",
+     "width": 720,
+     "height": 960
+    },
+    {
+     "id": 45863068762295,
+     "created_at": "2026-06-18T12:22:42-05:00",
+     "position": 2,
+     "updated_at": "2026-06-18T12:22:44-05:00",
+     "product_id": 8610507522231,
+     "variant_ids": [],
+     "src": "https://cdn.shopify.com/s/files/1/0199/7596/files/lilac-fields-2.jpg?v=1781803364",
+     "width": 720,
+     "height": 960
+    },
+    {
+     "id": 45863068795063,
+     "created_at": "2026-06-18T12:22:42-05:00",
+     "position": 3,
+     "updated_at": "2026-06-18T12:22:44-05:00",
+     "product_id": 8610507522231,
+     "variant_ids": [],
+     "src": "https://cdn.shopify.com/s/files/1/0199/7596/files/lilac-fields-5.jpg?v=1781803364",
+     "width": 720,
+     "height": 960
+    }
+   ],
+   "options": [
+    {
+     "name": "Brand",
+     "position": 1,
+     "values": [
+      "Apple",
+      "Samsung"
+     ]
+    },
+    {
+     "name": "Phone Type",
+     "position": 2,
+     "values": [
+      "iPhone 18 Pro Max & 17 Pro Max (6.9\" Screen)",
+      "iPhone 18 Pro & 17 Pro (6.3\" Screen)",
+      "iPhone 17 Pro Max (6.9\" Screen)",
+      "iPhone 17 Pro (6.3\" Screen)",
+      "iPhone 17 Air (6.5\" Screen)",
+      "iPhone 17 (6.3\" Screen)",
+      "iPhone 17e, 16e, 14, & 13 (6.1\" Screen)",
+      "iPhone 16 Pro Max (6.9\" Screen)",
+      "iPhone 16 Pro (6.3\" Screen)",
+      "iPhone 16 Plus (6.7\" Screen)",
+      "iPhone 16 (6.1\" Screen)",
+      "iPhone 15 Pro Max (6.7\" Screen)",
+      "iPhone 15 Pro (6.1\" Screen)",
+      "iPhone 15 Plus (6.7\" Screen)",
+      "iPhone 15 (6.1\" Screen)",
+      "iPhone 14 Pro Max (6.7\" Screen)",
+      "iPhone 14 Pro (6.1\" Screen)",
+      "iPhone 14 Plus (6.7\" Screen)",
+      "iPhone 13 Pro Max & 12 Pro Max (6.7\" Screen)",
+      "iPhone 13 Pro (6.1\" Screen)",
+      "Galaxy S26 Ultra (6.9\" Screen)",
+      "Galaxy S26 Plus (6.7\" Screen)",
+      "Galaxy S26 (6.3\" Screen)",
+      "Galaxy S25 Ultra (6.9\" Screen)"
+     ]
+    },
+    {
+     "name": "Orientation",
+     "position": 3,
+     "values": [
+      "Righty",
+      "Lefty",
+      "Ambidextrous"
+     ]
+    }
+   ]
+  },
+  {
+   "id": 8577451851959,
+   "title": "Daydream Blur",
+   "handle": "daydream-blur",
+   "body_html": "<p class=\"p1\"><span style=\"color: rgb(179, 179, 179);\"><em>Float through summer with an easygoing, laid-back design ideal for enjoying sunshine, carefree days, and positive vibes.</em></span></p>",
+   "published_at": "2026-06-18T22:00:32-05:00",
+   "created_at": "2026-05-21T09:06:07-05:00",
+   "updated_at": "2026-11-30T02:42:33-06:00",
+   "vendor": "LoopyCases\u00ae",
+   "product_type": "cases",
+   "tags": [
+    "Contains i13/i12 6.7 UNI"
+   ],
+   "variants": [
+    {
+     "id": 48484134256823,
+     "title": "Apple / iPhone 17 Pro Max (6.9\" Screen) / Righty",
+     "option1": "Apple",
+     "option2": "iPhone 17 Pro Max (6.9\" Screen)",
+     "option3": "Righty",
+     "sku": "i17-og-6.9PROMAX-R-DaydreamBlur",
+     "requires_shipping": true,
+     "taxable": true,
+     "featured_image": {
+      "id": 45829336694967,
+      "product_id": 8577451851959,
+      "position": 19,
+      "created_at": "2026-06-17T09:00:13-05:00",
+      "updated_at": "2026-06-17T09:00:15-05:00",
+      "alt": "The iPhone 17 Pro Max Daydream Blur Loopy Case.",
+      "width": 720,
+      "height": 960,
+      "src": "https://cdn.shopify.com/s/files/1/0199/7596/files/17-6.9-Pro-Daydream-Blur.jpg?v=1781704815",
+      "variant_ids": [
+       48484134256823,
+       48484134289591
+      ]
+     },
+     "available": true,
+     "price": "39.99",
+     "grams": 57,
+     "compare_at_price": null,
+     "position": 1,
+     "product_id": 8577451851959,
+     "created_at": "2026-05-21T09:06:08-05:00",
+     "updated_at": "2026-11-30T02:42:33-06:00"
+    },
+    {
+     "id": 48484134289591,
+     "title": "Apple / iPhone 17 Pro Max (6.9\" Screen) / Lefty",
+     "option1": "Apple",
+     "option2": "iPhone 17 Pro Max (6.9\" Screen)",
+     "option3": "Lefty",
+     "sku": "i17-og-6.9PROMAX-LEFTY-DaydreamBlur",
+     "requires_shipping": true,
+     "taxable": true,
+     "featured_image": {
+      "id": 45829336694967,
+      "product_id": 8577451851959,
+      "position": 19,
+      "created_at": "2026-06-17T09:00:13-05:00",
+      "updated_at": "2026-06-17T09:00:15-05:00",
+      "alt": "The iPhone 17 Pro Max Daydream Blur Loopy Case.",
+      "width": 720,
+      "height": 960,
+      "src": "https://cdn.shopify.com/s/files/1/0199/7596/files/17-6.9-Pro-Daydream-Blur.jpg?v=1781704815",
+      "variant_ids": [
+       48484134256823,
+       48484134289591
+      ]
+     },
+     "available": false,
+     "price": "39.99",
+     "grams": 57,
+     "compare_at_price": null,
+     "position": 2,
+     "product_id": 8577451851959,
+     "created_at": "2026-05-21T09:06:08-05:00",
+     "updated_at": "2026-11-30T02:42:33-06:00"
+    },
+    {
+     "id": 48484134322359,
+     "title": "Apple / iPhone 17 Pro (6.3\" Screen) / Righty",
+     "option1": "Apple",
+     "option2": "iPhone 17 Pro (6.3\" Screen)",
+     "option3": "Righty",
+     "sku": "i17-og-6.3PRO-R-DaydreamBlur",
+     "requires_shipping": true,
+     "taxable": true,
+     "featured_image": {
+      "id": 45585020485815,
+      "product_id": 8577451851959,
+      "position": 6,
+      "created_at": "2026-06-01T14:03:09-05:00",
+      "updated_at": "2026-06-01T14:03:11-05:00",
+      "alt": "The iPhone 17 Pro Daydream Blur Loopy Case.",
+      "width": 720,
+      "height": 960,
+      "src": "https://cdn.shopify.com/s/files/1/0199/7596/files/17-6.3-Pro-Daydream-Blur.jpg?v=1780340591",
+      "variant_ids": [
+       48484134322359,
+       48484134355127
+      ]
+     },
+     "available": false,
+     "price": "39.99",
+     "grams": 51,
+     "compare_at_price": null,
+     "position": 3,
+     "product_id": 8577451851959,
+     "created_at": "2026-05-21T09:06:08-05:00",
+     "updated_at": "2026-11-30T02:42:33-06:00"
+    }
+   ],
+   "images": [
+    {
+     "id": 45740443599031,
+     "created_at": "2026-06-11T11:54:30-05:00",
+     "position": 1,
+     "updated_at": "2026-06-11T11:54:32-05:00",
+     "product_id": 8577451851959,
+     "variant_ids": [],
+     "src": "https://cdn.shopify.com/s/files/1/0199/7596/files/daydream-blur-3.jpg?v=1781196872",
+     "width": 720,
+     "height": 960
+    },
+    {
+     "id": 45740443631799,
+     "created_at": "2026-06-11T11:54:30-05:00",
+     "position": 2,
+     "updated_at": "2026-06-11T11:54:32-05:00",
+     "product_id": 8577451851959,
+     "variant_ids": [],
+     "src": "https://cdn.shopify.com/s/files/1/0199/7596/files/daydream-blur-4.jpg?v=1781196872",
+     "width": 720,
+     "height": 960
+    },
+    {
+     "id": 45740443664567,
+     "created_at": "2026-06-11T11:54:30-05:00",
+     "position": 3,
+     "updated_at": "2026-06-11T11:54:32-05:00",
+     "product_id": 8577451851959,
+     "variant_ids": [],
+     "src": "https://cdn.shopify.com/s/files/1/0199/7596/files/daydream-blur-1.jpg?v=1781196872",
+     "width": 720,
+     "height": 960
+    }
+   ],
+   "options": [
+    {
+     "name": "Brand",
+     "position": 1,
+     "values": [
+      "Apple",
+      "Samsung"
+     ]
+    },
+    {
+     "name": "Phone Type",
+     "position": 2,
+     "values": [
+      "iPhone 17 Pro Max (6.9\" Screen)",
+      "iPhone 17 Pro (6.3\" Screen)",
+      "iPhone 17 Air (6.5\" Screen)",
+      "iPhone 17 (6.3\" Screen)",
+      "iPhone 17e, 16e, 14, & 13 (6.1\" Screen)",
+      "iPhone 16 Pro Max (6.9\" Screen)",
+      "iPhone 16 Pro (6.3\" Screen)",
+      "iPhone 16 Plus (6.7\" Screen)",
+      "iPhone 16 (6.1\" Screen)",
+      "iPhone 15 Pro Max (6.7\" Screen)",
+      "iPhone 15 Pro (6.1\" Screen)",
+      "iPhone 15 Plus (6.7\" Screen)",
+      "iPhone 15 (6.1\" Screen)",
+      "iPhone 14 Pro Max (6.7\" Screen)",
+      "iPhone 14 Pro (6.1\" Screen)",
+      "iPhone 14 Plus (6.7\" Screen)",
+      "iPhone 13 Pro Max & 12 Pro Max (6.7\" Screen)",
+      "iPhone 13 Pro (6.1\" Screen)",
+      "Galaxy S26 Ultra (6.9\" Screen)",
+      "Galaxy S26 Plus (6.7\" Screen)",
+      "Galaxy S26 (6.3\" Screen)",
+      "Galaxy S25 Ultra (6.9\" Screen)"
+     ]
+    },
+    {
+     "name": "Orientation",
+     "position": 3,
+     "values": [
+      "Righty",
+      "Lefty",
+      "Ambidextrous"
+     ]
+    }
+   ]
+  }
+ ]
+}
