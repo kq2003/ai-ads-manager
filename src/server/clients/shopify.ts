@@ -147,33 +147,68 @@ async function fetchPage(storeUrl: string, page: number): Promise<unknown> {
 }
 
 /**
- * Reads the whole catalog, page by page, until a short page or MAX_PAGES. Throws
- * ExternalServiceError("shopify", "no_feed") when the store doesn't serve the feed (Gymshark 403,
- * Ruggable 404), so the research service can switch to product pages.
+ * The addresses to try for a store's feed. `store_url` is the canonical key without "www." (so
+ * "loopycases.com" and "www.loopycases.com" are one brand), but some stores only serve the feed on
+ * one of the two hosts: mejuri.com/products.json is 404 while www.mejuri.com/products.json works,
+ * and the bare domain doesn't redirect. So we try www first (most Shopify stores use it), then bare.
+ */
+export function feedOrigins(storeUrl: string): string[] {
+  const { hostname } = new URL(storeUrl);
+  const bare = hostname.replace(/^www\./, "");
+  return [`https://www.${bare}`, `https://${bare}`];
+}
+
+function isNoFeed(error: unknown): boolean {
+  return error instanceof ExternalServiceError && error.reason === "no_feed";
+}
+
+/**
+ * Reads the whole catalog, page by page, until a short page or MAX_PAGES, from the first origin in
+ * feedOrigins() that serves the feed. Throws ExternalServiceError("shopify", "no_feed") when neither
+ * does (Gymshark 403, Ruggable 404), so the research service can switch to product pages.
  */
 export async function fetchCatalog(
   storeUrl: string,
-  fetchPageImpl: (storeUrl: string, page: number) => Promise<unknown> = fetchPage,
-): Promise<{ products: CatalogProduct[]; pages: number }> {
-  const products: CatalogProduct[] = [];
-  let pages = 0;
-  for (let page = 1; page <= MAX_PAGES; page++) {
-    const { products: rows, rawCount } = parseFeedPage(storeUrl, await fetchPageImpl(storeUrl, page));
-    pages = page;
-    products.push(...rows);
-    if (rawCount < PAGE_SIZE) break;
+  fetchPageImpl: (origin: string, page: number) => Promise<unknown> = fetchPage,
+): Promise<{ products: CatalogProduct[]; pages: number; origin: string }> {
+  let lastError: unknown;
+  for (const origin of feedOrigins(storeUrl)) {
+    let first: unknown;
+    try {
+      first = await fetchPageImpl(origin, 1);
+    } catch (error) {
+      if (!isNoFeed(error)) throw error;
+      lastError = error;
+      continue;
+    }
+    const products: CatalogProduct[] = [];
+    let body = first;
+    let pages = 0;
+    for (let page = 1; page <= MAX_PAGES; page++) {
+      if (page > 1) body = await fetchPageImpl(origin, page);
+      const { products: rows, rawCount } = parseFeedPage(origin, body);
+      pages = page;
+      products.push(...rows);
+      if (rawCount < PAGE_SIZE) break;
+    }
+    return { products, pages, origin };
   }
-  return { products, pages };
+  throw lastError;
 }
 
-/** One cheap request to see whether a store serves its feed from wherever this code runs. */
-export async function probeFeed(storeUrl: string): Promise<{ store: string; status: number | null; feed: boolean; error?: string }> {
-  try {
-    const response = await fetchUntrusted(`${storeUrl}/products.json?limit=1`, 15_000);
-    const feed = response.ok && (response.headers.get("content-type") ?? "").includes("json");
-    await response.body?.cancel();
-    return { store: storeUrl, status: response.status, feed };
-  } catch (error) {
-    return { store: storeUrl, status: null, feed: false, error: error instanceof Error ? error.message : String(error) };
+/** One cheap request per origin to see whether a store serves its feed from wherever this code runs. */
+export async function probeFeed(storeUrl: string): Promise<{ store: string; origin: string | null; status: number | null; feed: boolean; error?: string }> {
+  let last: { status: number | null; error?: string } = { status: null };
+  for (const origin of feedOrigins(storeUrl)) {
+    try {
+      const response = await fetchUntrusted(`${origin}/products.json?limit=1`, 15_000);
+      const feed = response.ok && (response.headers.get("content-type") ?? "").includes("json");
+      await response.body?.cancel();
+      if (feed) return { store: storeUrl, origin, status: response.status, feed };
+      last = { status: response.status };
+    } catch (error) {
+      last = { status: null, error: error instanceof Error ? error.message : String(error) };
+    }
   }
+  return { store: storeUrl, origin: null, feed: false, ...last };
 }
