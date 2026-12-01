@@ -31,6 +31,11 @@ test("an example store starts a session: research streams in, the board panel op
   await expect(page.getByTestId("board-panel").getByText(/\d{2,} products/).first()).toBeVisible();
   const id = page.url().split("/").at(-1)!;
   await expect(page.locator(`[data-session-id="${id}"]`)).toBeVisible();
+  // Stop card 1: the brand kit card, with Loopy's logo (23).
+  const card = page.getByRole("region", { name: "Brand kit card" });
+  await expect(card.getByText("Is this your brand?")).toBeVisible();
+  await expect(card.getByRole("img", { name: "Brand logo" })).toBeVisible();
+  await expect(card.getByLabel("Headings font")).toHaveValue(/\S/);
 });
 
 test("the model titles the chat after the first exchange (37)", async ({ page }) => {
@@ -47,6 +52,22 @@ test("the conversation survives a reload (21)", async ({ page }) => {
   await page.reload();
   await expect(page.getByText("Research https://loopycases.com")).toBeVisible();
   await expect(page.getByText(/Read \d+ products from the Shopify feed/)).toBeVisible();
+});
+
+test("Looks right saves the brand kit and the agent continues (23)", async ({ page }) => {
+  await page.goto("/");
+  await sessionRows(page).first().getByRole("link").click();
+  const card = page.getByRole("region", { name: "Brand kit card" });
+  await expect(card).toBeVisible();
+  await card.getByLabel("Voice").fill("playful, giftable, a little extra");
+  await card.getByRole("button", { name: "Looks right" }).click();
+  await expect(agentChat(page).getByText("Brand kit confirmed", { exact: true })).toBeVisible();
+  const board = page.getByRole("region", { name: "Board" });
+  await expect(board.getByText("brand kit confirmed").first()).toBeVisible();
+  await board.getByRole("tab", { name: "Brand kit" }).click();
+  await expect(board.getByText("playful, giftable, a little extra")).toBeVisible();
+  // The agent replies after the card (the stream continued with the tool result).
+  await expect(page.getByPlaceholder("Tell the agent what to change…")).toBeEnabled();
 });
 
 test("pasting a known store starts a new session without researching again (31, 36)", async ({ page }) => {

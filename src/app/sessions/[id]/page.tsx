@@ -1,10 +1,11 @@
 import { notFound } from "next/navigation";
 import { Suspense } from "react";
 import { z } from "zod";
+import { dehydrate, HydrationBoundary, QueryClient } from "@tanstack/react-query";
 import { NotFoundError } from "@/lib/errors";
-import { getBrand } from "@/server/services/brand";
+import { brandKitCache } from "@/lib/brand-kit";
+import { getBrandKit } from "@/server/services/brand";
 import { getSession, loadHistory } from "@/server/services/chat";
-import { countProducts } from "@/server/services/research";
 import { Workspace } from "@/components/workspace/workspace";
 
 // A session (Kai, 12-02; Product & UX Design, walkthrough steps 2–8): the chat, centered, and the
@@ -29,20 +30,15 @@ async function SessionWorkspace({ params }: { params: PageProps<"/sessions/[id]"
     if (error instanceof NotFoundError) notFound();
     throw error;
   }
-  const brand = await getBrand(session.brandId);
-  const [history, productCount] = await Promise.all([loadHistory(id), countProducts(brand.id)]);
+  const [kit, history] = await Promise.all([getBrandKit(session.brandId), loadHistory(id)]);
+  // First paint: the brand kit goes into the browser's query cache, so useBrandKit doesn't refetch
+  // on load (Technical Design section 6, HydrationBoundary).
+  const queryClient = new QueryClient();
+  queryClient.setQueryData(brandKitCache.key(kit.id), kit);
   return (
-    <Workspace
-      session={{ id: session.id, title: session.title }}
-      brand={{
-        id: brand.id,
-        storeUrl: brand.store_url,
-        name: brand.name,
-        researchStatus: brand.research_status,
-      }}
-      productCount={productCount}
-      initialMessages={history}
-    />
+    <HydrationBoundary state={dehydrate(queryClient)}>
+      <Workspace session={{ id: session.id, title: session.title }} brand={{ id: kit.id, storeUrl: kit.storeUrl }} initialMessages={history} />
+    </HydrationBoundary>
   );
 }
 

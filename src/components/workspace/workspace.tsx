@@ -3,17 +3,13 @@
 import { useCallback, useRef, useState, useSyncExternalStore } from "react";
 import type { UIMessage } from "ai";
 import { PanelRightCloseIcon, PanelRightOpenIcon } from "lucide-react";
+import { useBrandKit } from "@/hooks/use-brand-kit";
 import { Button } from "@/components/ui/button";
 import { SidebarTrigger } from "@/components/ui/sidebar";
 import { ChatPanel } from "./chat-panel";
 import { Board } from "./board";
 
-export type WorkspaceBrand = {
-  id: string;
-  storeUrl: string;
-  name: string | null;
-  researchStatus: string;
-};
+export type WorkspaceBrand = { id: string; storeUrl: string };
 
 export type WorkspaceSession = { id: string; title: string | null };
 
@@ -43,15 +39,14 @@ function useSavedWidth(): number | null {
 export function Workspace({
   session,
   brand,
-  productCount,
   initialMessages,
 }: {
   session: WorkspaceSession;
   brand: WorkspaceBrand;
-  productCount: number;
   initialMessages: UIMessage[];
 }) {
-  const hasContent = brand.researchStatus !== "researching" || productCount > 0;
+  const { data: kit } = useBrandKit(brand.id);
+  const hasContent = !!kit && (kit.researchStatus !== "researching" || kit.productCount > 0);
   const [panelOpen, setPanelOpen] = useState<boolean | null>(null); // null: follow hasContent
   const open = panelOpen ?? hasContent;
 
@@ -103,7 +98,7 @@ export function Workspace({
       <header className="flex h-12 shrink-0 items-center gap-2 border-b px-3">
         <SidebarTrigger />
         <h1 className="min-w-0 flex-1 truncate font-medium text-sm">
-          {session.title ?? `New chat · ${brand.name ?? new URL(brand.storeUrl).hostname}`}
+          {session.title ?? `New chat · ${kit?.name ?? new URL(brand.storeUrl).hostname}`}
         </h1>
         <Button variant="ghost" size="sm" aria-pressed={open} onClick={() => setPanelOpen(!open)}>
           {open ? <PanelRightCloseIcon /> : <PanelRightOpenIcon />} {open ? "Hide board" : "Show board"}
@@ -114,7 +109,6 @@ export function Workspace({
           <ChatPanel
             session={session}
             brand={brand}
-            productCount={productCount}
             initialMessages={initialMessages}
             className={open ? "w-full" : "w-full max-w-3xl"}
           />
@@ -134,7 +128,7 @@ export function Workspace({
               className="w-1.5 shrink-0 cursor-col-resize bg-border transition-colors hover:bg-primary/40 focus-visible:bg-primary/60 focus-visible:outline-none"
             />
             <div className="flex min-h-0 shrink-0 flex-col" style={{ width: width ?? "55%" }} data-testid="board-panel">
-              <Board brand={brand} productCount={productCount} />
+              <Board brandId={brand.id} />
             </div>
           </>
         ) : null}

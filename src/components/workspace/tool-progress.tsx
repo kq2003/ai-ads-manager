@@ -18,6 +18,7 @@ const RUNNING: Record<string, string> = {
   researchStore: "Reading the store: products, logo, colors and voice…",
   readProductPages: "Reading product pages…",
   listProducts: "Looking through the catalog…",
+  updateBrandKit: "Updating the brand kit…",
 };
 
 function doneLine(tool: string, output: Output): string {
@@ -35,6 +36,8 @@ function doneLine(tool: string, output: Output): string {
     }
     case "readProductPages":
       return `Saved ${output.saved ?? 0} products from product pages`;
+    case "updateBrandKit":
+      return `Updated the brand kit: ${Array.isArray(output.changed) ? output.changed.join(", ") : "saved"}`;
     case "listProducts":
       return `Looked at ${Array.isArray(output.products) ? output.products.length : 0} products`;
     default:
