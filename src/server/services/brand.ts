@@ -6,7 +6,6 @@ import { normalizeStoreUrl } from "@/lib/url";
 import {
   readColors,
   readFonts,
-  type BrandFonts,
   FONT_EXTENSIONS,
   hasFontSignature,
   UPLOAD_TYPES,
