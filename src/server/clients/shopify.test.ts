@@ -67,6 +67,27 @@ describe("feed origins (www vs bare host)", () => {
     expect(result.products[0].url).toMatch(/^https:\/\/loopycases\.com\/products\//);
   });
 
+  it("falls back to the bare host when www fails at the network level, not only on no_feed (F8)", async () => {
+    const result = await fetchCatalog("https://shop.example.com", async (origin) => {
+      if (origin.startsWith("https://www.")) throw new ExternalServiceError("web", "fetch_failed", "DNS lookup failed");
+      return page(3);
+    });
+    expect(result.origin).toBe("https://shop.example.com");
+  });
+
+  it("a body that isn't a feed is an ExternalServiceError, so research falls back to product pages (F9)", async () => {
+    await expect(fetchCatalog("https://shop.example.com", async () => ({ error: "not found" }))).rejects.toBeInstanceOf(ExternalServiceError);
+  });
+
+  it("a later page that fails keeps the pages already read (F9)", async () => {
+    const result = await fetchCatalog(STORE, async (_origin, p) => {
+      if (p === 3) throw new ExternalServiceError("shopify", "rate_limited", "429", true);
+      return page(PAGE_SIZE);
+    });
+    expect(result.pages).toBe(2);
+    expect(result.products).toHaveLength(2 * PAGE_SIZE);
+  });
+
   it("throws no_feed when neither origin serves the feed", async () => {
     await expect(
       fetchCatalog("https://ruggable.com", async () => {

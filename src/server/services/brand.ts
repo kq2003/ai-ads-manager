@@ -5,8 +5,7 @@ import { NotFoundError, RateLimitError, ValidationError } from "@/lib/errors";
 import { normalizeStoreUrl } from "@/lib/url";
 import {
   readColors,
-  readFontName,
-  type BrandFonts,
+  readFonts,
   FONT_EXTENSIONS,
   hasFontSignature,
   UPLOAD_TYPES,
@@ -64,13 +63,6 @@ export async function getBrand(id: string, db?: Db): Promise<BrandRow> {
 
 function fileName(asset: AssetRow): string | null {
   return asset.storage_path.split("/").at(-1) ?? null;
-}
-
-/** Each field on its own, so one long or odd value doesn't blank both fonts. */
-function readFonts(value: unknown): BrandFonts {
-  const raw = value && typeof value === "object" ? (value as Record<string, unknown>) : {};
-  const assetId = typeof raw.headingAssetId === "string" && /^[0-9a-f-]{36}$/i.test(raw.headingAssetId) ? raw.headingAssetId : null;
-  return { heading: readFontName(raw.heading), body: readFontName(raw.body), headingAssetId: assetId };
 }
 
 /** The brand kit as the card and the board show it (GET /api/brands/[id]). */

@@ -59,6 +59,13 @@ export function readFontName(value: unknown): string | null {
   return first ? first.slice(0, 60) : null;
 }
 
+/** Each field on its own, so one long or odd value doesn't blank both fonts. */
+export function readFonts(value: unknown): BrandFonts {
+  const raw = value && typeof value === "object" ? (value as Record<string, unknown>) : {};
+  const assetId = typeof raw.headingAssetId === "string" && /^[0-9a-f-]{36}$/i.test(raw.headingAssetId) ? raw.headingAssetId : null;
+  return { heading: readFontName(raw.heading), body: readFontName(raw.body), headingAssetId: assetId };
+}
+
 function emptyToNull(value: string): string | null {
   return value === "" ? null : value;
 }

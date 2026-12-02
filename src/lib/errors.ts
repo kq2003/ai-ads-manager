@@ -8,21 +8,31 @@ export class AppError extends Error {
     readonly retryable = false,
   ) {
     super(message);
-    this.name = new.target.name;
   }
+  // Names are written out because the production build minifies class names ("r"), and API
+  // responses send the name to the browser (review finding F11).
+  override name = "AppError";
 }
 
 /** A row that should exist doesn't. HTTP 404. */
-export class NotFoundError extends AppError {}
+export class NotFoundError extends AppError {
+  override name = "NotFoundError";
+}
 
 /** A step was called out of order, e.g. generating before the brand kit is confirmed. HTTP 409. */
-export class PreconditionError extends AppError {}
+export class PreconditionError extends AppError {
+  override name = "PreconditionError";
+}
 
 /** Input failed validation. HTTP 422. */
-export class ValidationError extends AppError {}
+export class ValidationError extends AppError {
+  override name = "ValidationError";
+}
 
 /** One of our per-hour limits was reached. HTTP 429. */
-export class RateLimitError extends AppError {}
+export class RateLimitError extends AppError {
+  override name = "RateLimitError";
+}
 
 export type ExternalService = "shopify" | "firecrawl" | "gateway" | "storage" | "web";
 
@@ -36,6 +46,7 @@ export class ExternalServiceError extends AppError {
   ) {
     super(message, retryable);
   }
+  override name = "ExternalServiceError";
 }
 
 export function httpStatusFor(error: unknown): number {

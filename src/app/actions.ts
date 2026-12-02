@@ -98,15 +98,22 @@ export async function saveCampaignAction(brandId: string, toolCallId: string, in
   const values = CampaignInputSchema.safeParse(input);
   if (!id.success || !call.success) return { ok: false, message: "Unknown brand" };
   if (!values.success) return { ok: false, message: firstIssue(values.error) };
+  let campaign: CampaignView;
   try {
-    const campaign = await saveCampaign(id.data, values.data);
-    const products = await productTitles(id.data, campaign.productIds);
-    // The card's result is stored with the chat right away, so the card can't be saved twice.
-    await recordToolOutput(id.data, call.data, { confirmed: true, campaignId: campaign.id, productTitles: products });
-    return { ok: true, data: campaign };
+    campaign = await saveCampaign(id.data, values.data);
   } catch (error) {
     return failure("saveCampaignAction", error);
   }
+  // The card's result is stored with the chat right away, so the card can't be saved twice. The
+  // campaign exists by now, so a failure here mustn't make the card offer "Generate 4 ads" again
+  // and save a second campaign (review finding F5); the browser still sends the result to the agent.
+  try {
+    const products = await productTitles(id.data, campaign.productIds);
+    await recordToolOutput(id.data, call.data, { confirmed: true, campaignId: campaign.id, productTitles: products });
+  } catch (error) {
+    console.error("[saveCampaignAction] recording the card's result failed", error);
+  }
+  return { ok: true, data: campaign };
 }
 
 const VariantId = z.string().uuid();
