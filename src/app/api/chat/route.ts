@@ -1,0 +1,79 @@
+import {
+  convertToModelMessages,
+  createIdGenerator,
+  createUIMessageStream,
+  createUIMessageStreamResponse,
+  isStepCount,
+  streamText,
+  toUIMessageStream,
+  validateUIMessages,
+  type UIMessage,
+} from "ai";
+import { z } from "zod";
+import { httpStatusFor } from "@/lib/errors";
+import { mergeIncoming, responseMessageId } from "@/lib/chat";
+import { TEXT_MODEL } from "@/server/clients/gateway";
+import { getBrand } from "@/server/services/brand";
+import { loadHistory, saveMessages } from "@/server/services/chat";
+import { buildTools } from "@/server/agent/tools";
+import { systemPrompt } from "@/server/agent/prompts";
+
+// POST /api/chat — the agent (Technical Design section 3; step by step in "Chat Streaming Explained").
+// Request: the newest message + brandId. Response: a UI message stream (Server-Sent Events).
+
+export const maxDuration = 300; // Vercel Hobby maximum; image generation runs inside this request
+
+const RequestBody = z.object({
+  brandId: z.string().uuid(),
+  message: z.object({ id: z.string().min(1), role: z.enum(["user", "assistant"]) }).passthrough(),
+});
+
+const newMessageId = createIdGenerator({ prefix: "msg", size: 16 });
+
+export async function POST(request: Request) {
+  const parsed = RequestBody.safeParse(await request.json().catch(() => null));
+  if (!parsed.success) {
+    return Response.json({ error: "ValidationError", message: "Expected { brandId, message }" }, { status: 422 });
+  }
+  const { brandId } = parsed.data;
+  const incoming = parsed.data.message as unknown as UIMessage;
+
+  try {
+    const brand = await getBrand(brandId);
+    const tools = buildTools({ brandId });
+    // After a stop card, the incoming assistant message replaces its stored copy (R5 #7).
+    const messages = await validateUIMessages({ messages: mergeIncoming(await loadHistory(brandId), incoming), tools });
+    await saveMessages(brandId, [incoming]);
+
+    const stream = createUIMessageStream({
+      originalMessages: messages,
+      execute: async ({ writer }) => {
+        writer.write({ type: "start", messageId: responseMessageId(messages, newMessageId) });
+        const result = streamText({
+          model: TEXT_MODEL,
+          system: systemPrompt(brand),
+          messages: await convertToModelMessages(messages),
+          tools,
+          stopWhen: isStepCount(12),
+        });
+        // Keep the agent running and saving even if the browser disconnects (R4 #3).
+        result.consumeStream();
+        writer.merge(toUIMessageStream({ stream: result.stream, sendStart: false }));
+      },
+      onEnd: async ({ responseMessage }) => {
+        await saveMessages(brandId, [responseMessage]);
+      },
+      onError: (error) => {
+        console.error("[chat]", error);
+        return "The agent hit an error. Try sending your message again.";
+      },
+    });
+    return createUIMessageStreamResponse({ stream });
+  } catch (error) {
+    console.error("[chat]", error);
+    return Response.json(
+      { error: error instanceof Error ? error.name : "Error", message: error instanceof Error ? error.message : "Unknown error" },
+      { status: httpStatusFor(error) },
+    );
+  }
+}
