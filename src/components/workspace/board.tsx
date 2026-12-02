@@ -15,6 +15,8 @@ import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import type { BrandKit } from "@/lib/brand-kit";
 import type { AskFn } from "./workspace";
+import { useDebounced } from "./campaign-card";
+import { formatPrice } from "@/lib/campaign";
 
 // The board (Product & UX Design, steps 2–6): Ads, Brand kit and Products tabs. PR 5 fills the brand
 // kit and the campaign switcher with products; ads (PR 7) come next.
@@ -207,12 +209,12 @@ function ResearchAgain({ brandId }: { brandId: string }) {
 
 function ProductsTab({ brandId }: { brandId: string }) {
   const [q, setQ] = useState("");
-  const { data: products = [], isFetching } = useProducts(brandId, { q });
+  const { data: products = [], isFetching, isError } = useProducts(brandId, { q: useDebounced(q) });
   return (
     <div className="flex flex-col gap-3 p-1">
       <div className="flex max-w-sm items-center gap-2">
         <SearchIcon className="size-4 text-muted-foreground" />
-        <Input aria-label="Search products" value={q} onChange={(e) => setQ(e.target.value)} placeholder="Search products" />
+        <Input aria-label="Search products" maxLength={80} value={q} onChange={(e) => setQ(e.target.value)} placeholder="Search products" />
       </div>
       <ul aria-label="Products" className="grid grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-4 xl:grid-cols-6">
         {products.map((p) => (
@@ -221,14 +223,15 @@ function ProductsTab({ brandId }: { brandId: string }) {
             {p.imageUrl ? <img src={p.imageUrl} alt={p.title} className="aspect-square w-full rounded-lg border object-cover" /> : null}
             <span className="line-clamp-2">{p.title}</span>
             <span className="text-muted-foreground">
-              {p.price !== null ? `$${p.price.toFixed(2)}` : ""}
+              {formatPrice(p.price, p.currency)}
               {p.onSale ? " · on sale" : ""}
               {!p.available ? " · sold out" : ""}
             </span>
           </li>
         ))}
       </ul>
-      {!isFetching && products.length === 0 ? <p className="text-sm text-muted-foreground">No products match.</p> : null}
+      {isError ? <p className="text-sm text-destructive">Couldn&apos;t search the catalog. Try again.</p> : null}
+      {!isFetching && !isError && products.length === 0 ? <p className="text-sm text-muted-foreground">No products match.</p> : null}
     </div>
   );
 }

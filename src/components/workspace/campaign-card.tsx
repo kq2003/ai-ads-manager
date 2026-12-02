@@ -1,10 +1,10 @@
 "use client";
 
-import { useRef, useState, useTransition } from "react";
+import { useEffect, useRef, useState, useTransition } from "react";
 import { useQueryClient } from "@tanstack/react-query";
 import { PlusIcon, SearchIcon, UploadIcon, XIcon } from "lucide-react";
 import { saveCampaignAction, uploadAssetAction } from "@/app/actions";
-import { campaignsCache, GUIDE_STRENGTHS, STYLE_TEMPLATES, type GuideStrength, type ProductView, type StyleTemplateId } from "@/lib/campaign";
+import { campaignsCache, formatPrice, GUIDE_STRENGTHS, STYLE_TEMPLATES, type GuideStrength, type ProductView, type StyleTemplateId } from "@/lib/campaign";
 import { UPLOAD_BROWSER_LIMIT } from "@/lib/brand-kit";
 import { downscaleImage } from "@/lib/downscale";
 import { useProducts } from "@/hooks/use-products";
@@ -32,9 +32,21 @@ export function CampaignCard({
   onConfirmed: (campaignId: string, productTitles: string[]) => void;
 }) {
   const suggestedIds = (suggestion.productIds ?? []).slice(0, MAX_PRODUCTS);
-  const { data: suggested, isPending } = useProducts(brandId, { ids: suggestedIds });
-  if (suggestedIds.length > 0 && (isPending || !suggested)) return <div className="h-64 animate-pulse rounded-xl border bg-muted/40" />;
+  const { data: suggested, isPending, isError } = useProducts(brandId, { ids: suggestedIds });
+  // If the suggested products can't be loaded, open the card empty rather than spin forever: the
+  // chat stays locked while a card waits, so the user must always get a way forward.
+  if (suggestedIds.length > 0 && isPending && !isError) return <div className="h-64 animate-pulse rounded-xl border bg-muted/40" />;
   return <CampaignForm brandId={brandId} sessionId={sessionId} suggestion={suggestion} initialProducts={suggested ?? []} onConfirmed={onConfirmed} />;
+}
+
+/** Waits until typing pauses before searching (one request, not one per keystroke). */
+export function useDebounced<T>(value: T, ms = 250): T {
+  const [debounced, setDebounced] = useState(value);
+  useEffect(() => {
+    const timer = setTimeout(() => setDebounced(value), ms);
+    return () => clearTimeout(timer);
+  }, [value, ms]);
+  return debounced;
 }
 
 function CampaignForm({
@@ -75,7 +87,7 @@ function CampaignForm({
         styleTemplate: style,
         guideAssetId: guide?.id ?? null,
         guideStrength: guide ? strength : null,
-      });
+      }).catch(() => ({ ok: false as const, message: "Couldn't save. Check your connection and try again." }));
       if (!result.ok) return setError(result.message);
       await queryClient.invalidateQueries({ queryKey: campaignsCache.key(sessionId) });
       onConfirmed(result.data.id, products.map((p) => p.title));
@@ -204,13 +216,13 @@ function ProductPicker({
   onClose: () => void;
 }) {
   const [q, setQ] = useState("");
-  const { data, isFetching } = useProducts(brandId, { q });
+  const { data, isFetching, isError } = useProducts(brandId, { q: useDebounced(q) });
   const results = (data ?? []).filter((p) => !exclude.includes(p.id));
   return (
     <div className="flex flex-col gap-2 rounded-lg border p-2">
       <div className="flex items-center gap-2">
         <SearchIcon className="size-4 text-muted-foreground" />
-        <Input autoFocus aria-label="Search the catalog" value={q} onChange={(e) => setQ(e.target.value)} placeholder="Search the catalog" />
+        <Input autoFocus aria-label="Search the catalog" maxLength={80} value={q} onChange={(e) => setQ(e.target.value)} placeholder="Search the catalog" />
         <Button type="button" variant="ghost" size="sm" onClick={onClose}>
           Close
         </Button>
@@ -222,11 +234,12 @@ function ProductPicker({
               {/* eslint-disable-next-line @next/next/no-img-element -- store's own product photo URL */}
               {p.imageUrl ? <img src={p.imageUrl} alt="" className="size-8 rounded object-cover" /> : <span className="size-8 rounded bg-muted" />}
               <span className="flex-1">{p.title}</span>
-              {p.price !== null ? <span className="text-muted-foreground">${p.price.toFixed(2)}</span> : null}
+              {p.price !== null ? <span className="text-muted-foreground">{formatPrice(p.price, p.currency)}</span> : null}
             </button>
           </li>
         ))}
-        {!isFetching && results.length === 0 ? <li className="px-2 py-1 text-muted-foreground">No products match.</li> : null}
+        {isError ? <li className="px-2 py-1 text-destructive">Couldn&apos;t search the catalog. Try again.</li> : null}
+        {!isFetching && !isError && results.length === 0 ? <li className="px-2 py-1 text-muted-foreground">No products match.</li> : null}
       </ul>
     </div>
   );
@@ -246,13 +259,18 @@ function GuideUpload({
   const upload = (picked: File) =>
     startUploading(async () => {
       onError(null);
-      const file = await downscaleImage(picked);
+      let file: File;
+      try {
+        file = await downscaleImage(picked);
+      } catch {
+        return onError("That image couldn't be read. Use PNG, JPG or WebP.");
+      }
       if (file.size > UPLOAD_BROWSER_LIMIT) return onError("Files can be at most 4 MB");
       const form = new FormData();
       form.set("brandId", brandId);
       form.set("kind", "guide_image");
       form.set("file", file);
-      const result = await uploadAssetAction(form);
+      const result = await uploadAssetAction(form).catch(() => ({ ok: false as const, message: "Upload failed. Check your connection and try again." }));
       if (!result.ok) return onError(result.message);
       onUploaded({ id: result.data.id, url: result.data.url });
     });

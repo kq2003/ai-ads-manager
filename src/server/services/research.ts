@@ -323,7 +323,7 @@ export async function researchAgain(brandId: string, deps: ResearchDeps = defaul
 }
 
 /** A product as the campaign card and the Products tab show it. */
-export function toProductView(p: ProductRow): ProductView {
+export function toProductView(p: ProductRow, currency: string | null = null): ProductView {
   const images = Array.isArray(p.image_urls) ? (p.image_urls as string[]) : [];
   return {
     id: p.id,
@@ -334,6 +334,7 @@ export function toProductView(p: ProductRow): ProductView {
     available: p.available,
     imageUrl: images[0] ?? null,
     url: p.url,
+    currency: currency ?? p.currency,
   };
 }
 
@@ -343,5 +344,6 @@ export async function productViews(brandId: string, query: { q?: string; ids?: s
   const rows = query.ids?.length
     ? (await repo.getByIds(query.ids)).filter((p) => p.brand_id === brandId)
     : await repo.listByBrand(brandId, { search: query.q, limit: 48 });
-  return rows.map(toProductView);
+  const { currency } = await brandsRepo(db).getById(brandId);
+  return rows.map((p) => toProductView(p, currency));
 }

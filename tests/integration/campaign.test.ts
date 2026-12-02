@@ -113,5 +113,7 @@ describe("productViews (the product picker)", () => {
     expect(all.filter((p) => p.onSale).map((p) => p.title)).toEqual(["Case 1"]);
     const byId = await productViews(mine.brand.id, { ids: [mine.productIds[0], other.productIds[0]] }, db);
     expect(byId).toHaveLength(1);
+    await brandsRepo(db).update(mine.brand.id, { currency: "CAD" });
+    expect((await productViews(mine.brand.id, { q: "lace" }, db))[0].currency).toBe("CAD");
   });
 });

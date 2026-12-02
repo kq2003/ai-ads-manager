@@ -43,7 +43,20 @@ export type ProductView = {
   available: boolean;
   imageUrl: string | null;
   url: string | null;
+  /** The store's currency (ISO code) when it publishes one; prices show without a symbol otherwise. */
+  currency: string | null;
 };
+
+/** "$42.99", "CA$42.99", or "42.99" when the store's currency isn't known. */
+export function formatPrice(price: number | null, currency: string | null): string {
+  if (price === null) return "";
+  if (!currency) return price.toFixed(2);
+  try {
+    return new Intl.NumberFormat("en-US", { style: "currency", currency }).format(price);
+  } catch {
+    return price.toFixed(2);
+  }
+}
 
 export type CampaignView = {
   id: string;

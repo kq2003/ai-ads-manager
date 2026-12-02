@@ -33,7 +33,7 @@ export function buildTools({ brandId }: { brandId: string }) {
       }),
       execute: ({ search, limit }) =>
         runTool("listProducts", async () => ({
-          products: (await listProducts(brandId, search, limit ?? 24)).map(toProductView).map((p) => ({
+          products: (await listProducts(brandId, search, limit ?? 24)).map((p) => toProductView(p)).map((p) => ({
             id: p.id,
             title: p.title,
             price: p.price,
