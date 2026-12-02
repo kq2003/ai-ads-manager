@@ -15,6 +15,11 @@ export function storageClient(db: Db = serverDb()) {
       return path;
     },
 
+    async remove(bucket: Bucket, paths: string[]): Promise<void> {
+      const { error } = await db.storage.from(bucket).remove(paths);
+      if (error) throw new ExternalServiceError("storage", "remove_failed", `Removing from ${bucket} failed: ${error.message}`, true);
+    },
+
     publicUrl(path: string): string {
       return db.storage.from("ads").getPublicUrl(path).data.publicUrl;
     },

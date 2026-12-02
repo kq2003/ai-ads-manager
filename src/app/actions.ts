@@ -7,6 +7,8 @@ import { BrandKitInput as BrandKitInputSchema, UPLOAD_KINDS, type AssetView, typ
 import { saveBrandKit, startBrand, uploadAsset } from "@/server/services/brand";
 import { CampaignInput as CampaignInputSchema, type CampaignInput, type CampaignView } from "@/lib/campaign";
 import { saveCampaign } from "@/server/services/campaign";
+import { recordToolOutput } from "@/server/services/chat";
+import { productViews } from "@/server/services/research";
 import { REVIEW_STATUSES, VariantTextInput, type ReviewStatus, type VariantView } from "@/lib/ads";
 import { editVariantText } from "@/server/services/generation";
 import { setVariantStatus } from "@/server/services/review";
@@ -14,22 +16,24 @@ import { setVariantStatus } from "@/server/services/review";
 // Server actions: the API layer for button and form writes (Technical Design section 4).
 // Each validates its input with zod and calls one service.
 
-export type ActionState = { ok: false; message: string } | null;
+export type ActionState = { ok: false; message: string; value?: string } | null;
 
 const StoreUrlInput = z.string().trim().min(1, "Paste your store URL, e.g. loopycases.com").max(300);
 
 /** Home page form: open the brand for a store URL, creating it if it's new. */
 export async function startBrandAction(_previous: ActionState, formData: FormData): Promise<ActionState> {
-  const input = StoreUrlInput.safeParse(formData.get("url"));
-  if (!input.success) return { ok: false, message: input.error.issues[0].message };
+  const raw = typeof formData.get("url") === "string" ? String(formData.get("url")) : "";
+  const input = StoreUrlInput.safeParse(raw);
+  // value: React resets the form after an action, so the typed URL comes back with the error.
+  if (!input.success) return { ok: false, message: input.error.issues[0].message, value: raw };
 
   let brandId: string;
   try {
     brandId = (await startBrand(input.data)).brand.id;
   } catch (error) {
-    if (error instanceof AppError) return { ok: false, message: error.message };
+    if (error instanceof AppError) return { ok: false, message: error.message, value: raw };
     console.error("[startBrandAction]", error);
-    return { ok: false, message: "Something went wrong on our side. Try again." };
+    return { ok: false, message: "Something went wrong on our side. Try again.", value: raw };
   }
   redirect(`/brands/${brandId}`);
 }
@@ -44,14 +48,25 @@ function failure(name: string, error: unknown): { ok: false; message: string } {
 
 const BrandId = z.string().uuid();
 
-/** "Looks right" on the brand kit card. */
-export async function saveBrandKitAction(brandId: string, input: BrandKitInput): Promise<ActionResult<BrandKit>> {
+function firstIssue(error: z.ZodError): string {
+  const issue = error.issues[0];
+  const field = issue.path.filter((p) => typeof p === "string").join(" ");
+  return field && !issue.message.toLowerCase().includes(field.toLowerCase()) ? `${field}: ${issue.message}` : issue.message;
+}
+
+const ToolCallId = z.string().min(1).max(200);
+
+/** "Looks right" on the brand kit card. Also records the card's result in the stored chat. */
+export async function saveBrandKitAction(brandId: string, toolCallId: string, input: BrandKitInput): Promise<ActionResult<BrandKit>> {
   const id = BrandId.safeParse(brandId);
+  const call = ToolCallId.safeParse(toolCallId);
   const values = BrandKitInputSchema.safeParse(input);
-  if (!id.success) return { ok: false, message: "Unknown brand" };
-  if (!values.success) return { ok: false, message: values.error.issues[0].message };
+  if (!id.success || !call.success) return { ok: false, message: "Unknown brand" };
+  if (!values.success) return { ok: false, message: firstIssue(values.error) };
   try {
-    return { ok: true, data: await saveBrandKit(id.data, values.data) };
+    const kit = await saveBrandKit(id.data, values.data);
+    await recordToolOutput(id.data, call.data, { confirmed: true });
+    return { ok: true, data: kit };
   } catch (error) {
     return failure("saveBrandKitAction", error);
   }
@@ -77,13 +92,18 @@ export async function uploadAssetAction(formData: FormData): Promise<ActionResul
 }
 
 /** "Generate 4 ads" on the campaign card. */
-export async function saveCampaignAction(brandId: string, input: CampaignInput): Promise<ActionResult<CampaignView>> {
+export async function saveCampaignAction(brandId: string, toolCallId: string, input: CampaignInput): Promise<ActionResult<CampaignView>> {
   const id = BrandId.safeParse(brandId);
+  const call = ToolCallId.safeParse(toolCallId);
   const values = CampaignInputSchema.safeParse(input);
-  if (!id.success) return { ok: false, message: "Unknown brand" };
-  if (!values.success) return { ok: false, message: values.error.issues[0].message };
+  if (!id.success || !call.success) return { ok: false, message: "Unknown brand" };
+  if (!values.success) return { ok: false, message: firstIssue(values.error) };
   try {
-    return { ok: true, data: await saveCampaign(id.data, values.data) };
+    const campaign = await saveCampaign(id.data, values.data);
+    const products = await productTitles(id.data, campaign.productIds);
+    // The card's result is stored with the chat right away, so the card can't be saved twice.
+    await recordToolOutput(id.data, call.data, { confirmed: true, campaignId: campaign.id, productTitles: products });
+    return { ok: true, data: campaign };
   } catch (error) {
     return failure("saveCampaignAction", error);
   }
@@ -114,4 +134,8 @@ export async function setVariantStatusAction(brandId: string, variantId: string,
   } catch (error) {
     return failure("setVariantStatusAction", error);
   }
+}
+
+async function productTitles(brandId: string, ids: string[]): Promise<string[]> {
+  return (await productViews(brandId, { ids })).map((p) => p.title);
 }

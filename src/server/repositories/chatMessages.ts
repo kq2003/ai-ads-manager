@@ -13,6 +13,12 @@ export function chatMessagesRepo(db: Db = serverDb()) {
       );
     },
 
+    /** Which brand each of these message ids belongs to (ids are global primary keys). */
+    async ownersOf(ids: string[]): Promise<{ id: string; brand_id: string }[]> {
+      if (ids.length === 0) return [];
+      return unwrap(await db.from("chat_messages").select("id, brand_id").in("id", ids));
+    },
+
     async upsert(brandId: string, messages: { id: string; message: Json }[]): Promise<void> {
       if (messages.length === 0) return;
       unwrap(

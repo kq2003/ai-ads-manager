@@ -45,7 +45,8 @@ export async function saveCampaign(brandId: string, values: CampaignValues, db?:
       if (error instanceof NotFoundError) throw new ValidationError("That guide image wasn't found");
       throw error;
     }
-    if (guide.brand_id !== brandId || guide.kind !== "guide_image") throw new ValidationError("That guide image belongs to another brand");
+    if (guide.brand_id !== brandId) throw new ValidationError("That guide image belongs to another brand");
+    if (guide.kind !== "guide_image") throw new ValidationError("That file isn't a guide image");
   }
   const row = await campaignsRepo(db).insertWithProducts(
     {
@@ -67,7 +68,8 @@ export async function saveCampaign(brandId: string, values: CampaignValues, db?:
 export async function listCampaigns(brandId: string, db?: Db): Promise<CampaignView[]> {
   const repo = campaignsRepo(db);
   const rows = await repo.listByBrand(brandId);
-  return Promise.all(rows.map(async (row) => toView(row, await repo.productIds(row.id))));
+  const products = await repo.productIdsFor(rows.map((r) => r.id));
+  return rows.map((row) => toView(row, products.get(row.id) ?? []));
 }
 
 export async function getCampaign(campaignId: string, db?: Db): Promise<CampaignView> {

@@ -29,6 +29,8 @@ export default defineConfig({
     ? undefined
     : {
         command: "scripts/with-local-supabase.sh npx next dev -p 3100",
+        // The suite shares the local database with the integration tests; don't trip the demo limit.
+        env: { GENERATIONS_PER_HOUR: "1000", GENERATIONS_PER_DAY: "5000" },
         url: "http://localhost:3100",
         reuseExistingServer: true,
         // Server errors (e.g. "[tool researchStore] …") show up in the Playwright output.

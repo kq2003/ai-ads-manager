@@ -212,11 +212,13 @@ function StatusButtons({ brandId, campaignId, variant }: { brandId: string; camp
       );
       return { previous };
     },
-    onError: (_error, _status, context) => queryClient.setQueryData(key, context?.previous),
-    onSuccess: (variants) =>
-      queryClient.setQueryData<BoardView>(key, (board) =>
-        board ? { ...board, ads: board.ads.map((a) => (a.id === variant.adId ? { ...a, variants } : a)) } : board,
-      ),
+    // Roll back and apply only this ad's statuses: data-variant parts may have updated the board
+    // (e.g. v2 generating → draft) while the request was in flight, and those must not be undone.
+    onError: (_error, _status, context) => {
+      const before = context?.previous?.ads.find((a) => a.id === variant.adId)?.variants ?? [];
+      queryClient.setQueryData<BoardView>(key, (board) => mergeStatuses(board, variant.adId, before));
+    },
+    onSuccess: (variants) => queryClient.setQueryData<BoardView>(key, (board) => mergeStatuses(board, variant.adId, variants)),
   });
 
   return (
@@ -237,6 +239,19 @@ function StatusButtons({ brandId, campaignId, variant }: { brandId: string; camp
       ) : null}
     </div>
   );
+}
+
+/** Takes the review statuses (draft/approved/rejected) from `from`; leaves generating/failed rows and anything newer alone. */
+function mergeStatuses(board: BoardView | undefined, adId: string, from: VariantView[]): BoardView | undefined {
+  if (!board) return board;
+  const review = new Set(["draft", "approved", "rejected"]);
+  const statuses = new Map(from.filter((v) => review.has(v.status)).map((v) => [v.id, v.status]));
+  return {
+    ...board,
+    ads: board.ads.map((a) =>
+      a.id !== adId ? a : { ...a, variants: a.variants.map((v) => (review.has(v.status) && statuses.has(v.id) ? { ...v, status: statuses.get(v.id)! } : v)) },
+    ),
+  };
 }
 
 function FailedActions({ variant, onAsk }: { variant: VariantView; onAsk: AskFn }) {

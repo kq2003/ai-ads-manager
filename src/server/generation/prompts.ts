@@ -18,24 +18,17 @@ export function scenePrompt(args: { productTitle: string; angle: string; guide: 
     `Create a full-screen vertical 9:16 photographic image for a mobile ad (like an Instagram Story) featuring the product in image 1: "${args.productTitle}".`,
     "The product must stay exactly as it is in image 1: same shape, colors, print, pattern placement, materials and details. Do not redesign, recolor or simplify it.",
   ];
-  if (args.guide) {
-    lines.push(GUIDE_WORDING[args.guide]);
-  } else {
-    lines.push(
-      `Scene: the product in use in a real-life setting that fits this idea: ${args.angle}. Natural light, shallow depth of field, photographic, premium lifestyle look.`,
-    );
-  }
+  // The angle always shapes the scene, with or without a guide image, so 4 ads don't come out alike.
+  lines.push(
+    `Scene: the product in use in a real-life setting that fits this idea: ${args.angle}. Natural light, shallow depth of field, photographic, premium lifestyle look.`,
+  );
+  if (args.guide) lines.push(GUIDE_WORDING[args.guide]);
   lines.push(
     "One full-bleed photograph that fills the entire frame edge to edge: no borders, no inset picture, no blurred bands.",
     "Place the product in the middle and lower-middle of the frame, large and in sharp focus. Keep the upper third of the frame as calm, uncluttered background with nothing important in it (a headline is added there later).",
     "Do not render any text, letters, numbers, logos, buttons or watermarks.",
   );
   return lines.join("\n");
-}
-
-/** The line telling the model how to use a guide image (image 2), for a guide added on Regenerate. */
-export function guidePromptLine(strength: GuideStrength): string {
-  return GUIDE_WORDING[strength];
 }
 
 /** Feedback on a variant is added to its prompt without dropping the product-fidelity lines (test 8, PR 8). */

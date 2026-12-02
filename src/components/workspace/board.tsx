@@ -14,10 +14,30 @@ import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import type { BrandKit } from "@/lib/brand-kit";
 import { AdsGrid } from "./ads-grid";
 import { ReviewDrawer } from "./review-drawer";
+import { useDebounced } from "./campaign-card";
 import type { AskFn } from "./workspace";
 
 // The board (Product & UX Design, steps 2–6): Ads, Brand kit and Products tabs. PR 5 fills the brand
 // kit and the campaign switcher with products; ads (PR 7) come next.
+
+/**
+ * Fetches the zip and saves it; an error response is shown as a message instead of being saved as
+ * a file (a plain download link would save the JSON error body). Returns the message, or null.
+ */
+async function downloadApproved(brandId: string, campaignId: string): Promise<string | null> {
+  try {
+    const res = await fetch(`/api/brands/${brandId}/export?campaign=${campaignId}`);
+    if (!res.ok) return ((await res.json().catch(() => null)) as { message?: string } | null)?.message ?? "Couldn't download the ads.";
+    const name = res.headers.get("content-disposition")?.match(/filename="([^"]+)"/)?.[1] ?? "approved-ads.zip";
+    const url = URL.createObjectURL(await res.blob());
+    const link = Object.assign(document.createElement("a"), { href: url, download: name });
+    link.click();
+    URL.revokeObjectURL(url);
+    return null;
+  } catch {
+    return "Couldn't download the ads. Check your connection and try again.";
+  }
+}
 
 const STATUS_LABEL: Record<BrandKit["researchStatus"], string> = {
   researching: "researching…",
@@ -41,6 +61,7 @@ export function Board({
   const { data: campaigns = [] } = useCampaigns(brandId);
   const selected = campaigns.find((c) => c.id === campaignId) ?? campaigns[0] ?? null;
   const [openAdId, setOpenAdId] = useState<string | null>(null);
+  const [notSent, setNotSent] = useState<string | null>(null);
   const boardCampaignId = campaignId ?? selected?.id ?? null;
   const { data: board } = useBoard(brandId, boardCampaignId);
   const approvedCount = (board?.ads ?? []).filter((a) => a.variants.some((v) => v.status === "approved")).length;
@@ -72,15 +93,26 @@ export function Board({
               </Select>
             ) : null}
             {approvedCount > 0 && boardCampaignId ? (
-              <Button asChild size="sm">
-                <a href={`/api/brands/${brandId}/export?campaign=${boardCampaignId}`} download>
-                  <DownloadIcon /> Download approved ({approvedCount})
-                </a>
+              <Button size="sm" onClick={() => downloadApproved(brandId, boardCampaignId).then(setNotSent)}>
+                <DownloadIcon /> Download approved ({approvedCount})
               </Button>
             ) : null}
-            <Button type="button" variant="outline" size="sm" onClick={() => onAsk("Set up a new campaign")}>
+            <Button
+              type="button"
+              variant="outline"
+              size="sm"
+              onClick={() => {
+                const result = onAsk("Set up a new campaign");
+                setNotSent(result.sent ? null : result.reason);
+              }}
+            >
               <PlusIcon /> New campaign
             </Button>
+            {notSent ? (
+              <span role="alert" className="text-destructive text-xs">
+                {notSent}
+              </span>
+            ) : null}
           </div>
         ) : null}
       </div>
@@ -177,12 +209,12 @@ function BrandKitView({ kit }: { kit: BrandKit }) {
 
 function ProductsTab({ brandId }: { brandId: string }) {
   const [q, setQ] = useState("");
-  const { data: products = [], isFetching } = useProducts(brandId, { q });
+  const { data: products = [], isFetching, isError } = useProducts(brandId, { q: useDebounced(q) });
   return (
     <div className="flex flex-col gap-3 p-1">
       <div className="flex max-w-sm items-center gap-2">
         <SearchIcon className="size-4 text-muted-foreground" />
-        <Input aria-label="Search products" value={q} onChange={(e) => setQ(e.target.value)} placeholder="Search products" />
+        <Input aria-label="Search products" maxLength={80} value={q} onChange={(e) => setQ(e.target.value)} placeholder="Search products" />
       </div>
       <ul aria-label="Products" className="grid grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-4 xl:grid-cols-6">
         {products.map((p) => (
@@ -198,7 +230,8 @@ function ProductsTab({ brandId }: { brandId: string }) {
           </li>
         ))}
       </ul>
-      {!isFetching && products.length === 0 ? <p className="text-sm text-muted-foreground">No products match.</p> : null}
+      {isError ? <p className="text-sm text-destructive">Couldn&apos;t search the catalog. Try again.</p> : null}
+      {!isFetching && !isError && products.length === 0 ? <p className="text-sm text-muted-foreground">No products match.</p> : null}
     </div>
   );
 }

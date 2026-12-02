@@ -37,7 +37,9 @@ function doneLine(tool: string, output: Output): string {
       return parts.join(" · ");
     }
     case "readProductPages":
-      return `Saved ${output.saved ?? 0} products from product pages`;
+      return Number(output.saved ?? 0) === 0
+        ? `Couldn't read any of those pages${output.failed ? ` (${output.failed} failed)` : ""}`
+        : `Saved ${output.saved} products from product pages${output.failed ? ` · ${output.failed} couldn't be read` : ""}`;
     case "generateAds": {
       const failed = Number(output.failed ?? 0);
       return `Made ${output.drafts ?? 0} of ${output.ads ?? 4} ads${failed ? ` · ${failed} didn't finish` : ""}`;
@@ -57,7 +59,11 @@ export function ToolProgress({ part }: { part: ToolPartLike }) {
   const tool = part.type.replace(/^tool-/, "");
   if (part.state === "output-available") {
     const output = (part.output ?? {}) as Output;
-    const failed = output.ok === false;
+    // ok: true can still mean nothing worked (0 pages read, a new version that failed).
+    const failed =
+      output.ok === false ||
+      (tool === "readProductPages" && Number(output.saved ?? 0) === 0) ||
+      (tool === "regenerateVariant" && output.status === "failed");
     return (
       <div className={`flex items-start gap-2 text-sm ${failed ? "text-destructive" : "text-muted-foreground"}`}>
         {failed ? <AlertCircleIcon className="mt-0.5 size-4 shrink-0" /> : <CheckIcon className="mt-0.5 size-4 shrink-0 text-emerald-600" />}

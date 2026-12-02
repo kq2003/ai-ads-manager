@@ -3,6 +3,7 @@ import JSZip from "jszip";
 import type { AdView, BoardView, ReviewStatus } from "@/lib/ads";
 import { PreconditionError } from "@/lib/errors";
 import { adsRepo } from "../repositories/ads";
+import { brandsRepo } from "../repositories/brands";
 import { variantsRepo } from "../repositories/variants";
 import { campaignsRepo } from "../repositories/campaigns";
 import { productsRepo } from "../repositories/products";
@@ -58,8 +59,8 @@ function slug(text: string): string {
   return text
     .toLowerCase()
     .replace(/[^a-z0-9]+/g, "-")
-    .replace(/^-|-$/g, "")
-    .slice(0, 40);
+    .slice(0, 40)
+    .replace(/^-+|-+$/g, "");
 }
 
 /**
@@ -67,6 +68,7 @@ function slug(text: string): string {
  * rule), for one campaign or all of the brand's campaigns. Null when nothing is approved yet.
  */
 export async function exportApproved(brandId: string, campaignId: string | null, db?: Db): Promise<{ zip: Buffer; count: number } | null> {
+  await brandsRepo(db).getById(brandId); // an unknown brand is a 404, not "nothing approved yet"
   const campaigns = campaignId ? [await campaignsRepo(db).getById(campaignId)] : await campaignsRepo(db).listByBrand(brandId);
   if (campaigns.some((c) => c.brand_id !== brandId)) throw new PreconditionError("That campaign belongs to another brand");
   const ads = (await Promise.all(campaigns.map((c) => adsRepo(db).listByCampaign(c.id)))).flat();

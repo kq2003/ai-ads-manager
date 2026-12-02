@@ -22,13 +22,18 @@ export async function prepareScene(raw: Buffer): Promise<Buffer> {
   return sharp(raw).resize(AD_WIDTH, AD_HEIGHT, { fit: "cover", position: "centre" }).png().toBuffer();
 }
 
-/** Headline size by length, so up to 6 words fit in 3 lines inside the text area (test 9). */
+/**
+ * Headline size by length, so up to 6 words fit in 3 lines inside the text area (test 9), and
+ * capped by the longest word: satori can't break one word, so "Unforgettable." at 112 px would
+ * run past the text area into TikTok's icon column (review finding).
+ */
 export function headlineFontSize(headline: string): number {
   const chars = headline.trim().length;
-  if (chars <= 16) return 112;
-  if (chars <= 28) return 96;
-  if (chars <= 40) return 84;
-  return 72;
+  const bySize = chars <= 16 ? 112 : chars <= 28 ? 96 : chars <= 40 ? 84 : 72;
+  const longestWord = Math.max(...headline.trim().split(/\s+/).map((w) => w.length), 1);
+  // A bold sans averages about 0.62 em per character.
+  const byWord = Math.floor((TEXT_AREA.right - TEXT_AREA.left) / (longestWord * 0.62));
+  return Math.max(48, Math.min(bySize, byWord));
 }
 
 function luminance(hex: string): number {
