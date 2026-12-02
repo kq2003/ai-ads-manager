@@ -100,7 +100,23 @@ describe("researchStore with a Shopify feed (14)", () => {
     );
     const saved = await brandsRepo(db).getById(brand.id);
     expect(saved.voice).toBe("edited during research");
-    expect(saved.fonts).toMatchObject({ heading: "My Font", headingAssetId: fontId });
+    expect(saved.fonts).toMatchObject({ heading: "My Font", body: "-apple-system", headingAssetId: fontId });
+  });
+
+  it("a logo removed while research runs stays removed", async () => {
+    const { brand } = await startBrand(`https://nologo-${tag()}.example`, { db, limitPerHour: 10_000 });
+    created.push(brand.id);
+    await researchStore(brand.id, baseDeps({}));
+    await researchStore(
+      brand.id,
+      baseDeps({
+        inferVoice: async () => {
+          await brandsRepo(db).update(brand.id, { logo_asset_id: null });
+          return { name: "Loopy Cases", voice: "v", valueProp: "v", audience: "a" };
+        },
+      }),
+    );
+    expect((await brandsRepo(db).getById(brand.id)).logo_asset_id).toBeNull();
   });
 
   it("degrades when Firecrawl fails: products saved, brand kit fields empty to fill in", async () => {

@@ -169,12 +169,12 @@ async function runResearch(brand: BrandRow, deps: ResearchDeps): Promise<Researc
 
   // Research again fills only empty brand kit fields: whatever is there, researched or edited by
   // the user, stays (Kai, 12-03). A first research finds every field empty.
-  let logoAssetId: string | null = brand.logo_asset_id;
-  if (!logoAssetId && branding?.logoUrl) {
+  let savedLogoId: string | null = null;
+  if (!brand.logo_asset_id && branding?.logoUrl) {
     try {
-      logoAssetId = await saveLogo(brandId, branding.logoUrl, deps);
+      savedLogoId = await saveLogo(brandId, branding.logoUrl, deps);
     } catch {
-      logoAssetId = null; // the user can pick or upload one on the brand kit card
+      savedLogoId = null; // the user can pick or upload one on the brand kit card
     }
   }
 
@@ -191,8 +191,8 @@ async function runResearch(brand: BrandRow, deps: ResearchDeps): Promise<Researc
   }
 
   const typography = branding?.raw?.typography?.fontFamilies;
-  // Read again: an edit saved while research ran (another tab, the agent) must not be overwritten
-  // with the values read at the start.
+  // Read again, so an edit saved during the slow steps above (another tab, the agent) isn't
+  // overwritten with the values read at the start.
   const latest = await brands.getById(brandId);
   const stored = readFonts(latest.fonts);
   // The uploaded heading font (headingAssetId) is kept with the names (review finding F7).
@@ -212,7 +212,7 @@ async function runResearch(brand: BrandRow, deps: ResearchDeps): Promise<Researc
     voice: latest.voice ?? voice?.voice ?? null,
     value_prop: latest.value_prop ?? voice?.valueProp ?? null,
     audience: latest.audience ?? voice?.audience ?? null,
-    logo_asset_id: latest.logo_asset_id ?? logoAssetId,
+    logo_asset_id: latest.logo_asset_id ?? savedLogoId,
     branding_raw: (branding?.raw ?? null) as never,
     research_status: "needs_confirmation",
   });
@@ -223,7 +223,7 @@ async function runResearch(brand: BrandRow, deps: ResearchDeps): Promise<Researc
     productSource,
     productCount,
     needsProductLinks: productCount === 0,
-    logoFound: (latest.logo_asset_id ?? logoAssetId) !== null,
+    logoFound: (latest.logo_asset_id ?? savedLogoId) !== null,
     colors: keptColors ? readColors(latest.colors).length : (branding?.colors.length ?? 0),
     fonts: [fonts.heading, fonts.body].filter((f): f is string => !!f),
     brandingFailed: branding === null,
