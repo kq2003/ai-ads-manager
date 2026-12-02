@@ -34,6 +34,7 @@ const GROUPS = ["Today", "Yesterday", "Previous 7 days", "Older"] as const;
 const ALL = "all";
 
 export function AppSidebar() {
+  const { setOpenMobile } = useSidebar();
   const [store, setStore] = useState<string>(ALL);
   const { data: sessions = [], isPending, isError } = useQuery(sessionsCache.options());
   const stores = useMemo(() => {
@@ -48,11 +49,11 @@ export function AppSidebar() {
   return (
     <Sidebar aria-label="Chats">
       <SidebarHeader className="gap-2">
-        <Link href="/" className="px-2 py-1 font-semibold text-sm">
+        <Link href="/" className="px-2 py-1 font-semibold text-sm" onClick={() => setOpenMobile(false)}>
           AI Ads Manager
         </Link>
         <Button asChild variant="outline" className="justify-start">
-          <Link href="/">
+          <Link href="/" onClick={() => setOpenMobile(false)}>
             <PlusIcon /> New chat
           </Link>
         </Button>
@@ -79,7 +80,7 @@ export function AppSidebar() {
         {/* The open chat is highlighted from the URL, which is request-time data under Cache
             Components, so the list sits in its own Suspense boundary. */}
         <Suspense fallback={<Groups sessions={shown} activeId={null} />}>
-          <ActiveGroups sessions={shown} />
+          <ActiveGroups sessions={shown} all={sessions} loaded={!isPending} />
         </Suspense>
       </SidebarContent>
       <SidebarRail />
@@ -87,18 +88,15 @@ export function AppSidebar() {
   );
 }
 
-function ActiveGroups({ sessions }: { sessions: SessionView[] }) {
+function ActiveGroups({ sessions, all, loaded }: { sessions: SessionView[]; all: SessionView[]; loaded: boolean }) {
   const pathname = usePathname();
   const queryClient = useQueryClient();
-  const { setOpenMobile } = useSidebar();
   const activeId = pathname.startsWith("/sessions/") ? pathname.split("/")[2] : null;
-  const known = activeId === null || sessions.some((s) => s.id === activeId);
+  const missing = loaded && activeId !== null && !all.some((s) => s.id === activeId);
   // A chat just started on the New chat screen isn't in the list yet: read it again.
   useEffect(() => {
-    if (!known) queryClient.invalidateQueries({ queryKey: ["sessions"] });
-  }, [known, queryClient]);
-  // On a phone the sidebar is a sheet over the page; close it once a link opened another page.
-  useEffect(() => setOpenMobile(false), [pathname, setOpenMobile]);
+    if (missing) queryClient.invalidateQueries({ queryKey: ["sessions"] });
+  }, [missing, queryClient]);
   return <Groups sessions={sessions} activeId={activeId} />;
 }
 
@@ -126,7 +124,10 @@ function SessionRow({ session, active }: { session: SessionView; active: boolean
   const router = useRouter();
   const [renaming, setRenaming] = useState(false);
   const [confirming, setConfirming] = useState(false);
+  const { setOpenMobile } = useSidebar();
+  const input = useRef<HTMLInputElement>(null);
   const [error, setError] = useState<string | null>(null);
+  const [deleteError, setDeleteError] = useState<string | null>(null);
   const [pending, startTransition] = useTransition();
   // Escape, or a save already under way, means the blur that follows must not save (again).
   const settled = useRef(false);
@@ -145,7 +146,11 @@ function SessionRow({ session, active }: { session: SessionView; active: boolean
       const result = await renameSessionAction(session.id, title).catch(() => ({ ok: false as const, message: "Couldn't rename. Try again." }));
       if (!result.ok) {
         settled.current = false;
-        return setError(result.message);
+        setError(result.message);
+        // The input was disabled while saving and lost focus; give it back so Enter, Escape or a
+        // click elsewhere can finish the rename.
+        requestAnimationFrame(() => input.current?.focus());
+        return;
       }
       setError(null);
       await refresh(); // the new title is in the list before the input closes
@@ -156,7 +161,7 @@ function SessionRow({ session, active }: { session: SessionView; active: boolean
   const remove = () =>
     startTransition(async () => {
       const result = await deleteSessionAction(session.id).catch(() => ({ ok: false as const, message: "Couldn't delete. Try again." }));
-      if (!result.ok) return setError(result.message);
+      if (!result.ok) return setDeleteError(result.message);
       setConfirming(false);
       await refresh();
       if (active) router.push("/");
@@ -173,6 +178,7 @@ function SessionRow({ session, active }: { session: SessionView; active: boolean
           }}
         >
           <Input
+            ref={input}
             name="title"
             aria-label="Chat name"
             autoFocus
@@ -182,7 +188,9 @@ function SessionRow({ session, active }: { session: SessionView; active: boolean
             onBlur={(e) => rename(e.currentTarget.value)}
             onKeyDown={(e) => {
               if (e.key !== "Escape") return;
+              e.stopPropagation(); // on a phone, Escape would also close the sidebar sheet
               settled.current = true;
+              setError(null);
               setRenaming(false);
             }}
             className="h-8"
@@ -190,7 +198,8 @@ function SessionRow({ session, active }: { session: SessionView; active: boolean
         </form>
       ) : (
         <SidebarMenuButton asChild isActive={active} className="h-auto flex-col items-start gap-0 py-1.5">
-          <Link href={`/sessions/${session.id}`}>
+          {/* On a phone the sidebar is a sheet over the page: close it when a chat opens. */}
+          <Link href={`/sessions/${session.id}`} onClick={() => setOpenMobile(false)}>
             <span className="w-full truncate">{displayTitle(session)}</span>
             <span className="w-full truncate text-muted-foreground text-xs">{session.brandName}</span>
           </Link>
@@ -214,7 +223,7 @@ function SessionRow({ session, active }: { session: SessionView; active: boolean
           </DropdownMenuContent>
         </DropdownMenu>
       ) : null}
-      {error && !confirming ? (
+      {error ? (
         <p role="alert" className="px-2 text-destructive text-xs">
           {error}
         </p>
@@ -223,7 +232,7 @@ function SessionRow({ session, active }: { session: SessionView; active: boolean
         open={confirming}
         onOpenChange={(open) => {
           setConfirming(open);
-          if (!open) setError(null);
+          if (!open) setDeleteError(null);
         }}
       >
         <DialogContent>
@@ -233,9 +242,9 @@ function SessionRow({ session, active }: { session: SessionView; active: boolean
               &ldquo;{displayTitle(session)}&rdquo; and its campaigns and ads will be deleted. {session.brandName}&apos;s brand kit and products stay.
             </DialogDescription>
           </DialogHeader>
-          {error ? (
+          {deleteError ? (
             <p role="alert" className="text-destructive text-sm">
-              {error}
+              {deleteError}
             </p>
           ) : null}
           <DialogFooter>

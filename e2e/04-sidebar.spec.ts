@@ -64,6 +64,17 @@ test("a chat started from New chat is in the sidebar before its first reply", as
   await expect(sessionRows(page)).toHaveCount(before + 1, { timeout: 10_000 });
 });
 
+test("on a phone the sidebar opens as a sheet and closes once a chat opens", async ({ page }) => {
+  await page.setViewportSize({ width: 390, height: 844 });
+  await page.goto("/");
+  await page.getByRole("button", { name: "Toggle Sidebar" }).click();
+  const row = sessionRows(page).first();
+  await expect(row).toBeVisible();
+  await row.getByRole("link").click();
+  await expect(page).toHaveURL(/\/sessions\//);
+  await expect(sessionRows(page).first()).toBeHidden();
+});
+
 test("the sidebar filters by store (37)", async ({ page }) => {
   await page.goto("/");
   await rowCount(page);
