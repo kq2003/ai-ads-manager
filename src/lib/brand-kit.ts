@@ -38,17 +38,16 @@ export type BrandKitValues = z.output<typeof BrandKitInput>;
 export const BrandKitPatch = BrandKitInput.extend({ fonts: BrandFonts.partial() }).partial();
 export type BrandKitPatch = z.output<typeof BrandKitPatch>;
 
-/** Research saves Firecrawl's colors ({ hex, role }); saveBrandKit saves plain hex strings. Read both. */
-export function readColors(value: unknown): string[] {
-  if (!Array.isArray(value)) return [];
-  const hexes = value.map((c) => (typeof c === "string" ? c : c && typeof c === "object" && "hex" in c ? String(c.hex) : null));
-  return [...new Set(hexes.filter((h): h is string => !!h && /^#[0-9a-fA-F]{6}$/.test(h)).map((h) => h.toUpperCase()))];
-}
-
 function emptyToNull(value: string): string | null {
   return value === "" ? null : value;
 }
 
+/** Research saves Firecrawl's colors ({ hex, role }); saveBrandKit saves plain hex strings. Read both. */
+export function readColors(value: unknown): string[] {
+  if (!Array.isArray(value)) return [];
+  const hexes = value.map((c) => (typeof c === "string" ? c : c && typeof c === "object" && "hex" in c ? String(c.hex) : null));
+  return [...new Set(hexes.map((h) => (h ? toSixDigitHex(h) : null)).filter((h): h is string => h !== null))];
+}
 
 /** Firecrawl also reports #RGB and #RRGGBBAA; keep them as #RRGGBB instead of dropping them. */
 export function toSixDigitHex(value: string): string | null {

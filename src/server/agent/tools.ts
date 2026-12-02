@@ -5,7 +5,7 @@ import { LIMITS } from "../limits";
 import { BrandKitPatch } from "@/lib/brand-kit";
 import { listProducts, readProductPages, researchStore, toProductView } from "../services/research";
 import { updateBrandKit } from "../services/brand";
-import { defaultGenerationDeps, generateAds } from "../services/generation";
+import { defaultGenerationDeps, generateAds, listAds } from "../services/generation";
 import type { VariantDataPart } from "@/lib/ads";
 import { runTool } from "./result";
 
@@ -77,7 +77,7 @@ export function buildTools({ brandId, stream = { emit: () => {} } }: { brandId: 
 
     generateAds: tool({
       description:
-        "Generate 4 ads for a confirmed campaign: writes each ad's copy, then makes the 4 images in parallel. The board shows each ad as it finishes. Call once per confirmed campaign, with the campaignId confirmCampaign returned.",
+        "Generate 4 ads for a confirmed campaign: writes each ad's copy, then makes the 4 images in parallel. The board shows each ad as it finishes. Call once per confirmed campaign, with the campaignId confirmCampaign returned. Returns the new ads' board positions (ad 1 is the first tile).",
       inputSchema: z.object({ campaignId: z.string().uuid() }),
       execute: ({ campaignId }) =>
         runTool("generateAds", () =>
@@ -86,6 +86,13 @@ export function buildTools({ brandId, stream = { emit: () => {} } }: { brandId: 
             onVariant: (data) => stream.emit({ type: "data-variant", id: data.id, data }),
           }),
         ),
+    }),
+
+    listAds: tool({
+      description:
+        "List a campaign's ads in board order: position (ad 1 is the first tile), product, angle, headline, CTA, status and version. Call it before talking about specific ads, so 'ad 2' means the tile the user sees.",
+      inputSchema: z.object({ campaignId: z.string().uuid() }),
+      execute: ({ campaignId }) => runTool("listAds", async () => ({ ads: await listAds(brandId, campaignId) })),
     }),
 
     updateBrandKit: tool({

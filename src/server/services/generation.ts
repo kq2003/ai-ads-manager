@@ -115,8 +115,10 @@ export async function produceVariant(
 ): Promise<VariantRow> {
   const { deps } = ctx;
   const storage = storageClient(deps.db);
-  const report = (row: VariantRow) =>
-    deps.onVariant?.({ ...toVariantView(row, ctx.campaign.id, storage.publicUrl), productTitle: product.title, angle: ad.angle });
+  // Reporting can't change what was stored: a throwing stream writer must not turn a saved draft
+  // into a failed row.
+  const report = (row: VariantRow) => safeReport(deps, row, ctx.campaign.id, product.title, ad.angle);
+  let done: VariantRow;
   try {
     const photo = await productPhoto(product, deps);
     const image = await deps.generateImage({ images: [photo, ...(ctx.guide ? [ctx.guide.image] : [])], prompt });
@@ -125,16 +127,42 @@ export async function produceVariant(
     const scenePath = await storage.upload("ads", `${base}-scene.png`, scene, "image/png");
     const png = await renderVariant(scene, { ...ctx.kit, headline: variant.headline, cta: variant.cta, offer: ctx.campaign.offer });
     const imagePath = await storage.upload("ads", `${base}.png`, png, "image/png");
-    const done = await variantsRepo(deps.db).update(variant.id, { status: "draft", scene_path: scenePath, image_path: imagePath, model: image.model, error: null });
-    report(done);
-    return done;
+    done = await variantsRepo(deps.db).update(variant.id, { status: "draft", scene_path: scenePath, image_path: imagePath, model: image.model, error: null });
   } catch (error) {
     console.error("[generation] variant failed", variant.id, error);
     const message = error instanceof ExternalServiceError || error instanceof ValidationError ? error.message : "Didn't finish";
-    const failed = await variantsRepo(deps.db).update(variant.id, { status: "failed", error: message.slice(0, 300) });
-    report(failed);
-    return failed;
+    done = await variantsRepo(deps.db).update(variant.id, { status: "failed", error: message.slice(0, 300) });
   }
+  report(done);
+  return done;
+}
+
+function safeReport(deps: GenerationDeps, row: VariantRow, campaignId: string, productTitle: string, angle: string) {
+  try {
+    deps.onVariant?.({ ...toVariantView(row, campaignId, storageClient(deps.db).publicUrl), productTitle, angle });
+  } catch (error) {
+    console.error("[generation] onVariant failed", row.id, error);
+  }
+}
+
+/**
+ * One run per campaign (generateAds) or ad (retry, regenerate) at a time, across server instances:
+ * the claim is a conditional update of generating_since on the row, which only one request can win.
+ * A claim older than STUCK_AFTER_MS counts as abandoned (a crashed request), so it can't block forever.
+ */
+async function claimed<T>(claim: () => Promise<boolean>, release: () => Promise<void>, busyMessage: string, run: () => Promise<T>): Promise<T> {
+  if (!(await claim())) throw new PreconditionError(busyMessage);
+  try {
+    return await run();
+  } finally {
+    await release().catch((error) => console.error("[generation] release failed", error));
+  }
+}
+
+/** Board positions (1-based, oldest ad first): how the user and the agent name ads ("ad 2"). */
+export async function adPositions(campaignId: string, db?: Db): Promise<Map<string, number>> {
+  const ads = await adsRepo(db).listByCampaign(campaignId);
+  return new Map(ads.map((a, i) => [a.id, i + 1]));
 }
 
 async function loadGuide(campaign: CampaignRow, db?: Db) {
@@ -144,7 +172,7 @@ async function loadGuide(campaign: CampaignRow, db?: Db) {
   return { image, strength: (campaign.guide_strength ?? "balanced") as GuideStrength };
 }
 
-export type GenerateAdsResult = { campaignId: string; ads: number; drafts: number; failed: number; failures: string[] };
+export type GenerateAdsResult = { campaignId: string; ads: number; positions: number[]; drafts: number; failed: number; failures: string[] };
 
 /** generateAds (agent tool): 4 ads for a confirmed campaign. */
 export async function generateAds(brandId: string, campaignId: string, deps: GenerationDeps = defaultGenerationDeps): Promise<GenerateAdsResult> {
@@ -159,14 +187,23 @@ export async function generateAds(brandId: string, campaignId: string, deps: Gen
   }
   if (campaign.brand_id !== brandId) throw new PreconditionError("That campaign belongs to another brand");
 
-  const existingAds = await adsRepo(deps.db).listByCampaign(campaign.id);
-  const existingVariants = await variantsRepo(deps.db).listByAds(existingAds.map((a) => a.id));
-  if (existingVariants.some((v) => v.status === "generating" && Date.now() - new Date(v.created_at).getTime() < STUCK_AFTER_MS)) {
-    throw new PreconditionError("Already generating these ads");
-  }
-
   const products = await productsRepo(deps.db).getByIds(await campaignsRepo(deps.db).productIds(campaign.id));
   if (products.length === 0) throw new PreconditionError("This campaign has no products");
+
+  const repo = campaignsRepo(deps.db);
+  return claimed(
+    () => repo.claimGeneration(campaign.id, STUCK_AFTER_MS),
+    () => repo.releaseGeneration(campaign.id),
+    "Already generating these ads",
+    () => runGenerateAds(brand, campaign, products, deps),
+  );
+}
+
+async function runGenerateAds(brand: BrandRow, campaign: CampaignRow, products: ProductRow[], deps: GenerationDeps): Promise<GenerateAdsResult> {
+  // Everything that can fail is loaded before any row is written, so a failure can't leave ads
+  // without variants (tiles stuck on "Generating…").
+  const kit = await loadRenderKit(brand, deps);
+  const guide = await loadGuide(campaign, deps.db);
 
   const copy = await deps.writeCopy({
     system: copySystemPrompt(),
@@ -183,10 +220,7 @@ export async function generateAds(brandId: string, campaignId: string, deps: Gen
   const ads = await adsRepo(deps.db).insertMany(
     plan.map((a) => ({ campaign_id: campaign.id, product_id: a.product.id, angle: a.angle, headline: a.headline, cta: a.cta })),
   );
-  const kit = await loadRenderKit(brand, deps);
-  const guide = await loadGuide(campaign, deps.db);
   const ctx: RunContext = { brand, campaign, kit, guide, deps };
-  const storage = storageClient(deps.db);
 
   const results = await Promise.all(
     ads.map(async (ad, i) => {
@@ -202,16 +236,76 @@ export async function generateAds(brandId: string, campaignId: string, deps: Gen
         model: IMAGE_MODEL,
         status: "generating",
       });
-      deps.onVariant?.({ ...toVariantView(variant, campaign.id, storage.publicUrl), productTitle: product.title, angle: ad.angle });
+      safeReport(deps, variant, campaign.id, product.title, ad.angle);
       return produceVariant(ctx, ad, product, variant, prompt);
     }),
   );
   const failed = results.filter((r) => r.status === "failed");
+  const positions = await adPositions(campaign.id, deps.db);
   return {
     campaignId: campaign.id,
     ads: ads.length,
+    positions: ads.map((a) => positions.get(a.id) ?? 0),
     drafts: results.length - failed.length,
     failed: failed.length,
     failures: failed.map((r) => r.error ?? "Didn't finish"),
   };
+}
+
+/**
+ * Retry on a failed tile (Kai, 12-02): runs the same variant again (same prompt, headline and CTA),
+ * in place, because a failed variant has no image to keep. Only a failed variant can be retried.
+ */
+export async function retryVariant(brandId: string, variantId: string, deps: GenerationDeps = defaultGenerationDeps): Promise<VariantView> {
+  const variant = await variantsRepo(deps.db).getById(variantId);
+  const ad = await adsRepo(deps.db).getById(variant.ad_id);
+  const campaign = await campaignsRepo(deps.db).getById(ad.campaign_id);
+  if (campaign.brand_id !== brandId) throw new NotFoundError(`Variant ${variantId} not found`);
+  const view = toVariantView(variant, campaign.id, storageClient(deps.db).publicUrl);
+  if (view.status !== "failed") throw new PreconditionError("Only an ad that didn't finish can be retried");
+  const [product] = await productsRepo(deps.db).getByIds([ad.product_id]);
+  if (!product) throw new PreconditionError("This ad's product is no longer in the catalog");
+  const brand = await brandsRepo(deps.db).getById(brandId);
+
+  const repo = adsRepo(deps.db);
+  return claimed(
+    () => repo.claimGeneration(ad.id, STUCK_AFTER_MS),
+    () => repo.releaseGeneration(ad.id),
+    "This ad is already generating",
+    async () => {
+      const kit = await loadRenderKit(brand, deps);
+      const guide = await loadGuide(campaign, deps.db);
+      const prompt = variant.prompt ?? scenePrompt({ productTitle: product.title, angle: ad.angle, guide: guide?.strength ?? null });
+      // created_at restarts so the stuck check measures this attempt, not the failed one.
+      const again = await variantsRepo(deps.db).update(variant.id, { status: "generating", error: null, created_at: new Date().toISOString() });
+      const done = await produceVariant({ brand, campaign, kit, guide, deps }, ad, product, again, prompt);
+      return toVariantView(done, campaign.id, storageClient(deps.db).publicUrl);
+    },
+  );
+}
+
+export type AdSummary = { position: number; adId: string; product: string; angle: string; headline: string; cta: string; status: VariantStatus; version: number };
+
+/** listAds (agent tool): the campaign's ads by board position, so "ad 2" means the same thing to both. */
+export async function listAds(brandId: string, campaignId: string, db?: Db): Promise<AdSummary[]> {
+  const campaign = await campaignsRepo(db).getById(campaignId);
+  if (campaign.brand_id !== brandId) throw new PreconditionError("That campaign belongs to another brand");
+  const ads = await adsRepo(db).listByCampaign(campaignId);
+  const variants = await variantsRepo(db).listByAds(ads.map((a) => a.id));
+  const products = new Map((await productsRepo(db).getByIds([...new Set(ads.map((a) => a.product_id))])).map((p) => [p.id, p.title]));
+  const publicUrl = storageClient(db).publicUrl;
+  return ads.map((ad, i) => {
+    const latest = variants.filter((v) => v.ad_id === ad.id).sort((a, b) => a.version - b.version).at(-1);
+    const view = latest ? toVariantView(latest, campaignId, publicUrl) : null;
+    return {
+      position: i + 1,
+      adId: ad.id,
+      product: products.get(ad.product_id) ?? "(no longer in the catalog)",
+      angle: ad.angle,
+      headline: view?.headline ?? ad.headline,
+      cta: view?.cta ?? ad.cta,
+      status: view?.status ?? "generating",
+      version: view?.version ?? 1,
+    };
+  });
 }

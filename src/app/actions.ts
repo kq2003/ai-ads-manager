@@ -18,6 +18,8 @@ import { logoColors, saveBrandKit, uploadAsset } from "@/server/services/brand";
 import { researchAgain, suggestBrandField, type ResearchAgainSummary } from "@/server/services/research";
 import { CampaignInput as CampaignInputSchema, type CampaignInput, type CampaignView } from "@/lib/campaign";
 import { saveCampaign } from "@/server/services/campaign";
+import { retryVariant } from "@/server/services/generation";
+import type { VariantView } from "@/lib/ads";
 
 // Server actions: the API layer for button and form writes (Technical Design section 4).
 // Each validates its input with zod and calls one service.
@@ -176,5 +178,16 @@ export async function saveCampaignAction(brandId: string, sessionId: string, inp
     return { ok: true, data: await saveCampaign(ids.data[0], ids.data[1], values.data) };
   } catch (error) {
     return failure("saveCampaignAction", error);
+  }
+}
+
+/** Retry on a failed tile (Kai, 12-02): runs that ad's image again; resolves when it's done. */
+export async function retryVariantAction(brandId: string, variantId: string): Promise<ActionResult<VariantView>> {
+  const ids = z.tuple([BrandId, Id]).safeParse([brandId, variantId]);
+  if (!ids.success) return { ok: false, message: "Unknown ad" };
+  try {
+    return { ok: true, data: await retryVariant(ids.data[0], ids.data[1]) };
+  } catch (error) {
+    return failure("retryVariantAction", error);
   }
 }

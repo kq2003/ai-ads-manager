@@ -7,7 +7,7 @@ import sharp from "sharp";
 import type { Db } from "@/server/db";
 import { ExternalServiceError, PreconditionError } from "@/lib/errors";
 import type { AdCopy, VariantDataPart } from "@/lib/ads";
-import { generateAds, type GenerationDeps } from "@/server/services/generation";
+import { generateAds, listAds, retryVariant, type GenerationDeps } from "@/server/services/generation";
 import { getBoard } from "@/server/services/review";
 import { brandsRepo } from "@/server/repositories/brands";
 import { productsRepo } from "@/server/repositories/products";
@@ -140,5 +140,52 @@ describe("generateAds", () => {
     await expect(generateAds(brand.id, campaign.id, fakeDeps(products))).rejects.toThrow(/Already generating/);
     release();
     await first;
+    // The claim is released when the run ends, so the next run can start.
+    expect((await campaignsRepo(db).getById(campaign.id)).generating_since).toBeNull();
+  });
+
+  it("releases the claim when a run fails before any row is written", async () => {
+    const { brand, campaign, products } = await setup();
+    const deps = fakeDeps(products, { loadFonts: async () => Promise.reject(new Error("fonts down")) });
+    await expect(generateAds(brand.id, campaign.id, deps)).rejects.toThrow(/fonts down/);
+    expect((await getBoard(brand.id, campaign.id, db)).ads).toHaveLength(0);
+    expect((await campaignsRepo(db).getById(campaign.id)).generating_since).toBeNull();
+  });
+
+  it("returns the ads' board positions, and listAds names them the same way", async () => {
+    const { brand, campaign, products } = await setup();
+    expect((await generateAds(brand.id, campaign.id, fakeDeps(products))).positions).toEqual([1, 2, 3, 4]);
+    const ads = await listAds(brand.id, campaign.id, db);
+    expect(ads.map((a) => [a.position, a.headline, a.status])).toEqual([
+      [1, "Cozy season, in your hand", "draft"],
+      [2, "Made to be seen", "draft"],
+      [3, "Your summer case", "draft"],
+      [4, "Gift it", "draft"],
+    ]);
+  });
+});
+
+describe("retryVariant (Retry on a failed tile)", () => {
+  it("runs a failed variant again in place, and refuses one that finished", async () => {
+    const { brand, campaign, products } = await setup();
+    const failing = fakeDeps(products, { generateImage: async () => Promise.reject(new ExternalServiceError("gateway", "image_failed", "Image generation failed: timeout", true)) });
+    await generateAds(brand.id, campaign.id, failing);
+    const [ad] = (await getBoard(brand.id, campaign.id, db)).ads;
+    const failed = ad.variants[0];
+    expect(failed.status).toBe("failed");
+
+    const retried = await retryVariant(brand.id, failed.id, fakeDeps(products));
+    expect(retried).toMatchObject({ id: failed.id, version: 1, status: "draft", error: null });
+    expect(retried.imageUrl).toBeTruthy();
+    await expect(retryVariant(brand.id, failed.id, fakeDeps(products))).rejects.toThrow(PreconditionError);
+    expect((await getBoard(brand.id, campaign.id, db)).ads[0].variants).toHaveLength(1);
+  });
+
+  it("refuses a variant of another brand", async () => {
+    const mine = await setup();
+    const other = await setup();
+    await generateAds(other.brand.id, other.campaign.id, fakeDeps(other.products, { generateImage: async () => Promise.reject(new Error("x")) }));
+    const variant = (await getBoard(other.brand.id, other.campaign.id, db)).ads[0].variants[0];
+    await expect(retryVariant(mine.brand.id, variant.id, fakeDeps(mine.products))).rejects.toThrow(/not found/);
   });
 });

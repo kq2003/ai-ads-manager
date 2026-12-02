@@ -57,6 +57,13 @@ describe("render layout (9)", () => {
     expect([meta.width, meta.height, meta.format]).toEqual([1080, 1920, "png"]);
   });
 
+  it("keeps one long word inside the text area (review finding)", async () => {
+    const svg = await textLayerSvg(input({ headline: "Unforgettable." }), { fades: false });
+    const box = await paintedBox(svg);
+    expect(box.right).toBeLessThanOrEqual(AD_WIDTH - SAFE_ZONES.tiktok.right);
+    expect(box.left).toBeGreaterThanOrEqual(TEXT_AREA.left - 40);
+  });
+
   it("shrinks the headline as it gets longer", () => {
     expect(headlineFontSize("Gift it")).toBeGreaterThan(headlineFontSize("Extraordinarily giftable cases for everyone special"));
   });

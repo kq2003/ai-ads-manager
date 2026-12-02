@@ -32,13 +32,14 @@ export function googleFamilyCandidates(name: string): string[] {
 const GENERIC = /^(system-ui|sans-serif|serif|monospace|inherit|initial|-apple-system|blinkmacsystemfont|helvetica|arial|times new roman)$/i;
 const googleCache = new Map<string, Promise<Buffer | null>>();
 
-async function fetchGoogleFont(family: string, weight: number): Promise<Buffer | null> {
-  const key = `${family}:${weight}`;
+async function fetchGoogleFont(family: string, weight: number | null): Promise<Buffer | null> {
+  const key = `${family}:${weight ?? "default"}`;
   if (!googleCache.has(key)) {
     googleCache.set(
       key,
       (async () => {
-        const css = await fetch(`https://fonts.googleapis.com/css2?family=${encodeURIComponent(family)}:wght@${weight}`, {
+        const query = weight ? `${encodeURIComponent(family)}:wght@${weight}` : encodeURIComponent(family);
+        const css = await fetch(`https://fonts.googleapis.com/css2?family=${query}`, {
           signal: AbortSignal.timeout(10_000),
         });
         if (!css.ok) return null;
@@ -51,7 +52,10 @@ async function fetchGoogleFont(family: string, weight: number): Promise<Buffer |
       })().catch(() => null),
     );
   }
-  return googleCache.get(key)!;
+  const data = await googleCache.get(key)!;
+  // Only successes stay cached: one timeout mustn't put a brand on Inter for the process's life.
+  if (!data) googleCache.delete(key);
+  return data;
 }
 
 /** A variable font has an `fvar` table; satori renders it at its default weight only. */
@@ -72,10 +76,16 @@ async function googleFont(name: string | null, weight: 400 | 700): Promise<FontF
     const data = await fetchGoogleFont(family, weight);
     if (data) return { name: family, data, weight };
   }
+  // Many display fonts (Lobster, Pacifico, Bebas Neue) ship one weight only, and asking for 700
+  // fails; the brand's real font in its only weight beats Inter Bold.
+  for (const family of googleFamilyCandidates(name)) {
+    const data = await fetchGoogleFont(family, null);
+    if (data) return { name: family, data, weight };
+  }
   return null;
 }
 
-/** The headline (bold) and text (regular) fonts for one brand. */
+/** The headline font and the button/offer font for one brand, both bold where the font has a bold. */
 export async function loadBrandFonts(fonts: { heading: string | null; body: string | null }, uploadedHeading: Buffer | null): Promise<{ headline: FontFile; text: FontFile }> {
   const inter = await bundledInter();
   const headline: FontFile =
