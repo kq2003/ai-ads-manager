@@ -56,6 +56,7 @@ export async function seedAd(db: SupabaseClient) {
       angle: "gift for her",
       headline: "Cozy season, in your hand",
       cta: "Shop now",
+      position: 1,
     })
     .select("id")
     .single();

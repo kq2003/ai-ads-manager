@@ -29,7 +29,7 @@ async function adWithVariants(n: number) {
   ]);
   const [product] = await productsRepo(db).listByBrand(brand.id);
   const campaign = await campaignsRepo(db).insertWithProducts({ brand_id: brand.id, name: "Holiday gifting" }, [product.id]);
-  const [ad] = await adsRepo(db).insertMany([{ campaign_id: campaign.id, product_id: product.id, angle: "gift", headline: "Gift it", cta: "Shop now" }]);
+  const [ad] = await adsRepo(db).insertMany([{ campaign_id: campaign.id, product_id: product.id, angle: "gift", headline: "Gift it", cta: "Shop now", position: 1 }]);
   const png = await sharp({ create: { width: 108, height: 192, channels: 3, background: "#8FE8B3" } }).png().toBuffer();
   const variants = [];
   for (let v = 1; v <= n; v++) {

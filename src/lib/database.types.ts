@@ -95,6 +95,7 @@ export type Database = {
           cta: string
           headline: string
           id: string
+          position: number
           product_id: string
           updated_at: string
         }
@@ -106,6 +107,7 @@ export type Database = {
           cta: string
           headline: string
           id?: string
+          position: number
           product_id: string
           updated_at?: string
         }
@@ -116,6 +118,7 @@ export type Database = {
           cta?: string
           headline?: string
           id?: string
+          position?: number
           product_id?: string
           updated_at?: string
         }

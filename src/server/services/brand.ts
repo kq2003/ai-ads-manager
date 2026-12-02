@@ -8,6 +8,7 @@ import {
   readFontName,
   type BrandFonts,
   FONT_EXTENSIONS,
+  hasFontSignature,
   UPLOAD_TYPES,
   type AssetView,
   type BrandKit,
@@ -164,7 +165,7 @@ export type UploadFile = { name: string; type: string; bytes: Buffer };
 
 function isFontFile(file: UploadFile): boolean {
   const lower = file.name.toLowerCase();
-  return FONT_EXTENSIONS.some((ext) => lower.endsWith(ext));
+  return FONT_EXTENSIONS.some((ext) => lower.endsWith(ext)) && hasFontSignature(file.bytes);
 }
 
 /**
@@ -177,7 +178,7 @@ export async function uploadAsset(brandId: string, kind: UploadKind, file: Uploa
   if (file.bytes.length > LIMITS.uploadBytes) throw new ValidationError("Files can be at most 4 MB");
   const typeOk = kind === "font" ? isFontFile(file) : UPLOAD_TYPES[kind].includes(file.type);
   if (!typeOk) {
-    throw new ValidationError(kind === "font" ? "Fonts must be WOFF, WOFF2, TTF or OTF" : "Images must be PNG, JPG, WebP or SVG");
+    throw new ValidationError(kind === "font" ? "That isn't a font file: use WOFF, WOFF2, TTF or OTF" : "Images must be PNG, JPG, WebP or SVG");
   }
   await brandsRepo(db).getById(brandId);
 

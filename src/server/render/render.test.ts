@@ -5,7 +5,7 @@ import path from "node:path";
 import sharp from "sharp";
 import { AD_HEIGHT, AD_WIDTH, SAFE_ZONES, TEXT_AREA } from "@/lib/safe-zones";
 import { buttonColors, headlineFontSize, renderVariant, textLayerSvg, type RenderInput } from "./render";
-import { googleFamilyCandidates, isVariableFont } from "./fonts";
+import { googleFamilyCandidates, isVariableFont, loadBrandFonts } from "./fonts";
 
 const fontsDir = path.join(process.cwd(), "src/server/render/fonts");
 const bold = readFileSync(path.join(fontsDir, "Inter-Bold.woff"));
@@ -50,6 +50,15 @@ describe("render layout (9)", () => {
     expect(box.right).toBeLessThanOrEqual(AD_WIDTH - SAFE_ZONES.tiktok.right);
   });
 
+  it("keeps a 120-character offer and the CTA above the bottom safe zones (review finding F3)", async () => {
+    const offer = "Buy 2 get 1 free on every summer style this week only, plus free shipping and free returns on all orders over $50";
+    expect(offer.length).toBeLessThanOrEqual(120);
+    const svg = await textLayerSvg(input({ offer }), { fades: false });
+    const box = await paintedBox(svg);
+    expect(box.bottom).toBeLessThanOrEqual(AD_HEIGHT - SAFE_ZONES.tiktok.bottom);
+    expect(box.bottom).toBeLessThanOrEqual(AD_HEIGHT - SAFE_ZONES.instagram.bottom);
+  });
+
   it("produces exactly 1080×1920 from a scene of another size", async () => {
     const scene = await sharp({ create: { width: 768, height: 1376, channels: 3, background: "#d9c6b0" } }).png().toBuffer();
     const png = await renderVariant(scene, input());
@@ -80,6 +89,13 @@ describe("render helpers", () => {
     expect(googleFamilyCandidates("Exo2")).toEqual(["Exo2", "Exo 2"]);
     expect(googleFamilyCandidates("PlayfairDisplay")).toContain("Playfair Display");
     expect(googleFamilyCandidates("Roboto")).toEqual(["Roboto"]);
+  });
+
+  it("uses an uploaded headline font that renders, and falls back when it can't (review finding F6)", async () => {
+    const none = { heading: null, body: null };
+    expect((await loadBrandFonts(none, bold)).headline.name).toBe("BrandHeading");
+    const broken = Buffer.concat([Buffer.from("wOFF"), Buffer.alloc(200)]);
+    expect((await loadBrandFonts(none, broken)).headline.name).toBe("Inter");
   });
 
   it("detects variable fonts by their fvar table", () => {

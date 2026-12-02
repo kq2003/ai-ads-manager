@@ -13,6 +13,7 @@ import { brandsRepo } from "@/server/repositories/brands";
 import { uploadAsset } from "@/server/services/brand";
 import { productsRepo } from "@/server/repositories/products";
 import { campaignsRepo } from "@/server/repositories/campaigns";
+import { adsRepo } from "@/server/repositories/ads";
 import { storageClient } from "@/server/clients/storage";
 import { secretClient } from "./supabase";
 
@@ -108,6 +109,37 @@ describe("generateAds", () => {
     const byVariant = Object.groupBy(deps.parts, (p) => p.id);
     expect(Object.keys(byVariant)).toHaveLength(4);
     for (const parts of Object.values(byVariant)) expect(parts!.map((p) => p.status)).toEqual(["generating", "draft"]);
+  });
+
+  it("numbers the ads 1–4 in the copy's order, the board returns them in that order every time, and a second run continues at 5 (F1)", async () => {
+    const { brand, campaign, products } = await setup();
+    await generateAds(brand.id, campaign.id, fakeDeps(products));
+    const headlines = ["Cozy season, in your hand", "Made to be seen", "Your summer case", "Gift it"];
+    for (let read = 0; read < 3; read++) {
+      expect((await getBoard(brand.id, campaign.id, db)).ads.map((a) => a.headline)).toEqual(headlines);
+    }
+    expect((await adsRepo(db).listByCampaign(campaign.id)).map((a) => a.position)).toEqual([1, 2, 3, 4]);
+    await generateAds(brand.id, campaign.id, fakeDeps(products));
+    expect((await adsRepo(db).listByCampaign(campaign.id)).map((a) => a.position)).toEqual([1, 2, 3, 4, 5, 6, 7, 8]);
+  });
+
+  it("when the variants insert fails, the new ads are removed again, so no tile is left on Generating (F2)", async () => {
+    const { brand, campaign, products } = await setup();
+    // A database whose ad_variants inserts fail; everything else is the real local database.
+    const failing = new Proxy(db, {
+      get(target, prop, receiver) {
+        if (prop !== "from") return Reflect.get(target, prop, receiver);
+        return (table: string) => {
+          const query = target.from(table as never);
+          if (table !== "ad_variants") return query;
+          return new Proxy(query, {
+            get: (q, p, r) => (p === "insert" ? () => ({ select: async () => ({ data: null, error: { message: "insert failed" } }) }) : Reflect.get(q, p, r)),
+          });
+        };
+      },
+    }) as Db;
+    await expect(generateAds(brand.id, campaign.id, fakeDeps(products, { db: failing }))).rejects.toThrow();
+    expect(await adsRepo(db).listByCampaign(campaign.id)).toEqual([]);
   });
 
   it("a failed image leaves that variant failed with an error and the other 3 draft (18)", async () => {

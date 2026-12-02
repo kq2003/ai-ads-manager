@@ -1,6 +1,8 @@
 import "server-only";
 import { readFile } from "node:fs/promises";
 import path from "node:path";
+import { createElement } from "react";
+import satori from "satori";
 
 // Fonts for the render step (Technical Design section 5, "Fonts"). Vercel's servers have no system
 // fonts, so satori gets font files as buffers. Order: the brand's uploaded font → the Google font
@@ -85,11 +87,29 @@ async function googleFont(name: string | null, weight: 400 | 700): Promise<FontF
   return null;
 }
 
+/**
+ * satori throws on a file it can't parse, which would fail every render for the brand. A tiny test
+ * render finds that once, so a broken upload falls back to the Google font or Inter (review finding F6).
+ */
+async function canRender(font: FontFile): Promise<boolean> {
+  try {
+    await satori(
+      createElement("div", { style: { display: "flex", fontFamily: font.name } }, "Aa"),
+      { width: 40, height: 20, fonts: [{ name: font.name, data: font.data, weight: font.weight, style: "normal" }] },
+    );
+    return true;
+  } catch (error) {
+    console.error("[fonts] uploaded font can't be rendered; using the fallback", error);
+    return false;
+  }
+}
+
 /** The headline font and the button/offer font for one brand, both bold where the font has a bold. */
 export async function loadBrandFonts(fonts: { heading: string | null; body: string | null }, uploadedHeading: Buffer | null): Promise<{ headline: FontFile; text: FontFile }> {
   const inter = await bundledInter();
+  const uploaded: FontFile | null = uploadedHeading ? { name: "BrandHeading", data: uploadedHeading, weight: 700 } : null;
   const headline: FontFile =
-    (uploadedHeading ? { name: "BrandHeading", data: uploadedHeading, weight: 700 } : null) ??
+    (uploaded && (await canRender(uploaded)) ? uploaded : null) ??
     (await googleFont(fonts.heading, 700)) ??
     { name: "Inter", data: inter.bold, weight: 700 };
   const text: FontFile = (await googleFont(fonts.body ?? fonts.heading, 700)) ?? { name: "Inter", data: inter.bold, weight: 700 };

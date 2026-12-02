@@ -115,7 +115,9 @@ export async function textLayerSvg(input: RenderInput, opts: { fades?: boolean }
       <div
         style={{
           position: "absolute",
-          top: TEXT_AREA.bottom - SHADOW_MARGIN - BUTTON_HEIGHT - (input.offer ? 76 : 0),
+          // Anchored by its bottom edge, so a longer offer grows the block upward, never into the
+          // bottom safe zones (review finding F3).
+          bottom: AD_HEIGHT - TEXT_AREA.bottom + SHADOW_MARGIN,
           left: TEXT_AREA.left,
           width,
           display: "flex",
@@ -125,7 +127,10 @@ export async function textLayerSvg(input: RenderInput, opts: { fades?: boolean }
         }}
       >
         {input.offer ? (
-          <div style={{ display: "flex", color: "#FFFFFF", fontFamily: input.fonts.text.name, fontWeight: 700, fontSize: 44, textAlign: "center" }}>
+          <div
+            data-role="offer"
+            style={{ width, display: "flex", justifyContent: "center", color: "#FFFFFF", fontFamily: input.fonts.text.name, fontWeight: 700, fontSize: 44, lineHeight: 1.15, textAlign: "center", lineClamp: 2 }}
+          >
             {input.offer}
           </div>
         ) : null}
