@@ -3,7 +3,7 @@ import { describe, expect, it } from "vitest";
 import loopy from "../../../tests/fixtures/shopify-loopycases-page1.json";
 import brooklinen from "../../../tests/fixtures/shopify-brooklinen-mixed.json";
 import { ExternalServiceError } from "@/lib/errors";
-import { feedOrigins, fetchCatalog, isOnSale, PAGE_SIZE, parseFeedPage, pickPhoto, MAX_PAGES } from "./shopify";
+import { feedOrigins, fetchCatalog, isOnSale, PAGE_SIZE, parseFeedPage, pickPhoto, MAX_PAGES, isMerchandise } from "./shopify";
 
 const STORE = "https://loopycases.com";
 
@@ -91,5 +91,29 @@ describe("isOnSale (5)", () => {
     expect(isOnSale(39.99, 39.99)).toBe(false);
     expect(isOnSale(39.99, null)).toBe(false);
     expect(isOnSale(null, 49.99)).toBe(false);
+  });
+});
+
+describe("isMerchandise (5-store run, Mejuri)", () => {
+  it("skips warranties, gift cards, services and fees that Mejuri's feed lists as products", () => {
+    expect(isMerchandise({ title: "Extend Protection Plan 2", product_type: "Extend Protection Plan", vendor: "Extend" })).toBe(false);
+    expect(isMerchandise({ title: "Physical gift card [activated by cashier]", product_type: "Gift Card", vendor: "Mejuri" })).toBe(false);
+    expect(isMerchandise({ title: "Piercing Appointment", product_type: "Service", vendor: "Mejuri" })).toBe(false);
+    expect(isMerchandise({ title: "Repair/Service Fee", product_type: "", vendor: "Mejuri" })).toBe(false);
+    expect(isMerchandise({ title: "Shipping Protection", product_type: "", vendor: "Route" })).toBe(false);
+    expect(isMerchandise({ title: "Mulberry Protection", product_type: "", vendor: "Mulberry" })).toBe(false);
+    expect(isMerchandise({ title: "Piercing Check-up Appointment", product_type: "", vendor: "Mejuri" })).toBe(false);
+  });
+
+  it("keeps real products, including ones with 'gift' or 'card' in a normal sense", () => {
+    expect(isMerchandise({ title: "Interconnected Wave Pavé Diamond Ring", product_type: "Rings", vendor: "Mejuri" })).toBe(true);
+    expect(isMerchandise({ title: "Lace Floral", product_type: "Phone Case", vendor: "Loopy" })).toBe(true);
+    expect(isMerchandise({ title: "Gift Set: Mug + Beans", product_type: "Bundle", vendor: "Death Wish Coffee" })).toBe(true);
+    expect(isMerchandise({ title: "Card Holder Wallet", product_type: "Wallet", vendor: "Ridge" })).toBe(true);
+    // Review findings: real brands named like protection apps, and titles with those words.
+    expect(isMerchandise({ title: "Bayswater Tote", product_type: "Bags", vendor: "Mulberry" })).toBe(true);
+    expect(isMerchandise({ title: "Gift Card Holder", product_type: "Wallets", vendor: "Ridge" })).toBe(true);
+    expect(isMerchandise({ title: "Lifetime Warranty Backpack", product_type: "Backpacks", vendor: "Acme" })).toBe(true);
+    expect(isMerchandise({ title: "Appointment Planner 2027", product_type: "Stationery", vendor: "Paper Co" })).toBe(true);
   });
 });

@@ -1,16 +1,35 @@
 import { z } from "zod";
-import { queryOptions } from "@tanstack/react-query";
 
 // Ads, variants and the board. Shared by the server (the ad copy schema the LLM must match) and the
 // browser (useBoard and the data-variant stream parts), so no server-only imports.
 
 export const MAX_HEADLINE_WORDS = 6;
+export const MAX_HEADLINE_CHARS = 48;
 
 export function wordCount(text: string): number {
   return text.trim().split(/\s+/).filter(Boolean).length;
 }
 
-/** One structured LLM call writes all 4 ads (Technical Design section 3, generateAds; test 7). */
+/** The headline rule the copy must meet: at most 6 words and 48 characters. */
+export function headlineFits(text: string): boolean {
+  return wordCount(text) <= MAX_HEADLINE_WORDS && text.trim().length <= MAX_HEADLINE_CHARS;
+}
+
+const adDraft = z.object({
+  productId: z.string().describe("The id of one of the campaign's products, exactly as given"),
+  angle: z.string().min(3).max(80).describe("The idea behind this ad, e.g. 'a gift for her'"),
+  headline: z.string().min(2).max(120).describe(`At most ${MAX_HEADLINE_WORDS} words and ${MAX_HEADLINE_CHARS} characters, no hashtags or emoji`),
+  cta: z.string().min(2).max(24).describe("Button text; use the campaign's CTA unless it clearly doesn't fit"),
+});
+
+/**
+ * What the copy call is asked for: the 6-word rule is in the prompt, not the schema, so one long
+ * headline doesn't throw away all 4 ads. Long ones are shortened, then AdCopy checks strictly.
+ */
+export const AdCopyDraft = z.object({ ads: z.array(adDraft).length(4, "Exactly 4 ads") });
+export type AdCopyDraft = z.infer<typeof AdCopyDraft>;
+
+/** The checked ad copy (test 7): exactly 4 ads, every headline 6 words or fewer. */
 export const AdCopy = z.object({
   ads: z
     .array(
@@ -20,7 +39,7 @@ export const AdCopy = z.object({
         headline: z
           .string()
           .min(2)
-          .max(48)
+          .max(MAX_HEADLINE_CHARS)
           .refine((h) => wordCount(h) <= MAX_HEADLINE_WORDS, `Headline must be ${MAX_HEADLINE_WORDS} words or fewer`)
           .describe(`At most ${MAX_HEADLINE_WORDS} words, no hashtags or emoji`),
         cta: z.string().min(2).max(24).describe("Button text; use the campaign's CTA unless it clearly doesn't fit"),
@@ -43,7 +62,7 @@ export const VariantTextInput = z.object({
     .string()
     .trim()
     .min(2, "Add a headline")
-    .max(48)
+    .max(MAX_HEADLINE_CHARS)
     .refine((h) => wordCount(h) <= MAX_HEADLINE_WORDS, `Keep the headline to ${MAX_HEADLINE_WORDS} words or fewer`),
   cta: z.string().trim().min(2, "Add the button text").max(24, "Keep the button text to 24 characters"),
 });
@@ -84,7 +103,7 @@ export type VariantDataPart = { type: "data-variant"; id: string; data: VariantV
 export const boardCache = {
   key: (brandId: string, campaignId: string) => ["board", brandId, campaignId] as const,
   options: (brandId: string, campaignId: string) =>
-    queryOptions({
+    ({
       queryKey: boardCache.key(brandId, campaignId),
       queryFn: async (): Promise<BoardView> => {
         const res = await fetch(`/api/brands/${brandId}/board?campaign=${campaignId}`);
@@ -92,7 +111,7 @@ export const boardCache = {
         return res.json();
       },
       staleTime: 30_000,
-    }),
+    }) as const,
 };
 
 /**

@@ -31,6 +31,8 @@ export default defineConfig({
         command: "scripts/with-local-supabase.sh npx next dev -p 3100",
         url: "http://localhost:3100",
         reuseExistingServer: true,
+        // Server errors (e.g. "[tool researchStore] …") show up in the Playwright output.
+        stdout: "pipe",
         timeout: 180_000,
       },
 });
