@@ -64,8 +64,8 @@ export function Board({
   const selected = campaigns.find((c) => c.id === campaignId) ?? campaigns[0] ?? null;
   const [openAdId, setOpenAdId] = useState<string | null>(null);
   const [notSent, setNotSent] = useState<string | null>(null);
-  // Only this session's campaigns (a ?campaign= from another session shows nothing of it). The
-  // campaign card refetches this list before it reports a new campaign, so it's always in it.
+  // Only this session's campaigns: a ?campaign= from another session falls back to this session's
+  // newest. The campaign card refetches this list before it reports a new campaign, so it's in it.
   const boardCampaignId = selected?.id ?? null;
   const { data: board } = useBoard(brandId, boardCampaignId);
   const approvedCount = (board?.ads ?? []).filter((a) => a.variants.some((v) => v.status === "approved")).length;

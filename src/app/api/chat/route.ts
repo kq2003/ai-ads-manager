@@ -54,9 +54,14 @@ export async function POST(request: Request) {
 
     // After the first exchange, the model names the chat (Kai, 12-02). It runs once the response is
     // sent (after), so the reply doesn't wait for a second model call.
-    let finished: (message: UIMessage) => void = () => {};
-    const ended = new Promise<UIMessage>((resolve) => (finished = resolve));
-    if (!session.title) after(async () => titleSession(sessionId, [...messages, await ended]));
+    let finished: (message: UIMessage | null) => void = () => {};
+    const ended = new Promise<UIMessage | null>((resolve) => (finished = resolve));
+    if (!session.title) {
+      after(async () => {
+        const reply = await ended;
+        if (reply) await titleSession(sessionId, [...messages, reply]);
+      });
+    }
 
     const response = createUIMessageStream({
       originalMessages: messages,
@@ -77,11 +82,16 @@ export async function POST(request: Request) {
         writer.merge(toUIMessageStream({ stream: result.stream, sendStart: false }));
       },
       onEnd: async ({ responseMessage }) => {
-        await saveMessages(sessionId, [responseMessage]);
-        finished(responseMessage);
+        try {
+          await saveMessages(sessionId, [responseMessage]);
+          finished(responseMessage);
+        } finally {
+          finished(null); // no-op once resolved; otherwise the title step stops waiting
+        }
       },
       onError: (error) => {
         console.error("[chat]", error);
+        finished(null);
         return "The agent hit an error. Try sending your message again.";
       },
     });

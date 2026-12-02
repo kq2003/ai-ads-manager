@@ -98,8 +98,8 @@ export function ChatPanel({
   useEffect(() => {
     if (started.current || initialMessages.length > 0) return;
     started.current = true;
-    // A new session starts itself: research for a store never researched, otherwise straight to
-    // new ads (a known store's research and brand kit are reused, Kai 12-02).
+    // A new session starts itself: research for a store without products (never researched, or
+    // research found none), otherwise straight to new ads with its brand kit (Kai 12-02).
     sendMessage({ text: researched ? `Let's make new ads for ${brand.name ?? brand.storeUrl}` : `Research ${brand.storeUrl}` });
     // useChat's own cleanup calls chat.stop(), which cancels this send when React unmounts and
     // remounts (Strict Mode in dev, Fast Refresh). Reset so the remount sends it again.
