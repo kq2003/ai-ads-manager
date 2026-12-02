@@ -54,6 +54,16 @@ test("the board panel hides, shows, and keeps the width it was dragged to (40, p
   expect(Math.abs((await panel.boundingBox())!.width - after)).toBeLessThan(4);
 });
 
+test("on a phone the board starts hidden and opens over the whole chat", async ({ page }) => {
+  await page.setViewportSize({ width: 390, height: 844 });
+  await openStore(page, "https://loopycases.com");
+  const panel = page.getByTestId("board-panel");
+  await expect(panel).toBeHidden();
+  await page.getByRole("button", { name: "Show board" }).click();
+  await expect(panel).toBeVisible();
+  expect((await panel.boundingBox())!.width).toBeGreaterThan(380);
+});
+
 test("the drawer shows the ad with safe zones, and a text edit redraws it without a new image", async ({ page }) => {
   const { drawer } = await openFirstAd(page);
   await expect(drawer.getByTestId("safe-zone-top")).toBeVisible();

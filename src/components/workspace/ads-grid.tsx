@@ -29,9 +29,10 @@ export function AdsGrid({ brandId, campaignId, onOpen }: { brandId: string; camp
   }
   const reviewable = ads.some((ad) => REVIEWABLE.includes(latestVariant(ad)?.status ?? ""));
   return (
-    <div className="flex w-full flex-col gap-3">
+    <div className="@container flex w-full flex-col gap-3">
       {reviewable && onOpen ? <p className="text-muted-foreground text-xs">Click an ad to review it: approve, reject, or ask for changes.</p> : null}
-      <ul aria-label="Ads" className="grid w-full grid-cols-2 gap-4 lg:grid-cols-4">
+      {/* Columns follow the panel's width, not the window's: the panel can be dragged narrow. */}
+      <ul aria-label="Ads" className="grid w-full grid-cols-2 gap-4 @2xl:grid-cols-4">
         {ads.map((ad, i) => (
           <AdTile key={ad.id} ad={ad} position={i + 1} onOpen={onOpen} />
         ))}

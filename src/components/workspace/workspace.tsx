@@ -7,6 +7,7 @@ import type { UIMessage } from "ai";
 import { PanelRightCloseIcon, PanelRightOpenIcon } from "lucide-react";
 import { displayTitle, sessionsCache } from "@/lib/sessions";
 import { useBrandKit } from "@/hooks/use-brand-kit";
+import { useIsMobile } from "@/hooks/use-mobile";
 import { Button } from "@/components/ui/button";
 import { SidebarTrigger } from "@/components/ui/sidebar";
 import { ChatPanel } from "./chat-panel";
@@ -71,8 +72,10 @@ export function Workspace({ session, brand, initialMessages }: { session: Worksp
   // From the live brand kit (re-read when a reply finishes), so the panel opens once research is done.
   const { data: kit } = useBrandKit(brand.id);
   const hasContent = (kit?.productCount ?? brand.productCount) > 0 || (kit?.researchStatus ?? brand.researchStatus) !== "researching";
+  // On a phone the board covers the chat when open, so it opens only when asked.
+  const isMobile = useIsMobile();
   const [panelOpen, setPanelOpen] = useState<boolean | null>(null); // null: follow hasContent
-  const open = panelOpen ?? hasContent;
+  const open = panelOpen ?? (hasContent && !isMobile);
 
   const container = useRef<HTMLDivElement>(null);
   const saved = useSavedWidth();
@@ -84,22 +87,27 @@ export function Workspace({ session, brand, initialMessages }: { session: Worksp
     return box ? Math.min(Math.max(value, MIN_PANEL), Math.max(MIN_PANEL, box.width - MIN_CHAT)) : value;
   };
 
-  const startDrag = (event: React.PointerEvent) => {
+  const startDrag = (event: React.PointerEvent<HTMLDivElement>) => {
     event.preventDefault();
     const box = container.current?.getBoundingClientRect();
     if (!box) return;
+    const handle = event.currentTarget;
+    handle.setPointerCapture(event.pointerId);
     let last: number | null = null;
     const move = (e: PointerEvent) => {
       last = clamp(box.right - e.clientX);
       setDragged(last);
     };
-    const up = () => {
-      window.removeEventListener("pointermove", move);
-      window.removeEventListener("pointerup", up);
+    // A drag the browser cancels (a touch taken for scrolling) ends like a release.
+    const end = () => {
+      handle.removeEventListener("pointermove", move);
+      handle.removeEventListener("pointerup", end);
+      handle.removeEventListener("pointercancel", end);
       if (last) rememberWidth(last);
     };
-    window.addEventListener("pointermove", move);
-    window.addEventListener("pointerup", up);
+    handle.addEventListener("pointermove", move);
+    handle.addEventListener("pointerup", end);
+    handle.addEventListener("pointercancel", end);
   };
 
   const nudge = (delta: number) => {
@@ -113,12 +121,12 @@ export function Workspace({ session, brand, initialMessages }: { session: Worksp
     <div className="flex min-h-0 flex-1 flex-col">
       <header className="flex h-12 shrink-0 items-center gap-2 border-b px-3">
         <SidebarTrigger />
-        <h1 className="min-w-0 flex-1 truncate font-medium text-sm">{displayTitle({ title, brandName: session.brandName })}</h1>
+        <p className="min-w-0 flex-1 truncate font-medium text-sm">{displayTitle({ title, brandName: session.brandName })}</p>
         <Button variant="ghost" size="sm" aria-pressed={open} onClick={() => setPanelOpen(!open)}>
           {open ? <PanelRightCloseIcon /> : <PanelRightOpenIcon />} {open ? "Hide board" : "Show board"}
         </Button>
       </header>
-      <div ref={container} className="flex min-h-0 flex-1">
+      <div ref={container} className="relative flex min-h-0 flex-1">
         <div className={`flex min-h-0 min-w-0 flex-1 justify-center ${open ? "" : "px-4"}`}>
           <ChatPanel
             session={session}
@@ -135,15 +143,32 @@ export function Workspace({ session, brand, initialMessages }: { session: Worksp
               role="separator"
               aria-orientation="vertical"
               aria-label="Resize board"
+              aria-controls="board-panel"
+              aria-valuenow={Math.round(width ?? 0) || undefined}
+              aria-valuemin={MIN_PANEL}
+              aria-valuetext={width ? `Board ${Math.round(width)} pixels wide` : "Board at its default width"}
               tabIndex={0}
               onPointerDown={startDrag}
               onKeyDown={(e) => {
                 if (e.key === "ArrowLeft") nudge(40);
                 if (e.key === "ArrowRight") nudge(-40);
               }}
-              className="w-1.5 shrink-0 cursor-col-resize bg-border transition-colors hover:bg-primary/40 focus-visible:bg-primary/60 focus-visible:outline-none"
+              className="hidden w-1.5 shrink-0 cursor-col-resize touch-none bg-border transition-colors hover:bg-primary/40 focus-visible:bg-primary/60 focus-visible:outline-none md:block"
             />
-            <div className="flex min-h-0 shrink-0 flex-col" style={{ width: width ?? "55%" }} data-testid="board-panel">
+            {/* On a phone the board covers the chat; from md up it sits beside it at the dragged width,
+                capped so the chat keeps MIN_CHAT pixels however the window changes. */}
+            <div
+              id="board-panel"
+              className="absolute inset-0 z-20 flex min-h-0 flex-col bg-background md:static md:w-[var(--board-width)] md:min-w-[var(--board-min)] md:max-w-[var(--board-max)] md:shrink-0"
+              style={
+                {
+                  "--board-width": typeof width === "number" ? `${width}px` : "55%",
+                  "--board-min": `${MIN_PANEL}px`,
+                  "--board-max": `calc(100% - ${MIN_CHAT}px)`,
+                } as React.CSSProperties
+              }
+              data-testid="board-panel"
+            >
               <Board brandId={brand.id} sessionId={session.id} campaignId={campaignId} onSelectCampaign={selectCampaign} onAsk={(text) => ask.current(text)} />
             </div>
           </>
