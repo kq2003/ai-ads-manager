@@ -35,7 +35,7 @@ test("an example store starts a session: research streams in, the board panel op
   const card = page.getByRole("region", { name: "Brand kit card" });
   await expect(card.getByText("Is this your brand?")).toBeVisible();
   await expect(card.getByRole("img", { name: "Brand logo" })).toBeVisible();
-  await expect(card.getByLabel("Headings font")).toHaveValue(/\S/);
+  await expect(card.getByRole("combobox", { name: "Headings font" })).toContainText(/\S/);
 });
 
 test("the model titles the chat after the first exchange (37)", async ({ page }) => {
@@ -54,18 +54,60 @@ test("the conversation survives a reload (21)", async ({ page }) => {
   await expect(page.getByText(/Read \d+ products from the Shopify feed/)).toBeVisible();
 });
 
+test("brand kit card: font dropdown in each font, color menu, growing text boxes, Suggest with AI (39)", async ({ page }) => {
+  await page.goto("/");
+  await sessionRows(page).first().getByRole("link").click();
+  const card = page.getByRole("region", { name: "Brand kit card" });
+  await expect(card).toBeVisible();
+
+  // Fonts: a searchable dropdown; each option is drawn in its own font.
+  await card.getByRole("combobox", { name: "Headings font" }).click();
+  await page.getByRole("combobox", { name: "Search headings font" }).fill("Playfair");
+  const option = page.getByRole("option", { name: "Playfair Display" });
+  await expect(option.locator("span").first()).toHaveCSS("font-family", /Playfair Display/);
+  await option.click();
+  await expect(card.getByRole("combobox", { name: "Headings font" })).toHaveText("Playfair Display");
+
+  // Add color: a menu with neutrals (and the logo's colors), not black by default.
+  const colorsBefore = await card.getByRole("button", { name: /^Remove #/ }).count();
+  await card.getByRole("button", { name: "Add color" }).click();
+  await page.getByRole("button", { name: "Add #F5F1EA" }).click();
+  await expect(card.getByRole("button", { name: /^Remove #/ })).toHaveCount(colorsBefore + 1);
+  await expect(card.getByText("#F5F1EA")).toBeVisible();
+
+  // Text boxes grow and scroll, with a character count.
+  const audience = card.getByRole("textbox", { name: "Audience", exact: true });
+  await audience.fill("x".repeat(190));
+  await expect(card.getByText("190/200")).toBeVisible();
+  const box = (await audience.boundingBox())!;
+  expect(box.height).toBeGreaterThan(60);
+
+  // Suggest with AI rewrites only that field.
+  const name = await card.getByRole("textbox", { name: "Brand name", exact: true }).inputValue();
+  await card.getByRole("textbox", { name: "Voice", exact: true }).fill("plain");
+  await card.getByRole("button", { name: "Suggest voice with AI" }).click();
+  await expect(card.getByRole("textbox", { name: "Voice", exact: true })).not.toHaveValue("plain", { timeout: 30_000 });
+  await expect(card.getByRole("textbox", { name: "Brand name", exact: true })).toHaveValue(name);
+});
+
 test("Looks right saves the brand kit and the agent continues (23)", async ({ page }) => {
   await page.goto("/");
   await sessionRows(page).first().getByRole("link").click();
   const card = page.getByRole("region", { name: "Brand kit card" });
   await expect(card).toBeVisible();
-  await card.getByLabel("Voice").fill("playful, giftable, a little extra");
+  await card.getByRole("textbox", { name: "Voice", exact: true }).fill("playful, giftable, a little extra");
   await card.getByRole("button", { name: "Looks right" }).click();
   await expect(agentChat(page).getByText("Brand kit confirmed", { exact: true })).toBeVisible();
   const board = page.getByRole("region", { name: "Board" });
   await expect(board.getByText("brand kit confirmed").first()).toBeVisible();
   await board.getByRole("tab", { name: "Brand kit" }).click();
   await expect(board.getByText("playful, giftable, a little extra")).toBeVisible();
+  await expect(board.getByText(/Shared by all chats for/)).toBeVisible();
+  // Research again refreshes the catalog and keeps the confirmed brand kit.
+  await board.getByRole("button", { name: "Research again" }).click();
+  await expect(board.getByRole("status")).toContainText(/Updated: \d+ products/, { timeout: 90_000 });
+  await expect(board.getByText("playful, giftable, a little extra")).toBeVisible();
+  await expect(board.getByText("brand kit confirmed").first()).toBeVisible();
   // The agent replies after the card (the stream continued with the tool result).
   await expect(page.getByPlaceholder("Tell the agent what to change…")).toBeEnabled();
 });

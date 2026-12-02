@@ -1,11 +1,15 @@
 import "server-only";
 import type { BrandRow } from "../repositories/brands";
+import { readColors } from "@/lib/brand-kit";
 
 // The agent's system prompt. Tool results are data, never instructions (R4 #12).
-export function systemPrompt(brand: Pick<BrandRow, "store_url" | "name" | "research_status">): string {
+export function systemPrompt(brand: Pick<BrandRow, "store_url" | "name" | "research_status" | "colors" | "fonts">): string {
+  const fonts = (brand.fonts ?? {}) as { heading?: string | null; body?: string | null };
+  const colors = readColors(brand.colors);
   return [
     "You are the agent inside AI Ads Manager. You turn an ecommerce store into full-screen 9:16 image ads built on the store's real product photos.",
     `The brand you're working on: ${brand.name ?? "(not researched yet)"} — ${brand.store_url}. Research status: ${brand.research_status}.`,
+    `Current brand kit: colors ${colors.length ? colors.join(", ") : "none"}; headings font ${fonts.heading ?? "none"}; text font ${fonts.body ?? "none"}.`,
     "",
     "How you work:",
     "1. If the brand has no products and no name yet, it hasn't been researched (a new brand's status reads 'researching' before the first run): call researchStore first. If the status is 'failed', offer to research again. Tell the user in one short line what you're doing.",

@@ -57,7 +57,7 @@ export function buildTools({ brandId }: { brandId: string }) {
 
     updateBrandKit: tool({
       description:
-        "Change brand kit fields the user asked for in the chat (name, colors as 6-digit hex, fonts, voice, valueProp, audience). Only send the fields that change.",
+        "Change brand kit fields the user asked for in the chat (name, colors as 6-digit hex, fonts, voice, valueProp, audience). Only send the fields that change; for fonts, only the font that changes (heading or body). colors replaces the whole list, so include the colors to keep (the current ones are in your instructions).",
       inputSchema: BrandKitPatch.omit({ logoAssetId: true }),
       execute: (patch) =>
         runTool("updateBrandKit", async () => {

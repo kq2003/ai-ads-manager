@@ -4,9 +4,18 @@ import { redirect } from "next/navigation";
 import { z } from "zod";
 import { AppError } from "@/lib/errors";
 import type { SessionView } from "@/lib/sessions";
-import { BrandKitInput as BrandKitInputSchema, UPLOAD_KINDS, type AssetView, type BrandKit, type BrandKitInput } from "@/lib/brand-kit";
-import { deleteSession, renameSession, startSession } from "@/server/services/chat";
-import { saveBrandKit, uploadAsset } from "@/server/services/brand";
+import {
+  BrandKitInput as BrandKitInputSchema,
+  SUGGESTABLE_FIELDS,
+  UPLOAD_KINDS,
+  type AssetView,
+  type BrandKit,
+  type BrandKitInput,
+  type SuggestableField,
+} from "@/lib/brand-kit";
+import { deleteSession, recordToolOutput, renameSession, startSession } from "@/server/services/chat";
+import { logoColors, saveBrandKit, uploadAsset } from "@/server/services/brand";
+import { researchAgain, suggestBrandField, type ResearchAgainSummary } from "@/server/services/research";
 
 // Server actions: the API layer for button and form writes (Technical Design section 4).
 // Each validates its input with zod and calls one service.
@@ -75,15 +84,64 @@ export async function deleteSessionAction(sessionId: string): Promise<ActionResu
 const BrandId = z.string().uuid();
 
 /** "Looks right" on the brand kit card. */
-export async function saveBrandKitAction(brandId: string, input: BrandKitInput): Promise<ActionResult<BrandKit>> {
+function firstIssue(error: z.ZodError): string {
+  const issue = error.issues[0];
+  const field = issue.path.filter((p) => typeof p === "string").join(" ");
+  return field && !issue.message.toLowerCase().includes(field.toLowerCase()) ? `${field}: ${issue.message}` : issue.message;
+}
+
+const ToolCall = z.object({ sessionId: z.string().uuid(), toolCallId: z.string().min(1).max(200) });
+
+/**
+ * "Looks right" on the brand kit card. Also writes the card's result into the stored chat, so a lost
+ * continuation request can't leave the card unanswered (shown again after a reload). Two services
+ * (brand, chat), because the card is both a brand kit edit and a chat step.
+ */
+export async function saveBrandKitAction(brandId: string, card: { sessionId: string; toolCallId: string }, input: BrandKitInput): Promise<ActionResult<BrandKit>> {
   const id = BrandId.safeParse(brandId);
+  const call = ToolCall.safeParse(card);
   const values = BrandKitInputSchema.safeParse(input);
-  if (!id.success) return { ok: false, message: "Unknown brand" };
-  if (!values.success) return { ok: false, message: values.error.issues[0].message };
+  if (!id.success || !call.success) return { ok: false, message: "Unknown brand" };
+  if (!values.success) return { ok: false, message: firstIssue(values.error) };
   try {
-    return { ok: true, data: await saveBrandKit(id.data, values.data) };
+    const kit = await saveBrandKit(id.data, values.data);
+    await recordToolOutput(call.data.sessionId, call.data.toolCallId, { confirmed: true });
+    return { ok: true, data: kit };
   } catch (error) {
     return failure("saveBrandKitAction", error);
+  }
+}
+
+/** "Add color": the logo's most common colors. */
+export async function logoColorsAction(brandId: string, logoAssetId: string | null): Promise<ActionResult<string[]>> {
+  const ids = z.tuple([BrandId, Id.nullable()]).safeParse([brandId, logoAssetId]);
+  if (!ids.success) return { ok: false, message: "Unknown brand" };
+  try {
+    return { ok: true, data: await logoColors(ids.data[0], ids.data[1]) };
+  } catch (error) {
+    return failure("logoColorsAction", error);
+  }
+}
+
+/** Suggest with AI next to one brand kit field. */
+export async function suggestBrandFieldAction(brandId: string, field: SuggestableField, current: string): Promise<ActionResult<string>> {
+  const input = z.tuple([BrandId, z.enum(SUGGESTABLE_FIELDS), z.string().max(400)]).safeParse([brandId, field, current]);
+  if (!input.success) return { ok: false, message: "Unknown field" };
+  try {
+    return { ok: true, data: await suggestBrandField(...input.data) };
+  } catch (error) {
+    return failure("suggestBrandFieldAction", error);
+  }
+}
+
+/** Research again on the Brand kit tab: refreshes the catalog and homepage text; keeps the brand kit. */
+export async function researchAgainAction(brandId: string): Promise<ActionResult<ResearchAgainSummary>> {
+  const id = BrandId.safeParse(brandId);
+  if (!id.success) return { ok: false, message: "Unknown brand" };
+  try {
+    return { ok: true, data: await researchAgain(id.data) };
+  } catch (error) {
+    return failure("researchAgainAction", error);
   }
 }
 

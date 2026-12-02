@@ -12,6 +12,9 @@ import { Workspace } from "@/components/workspace/workspace";
 // board panel on the right once there's something to show. Reading params and the database is
 // request-time work, so it all sits inside <Suspense> (R4 #6).
 
+// Server actions run with this page's limit; Research again re-reads a whole store.
+export const maxDuration = 300;
+
 export default function SessionPage({ params }: PageProps<"/sessions/[id]">) {
   return (
     <Suspense fallback={<WorkspaceSkeleton />}>

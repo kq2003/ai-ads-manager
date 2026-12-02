@@ -4,7 +4,9 @@ import sharp from "sharp";
 import { NotFoundError, RateLimitError, ValidationError } from "@/lib/errors";
 import { normalizeStoreUrl } from "@/lib/url";
 import {
-  BrandFonts,
+  readColors,
+  readFontName,
+  type BrandFonts,
   FONT_EXTENSIONS,
   UPLOAD_TYPES,
   type AssetView,
@@ -59,20 +61,44 @@ export async function getBrand(id: string, db?: Db): Promise<BrandRow> {
   return brandsRepo(db).getById(id);
 }
 
+/** The name the user uploaded (saved since 12-02); older rows fall back to the storage name. */
 function fileName(asset: AssetRow): string | null {
-  return asset.storage_path.split("/").at(-1) ?? null;
+  return asset.file_name ?? asset.storage_path.split("/").at(-1) ?? null;
 }
 
-/** Research saves Firecrawl's colors ({ hex, role }); saveBrandKit saves plain hex strings. Read both. */
-export function readColors(value: unknown): string[] {
-  if (!Array.isArray(value)) return [];
-  const hexes = value.map((c) => (typeof c === "string" ? c : c && typeof c === "object" && "hex" in c ? String(c.hex) : null));
-  return [...new Set(hexes.filter((h): h is string => !!h && /^#[0-9a-fA-F]{6}$/.test(h)).map((h) => h.toUpperCase()))];
-}
-
+/** Each field on its own, so one long or odd value doesn't blank both fonts. */
 function readFonts(value: unknown): BrandFonts {
-  const parsed = BrandFonts.safeParse(value);
-  return parsed.success ? parsed.data : { heading: null, body: null };
+  const raw = value && typeof value === "object" ? (value as Record<string, unknown>) : {};
+  const assetId = typeof raw.headingAssetId === "string" && /^[0-9a-f-]{36}$/i.test(raw.headingAssetId) ? raw.headingAssetId : null;
+  return { heading: readFontName(raw.heading), body: readFontName(raw.body), headingAssetId: assetId };
+}
+
+/**
+ * "Add color" suggestions (Kai, 12-02): the logo's most common colors, found by shrinking it and
+ * counting pixels by 5-bit color. Skips transparent pixels and near-duplicates.
+ */
+export async function logoColors(brandId: string, logoAssetId: string | null, db?: Db): Promise<string[]> {
+  const brand = await brandsRepo(db).getById(brandId);
+  const assetId = logoAssetId ?? brand.logo_asset_id;
+  if (!assetId) return [];
+  const asset = await assetsRepo(db).getById(assetId);
+  if (asset.brand_id !== brandId || asset.kind !== "logo") throw new ValidationError("That logo belongs to another brand");
+  const png = await storageClient(db).download("assets", asset.storage_path);
+  const { data, info } = await sharp(png).resize(48, 48, { fit: "inside" }).ensureAlpha().raw().toBuffer({ resolveWithObject: true });
+  const counts = new Map<string, number>();
+  for (let i = 0; i < info.width * info.height; i++) {
+    if (data[i * 4 + 3] < 128) continue;
+    const key = [0, 1, 2].map((c) => data[i * 4 + c] >> 3).join(",");
+    counts.set(key, (counts.get(key) ?? 0) + 1);
+  }
+  const picked: number[][] = [];
+  for (const [key] of [...counts.entries()].sort((a, b) => b[1] - a[1])) {
+    const rgb = key.split(",").map((v) => Number(v) * 8 + 4);
+    if (picked.some((p) => Math.hypot(p[0] - rgb[0], p[1] - rgb[1], p[2] - rgb[2]) < 48)) continue;
+    picked.push(rgb);
+    if (picked.length === 6) break;
+  }
+  return picked.map((rgb) => `#${rgb.map((v) => Math.min(255, v).toString(16).padStart(2, "0")).join("")}`.toUpperCase());
 }
 
 /** The brand kit as the card and the board show it (GET /api/brands/[id]). */
@@ -118,7 +144,8 @@ async function checkAssets(brandId: string, values: BrandKitPatch, db?: Db): Pro
       if (error instanceof NotFoundError) throw new ValidationError(`That ${kind} file wasn't found`);
       throw error;
     }
-    if (asset.brand_id !== brandId || asset.kind !== kind) throw new ValidationError(`That ${kind} file belongs to another brand`);
+    if (asset.brand_id !== brandId) throw new ValidationError(`That ${kind} file belongs to another brand`);
+    if (asset.kind !== kind) throw new ValidationError(`That file isn't a ${kind}`);
   }
 }
 
@@ -148,9 +175,15 @@ export async function saveBrandKit(brandId: string, values: BrandKitValues, db?:
 
 /** The agent changes the brand kit from chat ("make the voice more playful"); the status is unchanged. */
 export async function updateBrandKit(brandId: string, patch: BrandKitPatch, db?: Db): Promise<BrandKit> {
+  const brand = await brandsRepo(db).getById(brandId);
+  // Fonts from chat are merged into the stored ones: "use Futura for headlines" must not blank the
+  // text font or drop an uploaded headline font.
+  if (patch.fonts) {
+    const stored = readFonts(brand.fonts);
+    patch = { ...patch, fonts: { ...stored, ...Object.fromEntries(Object.entries(patch.fonts).filter(([, v]) => v !== undefined)) } };
+  }
   const row = toRow(patch);
   if (Object.keys(row).length === 0) throw new ValidationError("Nothing to change");
-  await brandsRepo(db).getById(brandId);
   await checkAssets(brandId, patch, db);
   await brandsRepo(db).update(brandId, row);
   return getBrandKit(brandId, db);
@@ -195,7 +228,7 @@ export async function uploadAsset(brandId: string, kind: UploadKind, file: Uploa
   }
   const path = `${brandId}/${kind}-${randomUUID()}${extension}`;
   await storageClient(db).upload("assets", path, bytes, mimeType);
-  const asset = await assetsRepo(db).insert({ brand_id: brandId, kind, storage_path: path, mime_type: mimeType });
+  const asset = await assetsRepo(db).insert({ brand_id: brandId, kind, storage_path: path, mime_type: mimeType, file_name: file.name.slice(0, 200) });
   const url = kind === "font" ? null : await storageClient(db).signedUrl(path);
   return { id: asset.id, kind, url, fileName: file.name };
 }

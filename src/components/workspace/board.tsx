@@ -1,6 +1,12 @@
 "use client";
 
+import { useState, useTransition } from "react";
+import { useQueryClient } from "@tanstack/react-query";
+import { RefreshCwIcon } from "lucide-react";
+import { researchAgainAction } from "@/app/actions";
+import { brandKitCache } from "@/lib/brand-kit";
 import { useBrandKit } from "@/hooks/use-brand-kit";
+import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import type { BrandKit } from "@/lib/brand-kit";
@@ -87,8 +93,12 @@ function BrandKitView({ kit }: { kit: BrandKit }) {
   ];
   return (
     <div className="flex flex-col gap-3 p-1 text-sm">
-      <div>
-        <Badge variant={kit.researchStatus === "ready" ? "default" : "secondary"}>{STATUS_LABEL[kit.researchStatus]}</Badge>
+      <div className="flex flex-wrap items-center justify-between gap-2">
+        <div className="flex items-center gap-2">
+          <Badge variant={kit.researchStatus === "ready" ? "default" : "secondary"}>{STATUS_LABEL[kit.researchStatus]}</Badge>
+          <span className="text-muted-foreground text-xs">Shared by all chats for {kit.name ?? new URL(kit.storeUrl).hostname}</span>
+        </div>
+        <ResearchAgain brandId={kit.id} />
       </div>
       <dl className="grid grid-cols-[140px_1fr] gap-x-4 gap-y-3">
         {rows.map(([label, value]) => (
@@ -99,6 +109,39 @@ function BrandKitView({ kit }: { kit: BrandKit }) {
         ))}
       </dl>
       <p className="text-muted-foreground">To change it, ask the agent in the chat.</p>
+    </div>
+  );
+}
+
+/**
+ * Research again (Kai, 12-02): refreshes the catalog (products that left the store are archived),
+ * the homepage text and the currency; the confirmed brand kit stays as it is.
+ */
+function ResearchAgain({ brandId }: { brandId: string }) {
+  const queryClient = useQueryClient();
+  const [message, setMessage] = useState<string | null>(null);
+  const [pending, startTransition] = useTransition();
+  const run = () =>
+    startTransition(async () => {
+      setMessage(null);
+      const result = await researchAgainAction(brandId).catch(() => ({ ok: false as const, message: "Couldn't research the store. Try again." }));
+      if (!result.ok) return setMessage(result.message);
+      setMessage(`Updated: ${result.data.productCount} products${result.data.archived ? `, ${result.data.archived} no longer in the store` : ""}.`);
+      await Promise.all([
+        queryClient.invalidateQueries({ queryKey: brandKitCache.key(brandId) }),
+        queryClient.invalidateQueries({ queryKey: ["products", brandId] }),
+      ]);
+    });
+  return (
+    <div className="flex items-center gap-2">
+      {message ? (
+        <span role="status" className="text-muted-foreground text-xs">
+          {message}
+        </span>
+      ) : null}
+      <Button type="button" size="sm" variant="outline" onClick={run} disabled={pending}>
+        <RefreshCwIcon className={pending ? "animate-spin" : ""} /> {pending ? "Researching…" : "Research again"}
+      </Button>
     </div>
   );
 }

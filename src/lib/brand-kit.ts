@@ -34,13 +34,40 @@ export const BrandKitInput = z.object({
 export type BrandKitInput = z.input<typeof BrandKitInput>;
 export type BrandKitValues = z.output<typeof BrandKitInput>;
 
-/** What the agent can change from chat (updateBrandKit): any subset of the fields. */
-export const BrandKitPatch = BrandKitInput.partial();
+/** What the agent can change from chat (updateBrandKit): any subset of the fields, one font at a time. */
+export const BrandKitPatch = BrandKitInput.extend({ fonts: BrandFonts.partial() }).partial();
 export type BrandKitPatch = z.output<typeof BrandKitPatch>;
 
 function emptyToNull(value: string): string | null {
   return value === "" ? null : value;
 }
+
+/** Research saves Firecrawl's colors ({ hex, role }); saveBrandKit saves plain hex strings. Read both. */
+export function readColors(value: unknown): string[] {
+  if (!Array.isArray(value)) return [];
+  const hexes = value.map((c) => (typeof c === "string" ? c : c && typeof c === "object" && "hex" in c ? String(c.hex) : null));
+  return [...new Set(hexes.map((h) => (h ? toSixDigitHex(h) : null)).filter((h): h is string => h !== null))];
+}
+
+/** Firecrawl also reports #RGB and #RRGGBBAA; keep them as #RRGGBB instead of dropping them. */
+export function toSixDigitHex(value: string): string | null {
+  const hex = value.trim().replace(/^#/, "");
+  if (/^[0-9a-fA-F]{3}$/.test(hex)) return `#${[...hex].map((c) => c + c).join("")}`.toUpperCase();
+  if (/^[0-9a-fA-F]{6}([0-9a-fA-F]{2})?$/.test(hex)) return `#${hex.slice(0, 6)}`.toUpperCase();
+  return null;
+}
+
+/** One font name from what research stored: the first family of a CSS stack, at most 60 characters. */
+export function readFontName(value: unknown): string | null {
+  if (typeof value !== "string") return null;
+  const first = value.split(",")[0].trim().replace(/^["']|["']$/g, "").trim();
+  return first ? first.slice(0, 60) : null;
+}
+
+/** Fields "Suggest with AI" can write (Kai, 12-02). */
+export const SUGGESTABLE_FIELDS = ["name", "voice", "valueProp", "audience"] as const;
+export type SuggestableField = (typeof SUGGESTABLE_FIELDS)[number];
+export const FIELD_LIMITS: Record<SuggestableField, number> = { name: 80, voice: 120, valueProp: 200, audience: 200 };
 
 export type AssetView = { id: string; kind: "logo" | "font" | "product_photo" | "guide_image"; url: string | null; fileName: string | null };
 

@@ -5,7 +5,10 @@ import sharp from "sharp";
 import type { Db } from "@/server/db";
 import { ValidationError } from "@/lib/errors";
 import { BrandKitInput, type BrandKitInput as BrandKitInputType } from "@/lib/brand-kit";
-import { getBrandKit, saveBrandKit, updateBrandKit, uploadAsset } from "@/server/services/brand";
+import { getBrandKit, logoColors, saveBrandKit, updateBrandKit, uploadAsset } from "@/server/services/brand";
+import { researchAgain, suggestBrandField } from "@/server/services/research";
+import { parseFeedPage } from "@/server/clients/shopify";
+import loopyFeed from "../fixtures/shopify-loopycases-page1.json";
 import { brandsRepo } from "@/server/repositories/brands";
 import { storageClient } from "@/server/clients/storage";
 import { secretClient } from "./supabase";
@@ -129,5 +132,80 @@ describe("getBrandKit colors", () => {
     const brand = await newBrand();
     await brandsRepo(db).update(brand.id, { colors: [{ hex: "#8fe8b3", role: "primary" }, { hex: "#FDDFEA", role: "secondary" }, "#000000"] });
     expect((await getBrandKit(brand.id, db)).colors).toEqual(["#8FE8B3", "#FDDFEA", "#000000"]);
+  });
+});
+
+describe("12-02 brand kit fixes and features", () => {
+  it("updateBrandKit merges fonts instead of blanking the text font or the uploaded headline font", async () => {
+    const brand = await newBrand();
+    const font = await uploadAsset(brand.id, "font", { name: "Brand-Bold.woff", type: "font/woff", bytes: Buffer.from("wOFF") }, db);
+    await brandsRepo(db).update(brand.id, { fonts: { heading: "Exo2", body: "Roboto", headingAssetId: font.id } });
+    const kit = await updateBrandKit(brand.id, { fonts: { heading: "Futura" } }, db);
+    expect(kit.fonts).toEqual({ heading: "Futura", body: "Roboto", headingAssetId: font.id });
+  });
+
+  it("shows uploads by their original file name", async () => {
+    const brand = await newBrand();
+    await uploadAsset(brand.id, "font", { name: "Brand-Bold.woff", type: "font/woff", bytes: Buffer.from("wOFF") }, db);
+    expect((await getBrandKit(brand.id, db)).fontFiles.map((f) => f.fileName)).toEqual(["Brand-Bold.woff"]);
+  });
+
+  it("reads a long font stack from research as its first family", async () => {
+    const brand = await brandsRepo(db).insert({
+      store_url: `https://stack-${crypto.randomUUID().slice(0, 8)}.example`,
+      research_status: "needs_confirmation",
+      fonts: { heading: '"Helvetica Neue", Helvetica, Arial, "Segoe UI", Roboto, sans-serif', body: "Roboto" },
+    });
+    created.push(brand.id);
+    expect((await getBrandKit(brand.id, db)).fonts).toMatchObject({ heading: "Helvetica Neue", body: "Roboto" });
+  });
+
+  it("suggests the logo's most common colors", async () => {
+    const brand = await newBrand();
+    const half = await sharp({ create: { width: 100, height: 50, channels: 3, background: "#8FE8B3" } })
+      .composite([{ input: await sharp({ create: { width: 50, height: 50, channels: 3, background: "#1B3A6B" } }).png().toBuffer(), left: 0, top: 0 }])
+      .png()
+      .toBuffer();
+    const logo = await uploadAsset(brand.id, "logo", { name: "logo.png", type: "image/png", bytes: half }, db);
+    const colors = await logoColors(brand.id, logo.id, db);
+    expect(colors).toHaveLength(2);
+    const near = (hex: string, target: string) => [1, 3, 5].every((i) => Math.abs(parseInt(hex.slice(i, i + 2), 16) - parseInt(target.slice(i, i + 2), 16)) <= 8);
+    expect(colors.some((c) => near(c, "#8FE8B3"))).toBe(true);
+    expect(colors.some((c) => near(c, "#1B3A6B"))).toBe(true);
+  });
+
+  it("Suggest with AI writes one field from the saved homepage text and avoids the current value", async () => {
+    const brand = await newBrand();
+    await brandsRepo(db).update(brand.id, { homepage_text: "Loopy makes phone cases with a built-in loop grip." });
+    let prompt = "";
+    const value = await suggestBrandField(brand.id, "voice", "playful", {
+      db,
+      write: async (args) => {
+        prompt = args.prompt;
+        return "bold, cheeky";
+      },
+    });
+    expect(value).toBe("bold, cheeky");
+    expect(prompt).toContain("built-in loop grip");
+    expect(prompt).toContain('The current value is "playful"');
+  });
+
+  it("Research again refreshes the catalog but keeps the confirmed brand kit and its status", async () => {
+    const brand = await newBrand("ready");
+    await brandsRepo(db).update(brand.id, { voice: "my edited voice" });
+    const summary = await researchAgain(brand.id, {
+      db,
+      fetchCatalog: async (storeUrl) => ({ products: parseFeedPage(storeUrl, loopyFeed).products, pages: 1, origin: storeUrl }),
+      getBranding: async () => Promise.reject(new Error("no branding in this test")),
+      fetchCurrency: async () => "USD",
+      readProduct: async () => null,
+      fetchBytes: async () => ({ bytes: Buffer.alloc(0), contentType: "image/png" }),
+      inferVoice: async () => {
+        throw new Error("research again must not rewrite the voice");
+      },
+    });
+    expect(summary.productCount).toBeGreaterThan(0);
+    const after = await brandsRepo(db).getById(brand.id);
+    expect([after.voice, after.research_status, after.currency]).toEqual(["my edited voice", "ready", "USD"]);
   });
 });

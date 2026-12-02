@@ -123,6 +123,8 @@ export function ChatPanel({
                       <BrandKitCard
                         key={index}
                         brandId={brand.id}
+                        sessionId={session.id}
+                        toolCallId={call.toolCallId}
                         note={call.input?.note}
                         onConfirmed={() => addToolOutput({ tool: "confirmBrandKit", toolCallId: call.toolCallId, output: { confirmed: true } })}
                       />

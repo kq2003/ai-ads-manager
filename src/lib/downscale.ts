@@ -16,7 +16,10 @@ export async function downscaleImage(file: File): Promise<File> {
   canvas.height = Math.round(bitmap.height * scale);
   canvas.getContext("2d")?.drawImage(bitmap, 0, 0, canvas.width, canvas.height);
   bitmap.close();
-  const blob = await new Promise<Blob | null>((resolve) => canvas.toBlob(resolve, "image/png"));
-  if (!blob) return file;
-  return new File([blob], file.name.replace(/\.[^.]+$/, "") + ".png", { type: "image/png" });
+  // Keep photos as JPEG: a 2048 px photo re-encoded as PNG is often bigger than the original.
+  const asPng = file.type === "image/png";
+  const type = asPng ? "image/png" : "image/jpeg";
+  const blob = await new Promise<Blob | null>((resolve) => canvas.toBlob(resolve, type, asPng ? undefined : 0.9));
+  if (!blob || blob.size >= file.size) return file;
+  return new File([blob], file.name.replace(/\.[^.]+$/, "") + (asPng ? ".png" : ".jpg"), { type });
 }
