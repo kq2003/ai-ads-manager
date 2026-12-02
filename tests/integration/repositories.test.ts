@@ -8,6 +8,7 @@ import { adsRepo } from "@/server/repositories/ads";
 import { variantsRepo } from "@/server/repositories/variants";
 import { chatMessagesRepo } from "@/server/repositories/chatMessages";
 import type { CatalogProduct } from "@/server/clients/shopify";
+import { currentSession } from "@/server/services/chat";
 import { secretClient } from "./supabase";
 
 const db = secretClient() as unknown as Db;
@@ -69,7 +70,7 @@ describe("campaigns, ads and variants repositories", () => {
     const brand = await newBrand();
     await products.upsertCatalog(brand.id, [product("1", "Lace Floral")]);
     const [p] = await products.listByBrand(brand.id);
-    const campaign = await campaignsRepo(db).insertWithProducts({ brand_id: brand.id, name: "Holiday gifting" }, [p.id]);
+    const campaign = await campaignsRepo(db).insertWithProducts({ brand_id: brand.id, session_id: (await currentSession(brand.id, db)).id, name: "Holiday gifting" }, [p.id]);
     expect(await campaignsRepo(db).productIds(campaign.id)).toEqual([p.id]);
 
     const [ad] = await adsRepo(db).insertMany([
@@ -91,9 +92,10 @@ describe("chat messages repository (30)", () => {
   it("saving the same message id twice leaves one row with the newer content", async () => {
     const brand = await newBrand();
     const chat = chatMessagesRepo(db);
-    await chat.upsert(brand.id, [{ id: "msg_1", message: { id: "msg_1", role: "assistant", parts: [{ type: "text", text: "v1" }] } }]);
-    await chat.upsert(brand.id, [{ id: "msg_1", message: { id: "msg_1", role: "assistant", parts: [{ type: "text", text: "v2" }] } }]);
-    const rows = await chat.listByBrand(brand.id);
+    const session = await currentSession(brand.id, db);
+    await chat.upsert(session.id, [{ id: "msg_1", message: { id: "msg_1", role: "assistant", parts: [{ type: "text", text: "v1" }] } }]);
+    await chat.upsert(session.id, [{ id: "msg_1", message: { id: "msg_1", role: "assistant", parts: [{ type: "text", text: "v2" }] } }]);
+    const rows = await chat.listBySession(session.id);
     expect(rows).toHaveLength(1);
     expect(JSON.stringify(rows[0].message)).toContain("v2");
   });

@@ -13,6 +13,7 @@ import { adsRepo } from "@/server/repositories/ads";
 import { variantsRepo } from "@/server/repositories/variants";
 import { storageClient } from "@/server/clients/storage";
 import { GET as keepalive } from "@/app/api/cron/keepalive/route";
+import { currentSession } from "@/server/services/chat";
 import { secretClient } from "./supabase";
 
 const db = secretClient() as unknown as Db;
@@ -28,7 +29,7 @@ async function adWithVariants(n: number) {
     { source: "shopify", external_id: "p1", title: "Lace Floral", description: null, url: null, price: 42, compare_at_price: null, currency: "USD", available: true, image_urls: ["https://cdn.example/p.jpg"] },
   ]);
   const [product] = await productsRepo(db).listByBrand(brand.id);
-  const campaign = await campaignsRepo(db).insertWithProducts({ brand_id: brand.id, name: "Holiday gifting" }, [product.id]);
+  const campaign = await campaignsRepo(db).insertWithProducts({ brand_id: brand.id, session_id: (await currentSession(brand.id, db)).id, name: "Holiday gifting" }, [product.id]);
   const [ad] = await adsRepo(db).insertMany([{ campaign_id: campaign.id, product_id: product.id, angle: "gift", headline: "Gift it", cta: "Shop now", position: 1 }]);
   const png = await sharp({ create: { width: 108, height: 192, channels: 3, background: "#8FE8B3" } }).png().toBuffer();
   const variants = [];
@@ -64,7 +65,7 @@ describe("exportApproved", () => {
     await setVariantStatus(brand.id, variants[0].id, "approved", db);
     // A second "Holiday gifting" campaign whose Ad 1 has the same product and headline.
     const [product] = await productsRepo(db).listByBrand(brand.id);
-    const twin = await campaignsRepo(db).insertWithProducts({ brand_id: brand.id, name: campaign.name }, [product.id]);
+    const twin = await campaignsRepo(db).insertWithProducts({ brand_id: brand.id, session_id: (await currentSession(brand.id, db)).id, name: campaign.name }, [product.id]);
     const [ad] = await adsRepo(db).insertMany([{ campaign_id: twin.id, product_id: product.id, angle: "gift", headline: "Gift it", cta: "Shop now", position: 1 }]);
     const path = `${brand.id}/${ad.id}/v1.png`;
     await storageClient(db).upload("ads", path, await sharp({ create: { width: 108, height: 192, channels: 3, background: "#FDDFEA" } }).png().toBuffer(), "image/png");

@@ -14,6 +14,7 @@ import { CampaignInput } from "../src/lib/campaign";
 import { getBrandKit, saveBrandKit, startBrand } from "../src/server/services/brand";
 import { listProducts, researchStore } from "../src/server/services/research";
 import { saveCampaign } from "../src/server/services/campaign";
+import { currentSession } from "../src/server/services/chat";
 import { defaultGenerationDeps, generateAds, regenerateVariant } from "../src/server/services/generation";
 import { getBoard } from "../src/server/services/review";
 import { brandsRepo } from "../src/server/repositories/brands";
@@ -55,6 +56,7 @@ async function runStore(store: string, outDir: string) {
   const picked = (inStock.length ? inStock : withPhotos).slice(0, 3);
   const campaign = await saveCampaign(
     existing.id,
+    (await currentSession(existing.id)).id,
     CampaignInput.parse({ name: "5-store run", goal: "show the catalog", offer: "", cta: "Shop now", productIds: picked.map((p) => p.id), styleTemplate: "lifestyle", guideAssetId: null, guideStrength: null }),
   );
   result.products = picked.map((p) => p.title);
