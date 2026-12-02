@@ -8,6 +8,7 @@ import { brandKitCache } from "@/lib/brand-kit";
 import { getBrandKit } from "@/server/services/brand";
 import { getSession, loadHistory } from "@/server/services/chat";
 import { Workspace } from "@/components/workspace/workspace";
+import { SidebarTrigger } from "@/components/ui/sidebar";
 
 // A session (Kai, 12-02; Product & UX Design, walkthrough steps 2–8): its chat on the left, the
 // board on the right. Reading params and the database is request-time work, so it all sits inside
@@ -15,8 +16,9 @@ import { Workspace } from "@/components/workspace/workspace";
 
 export default function SessionPage({ params }: PageProps<"/sessions/[id]">) {
   return (
-    <div className="flex h-dvh flex-col">
-      <header className="flex h-12 shrink-0 items-center border-b px-4">
+    <div className="flex h-full min-h-0 flex-col">
+      <header className="flex h-12 shrink-0 items-center gap-2 border-b px-3">
+        <SidebarTrigger />
         <Link href="/" className="font-medium text-sm">
           AI Ads Manager
         </Link>

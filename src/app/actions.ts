@@ -7,7 +7,8 @@ import { BrandKitInput as BrandKitInputSchema, UPLOAD_KINDS, type AssetView, typ
 import { saveBrandKit, uploadAsset } from "@/server/services/brand";
 import { CampaignInput as CampaignInputSchema, type CampaignInput, type CampaignView } from "@/lib/campaign";
 import { saveCampaign } from "@/server/services/campaign";
-import { recordToolOutput, sessionOfBrand, startSession } from "@/server/services/chat";
+import { deleteSession, recordToolOutput, renameSession, sessionOfBrand, startSession } from "@/server/services/chat";
+import type { SessionView } from "@/lib/sessions";
 import { productViews } from "@/server/services/research";
 import { REVIEW_STATUSES, VariantTextInput, type ReviewStatus, type VariantView } from "@/lib/ads";
 import { editVariantText } from "@/server/services/generation";
@@ -127,6 +128,31 @@ export async function saveCampaignAction(brandId: string, sessionId: string, too
     console.error("[saveCampaignAction] recording the card's result failed", error);
   }
   return { ok: true, data: campaign };
+}
+
+/** Sidebar ⋯ → Rename. */
+export async function renameSessionAction(sessionId: string, title: string): Promise<ActionResult<SessionView>> {
+  const id = SessionId.safeParse(sessionId);
+  const value = z.string().trim().min(1, "Give the chat a name").max(80).safeParse(title);
+  if (!id.success) return { ok: false, message: "Unknown chat" };
+  if (!value.success) return { ok: false, message: value.error.issues[0].message };
+  try {
+    return { ok: true, data: await renameSession(id.data, value.data) };
+  } catch (error) {
+    return failure("renameSessionAction", error);
+  }
+}
+
+/** Sidebar ⋯ → Delete, after the confirmation dialog. */
+export async function deleteSessionAction(sessionId: string): Promise<ActionResult<null>> {
+  const id = SessionId.safeParse(sessionId);
+  if (!id.success) return { ok: false, message: "Unknown chat" };
+  try {
+    await deleteSession(id.data);
+    return { ok: true, data: null };
+  } catch (error) {
+    return failure("deleteSessionAction", error);
+  }
 }
 
 const VariantId = z.string().uuid();
