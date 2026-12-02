@@ -14,7 +14,7 @@ import { ToolProgress } from "./tool-progress";
 import { BrandKitCard } from "./brand-kit-card";
 import { CampaignCard, type CampaignSuggestion } from "./campaign-card";
 import { StopCardDone } from "./stop-card-done";
-import type { WorkspaceBrand } from "./workspace";
+import type { AskFn, WorkspaceBrand } from "./workspace";
 
 // The agent chat (Chat Streaming Explained, steps 1–5). Only the newest message is sent; the server
 // has the history. A brand that has never been researched starts research on first open.
@@ -42,7 +42,7 @@ export function ChatPanel({
   initialMessages: UIMessage[];
   onCampaignConfirmed: (campaignId: string) => void;
   /** Lets the board send a chat message (e.g. "+ New campaign"). */
-  registerAsk: (ask: (text: string) => void) => void;
+  registerAsk: (ask: AskFn) => void;
 }) {
   const queryClient = useQueryClient();
   const { messages, sendMessage, addToolOutput, status, stop, error } = useChat({
@@ -84,7 +84,10 @@ export function ChatPanel({
 
   useEffect(() => {
     registerAsk((text) => {
-      if (!busy && !waiting) sendMessage({ text });
+      if (waiting) return { sent: false, reason: "Confirm the card in the chat first." };
+      if (busy) return { sent: false, reason: "The agent is still working; try again in a moment." };
+      sendMessage({ text });
+      return { sent: true };
     });
   }, [registerAsk, sendMessage, busy, waiting]);
 

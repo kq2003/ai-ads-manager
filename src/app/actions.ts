@@ -7,6 +7,9 @@ import { BrandKitInput as BrandKitInputSchema, UPLOAD_KINDS, type AssetView, typ
 import { saveBrandKit, startBrand, uploadAsset } from "@/server/services/brand";
 import { CampaignInput as CampaignInputSchema, type CampaignInput, type CampaignView } from "@/lib/campaign";
 import { saveCampaign } from "@/server/services/campaign";
+import { REVIEW_STATUSES, VariantTextInput, type ReviewStatus, type VariantView } from "@/lib/ads";
+import { editVariantText } from "@/server/services/generation";
+import { setVariantStatus } from "@/server/services/review";
 
 // Server actions: the API layer for button and form writes (Technical Design section 4).
 // Each validates its input with zod and calls one service.
@@ -83,5 +86,32 @@ export async function saveCampaignAction(brandId: string, input: CampaignInput):
     return { ok: true, data: await saveCampaign(id.data, values.data) };
   } catch (error) {
     return failure("saveCampaignAction", error);
+  }
+}
+
+const VariantId = z.string().uuid();
+
+/** Drawer: new headline / CTA, re-rendered over the stored scene. */
+export async function editVariantTextAction(brandId: string, variantId: string, input: VariantTextInput): Promise<ActionResult<VariantView>> {
+  const ids = z.tuple([BrandId, VariantId]).safeParse([brandId, variantId]);
+  const text = VariantTextInput.safeParse(input);
+  if (!ids.success) return { ok: false, message: "Unknown ad" };
+  if (!text.success) return { ok: false, message: text.error.issues[0].message };
+  try {
+    return { ok: true, data: await editVariantText(brandId, variantId, text.data) };
+  } catch (error) {
+    return failure("editVariantTextAction", error);
+  }
+}
+
+/** Drawer: Approve / Reject. Returns the ad's variants after the change. */
+export async function setVariantStatusAction(brandId: string, variantId: string, status: ReviewStatus): Promise<ActionResult<VariantView[]>> {
+  const ids = z.tuple([BrandId, VariantId]).safeParse([brandId, variantId]);
+  const value = z.enum(REVIEW_STATUSES).safeParse(status);
+  if (!ids.success || !value.success) return { ok: false, message: "Unknown ad or status" };
+  try {
+    return { ok: true, data: await setVariantStatus(brandId, variantId, value.data) };
+  } catch (error) {
+    return failure("setVariantStatusAction", error);
   }
 }

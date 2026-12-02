@@ -7,6 +7,8 @@ import { ChatPanel } from "./chat-panel";
 import { Board } from "./board";
 
 export type WorkspaceBrand = { id: string; storeUrl: string };
+/** Sends a chat message on the board's behalf; says why when it can't (a card waiting, agent busy). */
+export type AskFn = (text: string) => { sent: true } | { sent: false; reason: string };
 
 // Chat left, board right (Product & UX Design, step 2). The selected campaign lives in the URL
 // (/brands/[id]?campaign=<id>), so a reload or a shared link opens the same campaign.
@@ -16,13 +18,13 @@ export function Workspace({ brand, initialMessages }: { brand: WorkspaceBrand; i
   const pathname = usePathname();
   const searchParams = useSearchParams();
   const campaignId = searchParams.get("campaign");
-  const ask = useRef<(text: string) => void>(() => {});
+  const ask = useRef<AskFn>(() => ({ sent: false, reason: "The chat isn't ready yet." }));
 
   const selectCampaign = useCallback(
     (id: string) => router.replace(`${pathname}?campaign=${id}`, { scroll: false }),
     [router, pathname],
   );
-  const registerAsk = useCallback((fn: (text: string) => void) => {
+  const registerAsk = useCallback((fn: AskFn) => {
     ask.current = fn;
   }, []);
 

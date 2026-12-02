@@ -5,7 +5,7 @@ import { LIMITS } from "../limits";
 import { BrandKitPatch } from "@/lib/brand-kit";
 import { listProducts, readProductPages, researchStore, toProductView } from "../services/research";
 import { updateBrandKit } from "../services/brand";
-import { defaultGenerationDeps, generateAds } from "../services/generation";
+import { defaultGenerationDeps, generateAds, regenerateVariant } from "../services/generation";
 import type { VariantDataPart } from "@/lib/ads";
 import { runTool } from "./result";
 
@@ -85,6 +85,26 @@ export function buildTools({ brandId, stream = { emit: () => {} } }: { brandId: 
             ...defaultGenerationDeps,
             onVariant: (data) => stream.emit({ type: "data-variant", id: data.id, data }),
           }),
+        ),
+    }),
+
+    regenerateVariant: tool({
+      description:
+        "Make a new version of one ad from the user's feedback (or a plain retry when there is none). Use the variant id from the user's message exactly. The new version appears next to the old one; the old one is kept.",
+      inputSchema: z.object({
+        variantId: z.string().uuid(),
+        feedback: z.string().max(LIMITS.feedbackChars).optional().describe("The user's words about what to change, as they wrote them"),
+        guideAssetId: z.string().uuid().optional().describe("Only if the user's message names a guide image id"),
+        guideStrength: z.enum(["loose", "balanced", "close"]).optional(),
+      }),
+      execute: ({ variantId, feedback, guideAssetId, guideStrength }) =>
+        runTool("regenerateVariant", () =>
+          regenerateVariant(
+            brandId,
+            variantId,
+            { feedback, guideAssetId, guideStrength },
+            { ...defaultGenerationDeps, onVariant: (data) => stream.emit({ type: "data-variant", id: data.id, data }) },
+          ),
         ),
     }),
 

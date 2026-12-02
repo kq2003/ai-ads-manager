@@ -228,7 +228,7 @@ function ProductPicker({
   );
 }
 
-function GuideUpload({
+export function GuideUpload({
   brandId,
   onUploaded,
   onError,

@@ -15,7 +15,7 @@ import { storageClient } from "../clients/storage";
 import { fetchBytes } from "../clients/http";
 import { generateSceneImage, generateStructured, IMAGE_MODEL } from "../clients/gateway";
 import { isOnSale } from "../clients/shopify";
-import { copyPrompt, copySystemPrompt, scenePrompt } from "../generation/prompts";
+import { copyPrompt, copySystemPrompt, feedbackPrompt, guidePromptLine, scenePrompt } from "../generation/prompts";
 import { loadBrandFonts } from "../render/fonts";
 import { renderVariant, type RenderInput } from "../render/render";
 import type { Db } from "../db";
@@ -214,4 +214,91 @@ export async function generateAds(brandId: string, campaignId: string, deps: Gen
     failed: failed.length,
     failures: failed.map((r) => r.error ?? "Didn't finish"),
   };
+}
+
+async function loadForVariant(brandId: string, variantId: string, db?: Db) {
+  const variant = await variantsRepo(db).getById(variantId);
+  const ad = await adsRepo(db).getById(variant.ad_id);
+  const campaign = await campaignsRepo(db).getById(ad.campaign_id);
+  if (campaign.brand_id !== brandId) throw new NotFoundError(`Variant ${variantId} not found`);
+  const brand = await brandsRepo(db).getById(brandId);
+  const [product] = await productsRepo(db).getByIds([ad.product_id]);
+  if (!product) throw new PreconditionError("This ad's product is no longer in the catalog");
+  return { variant, ad, campaign, brand, product };
+}
+
+export type RegenerateOptions = { feedback?: string | null; guideAssetId?: string | null; guideStrength?: GuideStrength | null };
+
+/**
+ * regenerateVariant (agent tool; also Retry): a new variant of the same ad from the previous one's
+ * prompt plus the feedback, linked by parent_variant_id, with the feedback stored on it (test 19).
+ */
+export async function regenerateVariant(
+  brandId: string,
+  variantId: string,
+  options: RegenerateOptions = {},
+  deps: GenerationDeps = defaultGenerationDeps,
+): Promise<{ variantId: string; version: number; status: string; error: string | null }> {
+  const { variant, ad, campaign, brand, product } = await loadForVariant(brandId, variantId, deps.db);
+  if (brand.research_status !== "ready") throw new PreconditionError("Confirm the brand kit before generating ads");
+  const feedback = options.feedback?.trim() || null;
+  if (feedback && feedback.length > LIMITS.feedbackChars) throw new ValidationError(`Feedback can be at most ${LIMITS.feedbackChars} characters`);
+  const siblings = await variantsRepo(deps.db).listByAds([ad.id]);
+  if (siblings.some((v) => v.status === "generating" && Date.now() - new Date(v.created_at).getTime() < STUCK_AFTER_MS)) {
+    throw new PreconditionError("This ad is already generating");
+  }
+
+  let guide: RunContext["guide"] = null;
+  if (options.guideAssetId) {
+    const asset = await assetsRepo(deps.db).getById(options.guideAssetId);
+    if (asset.brand_id !== brandId || asset.kind !== "guide_image") throw new ValidationError("That guide image belongs to another brand");
+    guide = { image: await storageClient(deps.db).download("assets", asset.storage_path), strength: options.guideStrength ?? "balanced" };
+  } else {
+    guide = await loadGuide(campaign, deps.db);
+  }
+  let base = variant.prompt ?? scenePrompt({ productTitle: product.title, angle: ad.angle, guide: guide?.strength ?? null });
+  // A guide image added on this Regenerate: tell the model how to use image 2.
+  if (options.guideAssetId && guide) base = `${base}\n${guidePromptLine(guide.strength)}`;
+  const prompt = feedback ? feedbackPrompt(base, feedback) : base;
+
+  const next = await variantsRepo(deps.db).insert({
+    ad_id: ad.id,
+    parent_variant_id: variant.id,
+    version: (await variantsRepo(deps.db).latestVersion(ad.id)) + 1,
+    headline: variant.headline,
+    cta: variant.cta,
+    text_mode: variant.text_mode,
+    prompt,
+    model: IMAGE_MODEL,
+    feedback,
+    status: "generating",
+  });
+  const storage = storageClient(deps.db);
+  deps.onVariant?.({ ...toVariantView(next, campaign.id, storage.publicUrl), productTitle: product.title, angle: ad.angle });
+  const kit = await loadRenderKit(brand, deps);
+  const done = await produceVariant({ brand, campaign, kit, guide, deps }, ad, product, next, prompt);
+  return { variantId: done.id, version: done.version, status: done.status, error: done.error };
+}
+
+/**
+ * editVariantText (drawer): new headline/CTA drawn over the stored scene. No image model call, so it
+ * takes about a second (test 20).
+ */
+export async function editVariantText(
+  brandId: string,
+  variantId: string,
+  text: { headline: string; cta: string },
+  deps: Pick<GenerationDeps, "db" | "loadFonts"> = defaultGenerationDeps,
+): Promise<VariantView> {
+  const { variant, campaign, brand } = await loadForVariant(brandId, variantId, deps.db);
+  if (!variant.scene_path) throw new PreconditionError("This variant has no finished image to edit yet");
+  if (variant.text_mode !== "code") throw new PreconditionError("This variant's text is part of the image; regenerate it instead");
+  const storage = storageClient(deps.db);
+  const scene = await storage.download("ads", variant.scene_path);
+  const kit = await loadRenderKit(brand, deps);
+  const png = await renderVariant(scene, { ...kit, headline: text.headline, cta: text.cta, offer: campaign.offer });
+  // A new file name, so browsers and the CDN don't show the old image.
+  const imagePath = await storage.upload("ads", variant.scene_path.replace(/-scene\.png$/, `-t${Date.now()}.png`), png, "image/png");
+  const updated = await variantsRepo(deps.db).update(variant.id, { headline: text.headline, cta: text.cta, image_path: imagePath });
+  return toVariantView(updated, campaign.id, storage.publicUrl);
 }
