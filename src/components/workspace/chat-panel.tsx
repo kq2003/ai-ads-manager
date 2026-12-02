@@ -1,21 +1,35 @@
 "use client";
 
 import { useEffect, useRef } from "react";
-import { useRouter } from "next/navigation";
+import { useQueryClient } from "@tanstack/react-query";
 import { useChat } from "@ai-sdk/react";
 import { DefaultChatTransport, lastAssistantMessageIsCompleteWithToolCalls, type UIMessage } from "ai";
 import { Conversation, ConversationContent, ConversationScrollButton } from "@/components/ai-elements/conversation";
 import { Message, MessageContent, MessageResponse } from "@/components/ai-elements/message";
 import { PromptInput, PromptInputBody, PromptInputFooter, PromptInputSubmit, PromptInputTextarea } from "@/components/ai-elements/prompt-input";
+import { brandKitCache } from "@/lib/brand-kit";
 import { ToolProgress } from "./tool-progress";
+import { BrandKitCard } from "./brand-kit-card";
+import { StopCardDone } from "./stop-card-done";
 import type { WorkspaceBrand } from "./workspace";
 
 // The agent chat (Chat Streaming Explained, steps 1–5). Only the newest message is sent; the server
 // has the history. A brand that has never been researched starts research on first open.
+// Stop cards (confirmBrandKit) are tool calls with no server-side execute: the card sends the result
+// back with addToolOutput, and sendAutomaticallyWhen continues the agent.
+
+type ToolPart = { type: string; toolCallId: string; state: string; input?: { note?: string } };
+
+/** A stop card waiting for the user: a tool call with input but no result yet. */
+function waitingCard(messages: UIMessage[]): ToolPart | undefined {
+  const last = messages.at(-1);
+  if (last?.role !== "assistant") return undefined;
+  return (last.parts as ToolPart[]).find((p) => p.type === "tool-confirmBrandKit" && p.state === "input-available");
+}
 
 export function ChatPanel({ brand, initialMessages }: { brand: WorkspaceBrand; initialMessages: UIMessage[] }) {
-  const router = useRouter();
-  const { messages, sendMessage, status, stop, error } = useChat({
+  const queryClient = useQueryClient();
+  const { messages, sendMessage, addToolOutput, status, stop, error } = useChat({
     id: brand.id,
     messages: initialMessages,
     transport: new DefaultChatTransport({
@@ -23,8 +37,8 @@ export function ChatPanel({ brand, initialMessages }: { brand: WorkspaceBrand; i
       prepareSendMessagesRequest: ({ messages }) => ({ body: { brandId: brand.id, message: messages.at(-1) } }),
     }),
     sendAutomaticallyWhen: lastAssistantMessageIsCompleteWithToolCalls,
-    // The board's server data (brand name, product count) is re-read once a response finishes.
-    onFinish: () => router.refresh(),
+    // Research and updateBrandKit change the brand kit; re-read it once a response finishes.
+    onFinish: () => queryClient.invalidateQueries({ queryKey: brandKitCache.key(brand.id) }),
   });
 
   const started = useRef(false);
@@ -32,9 +46,15 @@ export function ChatPanel({ brand, initialMessages }: { brand: WorkspaceBrand; i
     if (started.current || initialMessages.length > 0) return;
     started.current = true;
     sendMessage({ text: `Research ${brand.storeUrl}` });
+    // useChat's own cleanup calls chat.stop(), which cancels this send when React unmounts and
+    // remounts (Strict Mode in dev, Fast Refresh). Reset so the remount sends it again.
+    return () => {
+      started.current = false;
+    };
   }, [brand.storeUrl, initialMessages.length, sendMessage]);
 
   const busy = status === "submitted" || status === "streaming";
+  const waiting = waitingCard(messages);
 
   return (
     <section aria-label="Agent chat" className="flex min-h-0 flex-col border-r">
@@ -49,6 +69,19 @@ export function ChatPanel({ brand, initialMessages }: { brand: WorkspaceBrand; i
                       <MessageResponse key={index}>{part.text}</MessageResponse>
                     ) : (
                       <p key={index}>{part.text}</p>
+                    );
+                  }
+                  if (part.type === "tool-confirmBrandKit") {
+                    const call = part as unknown as ToolPart;
+                    if (call.state === "output-available") return <StopCardDone key={index} text="Brand kit confirmed" />;
+                    if (call !== waiting) return null;
+                    return (
+                      <BrandKitCard
+                        key={index}
+                        brandId={brand.id}
+                        note={call.input?.note}
+                        onConfirmed={() => addToolOutput({ tool: "confirmBrandKit", toolCallId: call.toolCallId, output: { confirmed: true } })}
+                      />
                     );
                   }
                   if (part.type.startsWith("tool-")) {
@@ -70,11 +103,14 @@ export function ChatPanel({ brand, initialMessages }: { brand: WorkspaceBrand; i
       <div className="border-t p-3">
         <PromptInput
           onSubmit={({ text }) => {
-            if (text.trim()) sendMessage({ text });
+            if (text.trim() && !waiting) sendMessage({ text });
           }}
         >
           <PromptInputBody>
-            <PromptInputTextarea placeholder="Tell the agent what to change…" disabled={busy} />
+            <PromptInputTextarea
+              placeholder={waiting ? "Confirm the card above to continue" : "Tell the agent what to change…"}
+              disabled={busy || !!waiting}
+            />
           </PromptInputBody>
           <PromptInputFooter className="justify-end">
             <PromptInputSubmit status={status} onStop={stop} />

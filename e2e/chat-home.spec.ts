@@ -22,7 +22,12 @@ test("clicking an example researches the store and streams progress into the cha
   await expect(page.getByText("Research https://loopycases.com")).toBeVisible();
   await expect(page.getByText(/Read \d+ products from the Shopify feed/)).toBeVisible();
   // The board picks up the researched brand and its catalog once the response ends.
-  await expect(page.getByRole("region", { name: "Board" }).getByText(/\d{2,} products/)).toBeVisible();
+  await expect(page.getByRole("region", { name: "Board" }).getByText(/\d{2,} products/).first()).toBeVisible();
+  // Stop card 1: the brand kit card, with Loopy's logo (23).
+  const card = page.getByRole("region", { name: "Brand kit card" });
+  await expect(card.getByText("Is this your brand?")).toBeVisible();
+  await expect(card.getByRole("img", { name: "Brand logo" })).toBeVisible();
+  await expect(card.getByLabel("Headings font")).toHaveValue(/\S/);
 });
 
 test("the conversation survives a reload (21)", async ({ page }) => {
@@ -32,6 +37,22 @@ test("the conversation survives a reload (21)", async ({ page }) => {
   await page.reload();
   await expect(page.getByText("Research https://loopycases.com")).toBeVisible();
   await expect(page.getByText(/Read \d+ products from the Shopify feed/)).toBeVisible();
+});
+
+test("Looks right saves the brand kit and the agent continues (23)", async ({ page }) => {
+  await page.goto("/");
+  await page.getByRole("link", { name: /loopy/i }).first().click();
+  const card = page.getByRole("region", { name: "Brand kit card" });
+  await expect(card).toBeVisible();
+  await card.getByLabel("Voice").fill("playful, giftable, a little extra");
+  await card.getByRole("button", { name: "Looks right" }).click();
+  await expect(page.getByRole("region", { name: "Agent chat" }).getByText("Brand kit confirmed", { exact: true })).toBeVisible();
+  const board = page.getByRole("region", { name: "Board" });
+  await expect(board.getByText("brand kit confirmed").first()).toBeVisible();
+  await board.getByRole("tab", { name: "Brand kit" }).click();
+  await expect(board.getByText("playful, giftable, a little extra")).toBeVisible();
+  // The agent replies after the card (the stream continued with the tool result).
+  await expect(page.getByPlaceholder("Tell the agent what to change…")).toBeEnabled();
 });
 
 test("pasting a store that already exists opens its workspace (31)", async ({ page }) => {
