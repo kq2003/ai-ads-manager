@@ -1,0 +1,938 @@
+{
+ "product": {
+  "title": "Bow Tartan Red Flatwoven Rug | Ruggable",
+  "brand": "Ruggable",
+  "url": "/products/bow-tartan-red-rug",
+  "description": "The Bow Tartan Red Rug puts a festive twist on a timeless tartan with delicate bows woven throughout its classic plaid pattern. Shades of red and gold layered across a rich red ground create a warm, cheerful palette that feels both traditional and playful. Water-resistant, stain-resistant, and fully machine-washable. Colors may vary by device and lighting.",
+  "variants": [
+   {
+    "id": "RUG-SYS-IND-RCT-CHN-HO155-02x03",
+    "sku": "RUG-SYS-IND-RCT-CHN-HO155-02x03",
+    "title": "Bow Tartan Red Flatwoven Rug | Rug + Pad System | 2'x3' | Ruggable",
+    "values": {
+     "size": "2'x3'"
+    },
+    "price": {
+     "amount": 62.3,
+     "currency": "USD",
+     "formatted": "62.30"
+    },
+    "sale": {
+     "originalPrice": {
+      "amount": 89,
+      "currency": "USD",
+      "formatted": "$89.00"
+     }
+    },
+    "availability": {
+     "inStock": true,
+     "text": "In stock"
+    },
+    "images": [
+     {
+      "url": "https://cdn.shopify.com/s/files/1/1033/0751/files/bow-tartan-red-A-FLW-HO155-23_ffbe6f14-fed9-4ba3-b54d-f3878f2db3dd.jpg?v=1788391783"
+     }
+    ]
+   },
+   {
+    "id": "RUG-SYS-IND-RCT-CHN-HO155-02x07",
+    "sku": "RUG-SYS-IND-RCT-CHN-HO155-02x07",
+    "title": "Bow Tartan Red Flatwoven Rug | Rug + Pad System | 2.5'x7' | Ruggable",
+    "values": {
+     "size": "2.5'x7'"
+    },
+    "price": {
+     "amount": 111.3,
+     "currency": "USD",
+     "formatted": "111.30"
+    },
+    "sale": {
+     "originalPrice": {
+      "amount": 159,
+      "currency": "USD",
+      "formatted": "$159.00"
+     }
+    },
+    "availability": {
+     "inStock": true,
+     "text": "In stock"
+    },
+    "images": [
+     {
+      "url": "https://cdn.shopify.com/s/files/1/1033/0751/files/bow-tartan-red-A-FLW-HO155-27_e0f373c7-8e23-4227-bfa1-de41e5a603d2.jpg?v=1788391783"
+     }
+    ]
+   },
+   {
+    "id": "RUG-SYS-IND-RCT-CHN-HO155-02x10",
+    "sku": "RUG-SYS-IND-RCT-CHN-HO155-02x10",
+    "title": "Bow Tartan Red Flatwoven Rug | Rug + Pad System | 2.5'x10' | Ruggable",
+    "values": {
+     "size": "2.5'x10'"
+    },
+    "price": {
+     "amount": 139.3,
+     "currency": "USD",
+     "formatted": "139.30"
+    },
+    "sale": {
+     "originalPrice": {
+      "amount": 199,
+      "currency": "USD",
+      "formatted": "$199.00"
+     }
+    },
+    "availability": {
+     "inStock": true,
+     "text": "In stock"
+    },
+    "images": [
+     {
+      "url": "https://cdn.shopify.com/s/files/1/1033/0751/files/bow-tartan-red-A-FLW-HO155-21_69660cba-ea6a-4d7c-9e98-259587d5008c.jpg?v=1788391782"
+     }
+    ]
+   },
+   {
+    "id": "RUG-SYS-IND-RCT-CHN-HO155-02x12",
+    "sku": "RUG-SYS-IND-RCT-CHN-HO155-02x12",
+    "title": "Bow Tartan Red Flatwoven Rug | Rug + Pad System | 2.5'x12' | Ruggable",
+    "values": {
+     "size": "2.5'x12'"
+    },
+    "price": {
+     "amount": 153.3,
+     "currency": "USD",
+     "formatted": "153.30"
+    },
+    "sale": {
+     "originalPrice": {
+      "amount": 219,
+      "currency": "USD",
+      "formatted": "$219.00"
+     }
+    },
+    "availability": {
+     "inStock": true,
+     "text": "In stock"
+    },
+    "images": [
+     {
+      "url": "https://cdn.shopify.com/s/files/1/1033/0751/files/bow-tartan-red-A-FLW-HO155-212_2405411d-3a7e-4e67-a5ac-57de9d2137b8.jpg?v=1788391783"
+     }
+    ]
+   },
+   {
+    "id": "RUG-SYS-IND-RCT-CHN-HO155-03x05",
+    "sku": "RUG-SYS-IND-RCT-CHN-HO155-03x05",
+    "title": "Bow Tartan Red Flatwoven Rug | Rug + Pad System | 3'x5' | Ruggable",
+    "values": {
+     "size": "3'x5'"
+    },
+    "price": {
+     "amount": 97.3,
+     "currency": "USD",
+     "formatted": "97.30"
+    },
+    "sale": {
+     "originalPrice": {
+      "amount": 139,
+      "currency": "USD",
+      "formatted": "$139.00"
+     }
+    },
+    "availability": {
+     "inStock": true,
+     "text": "In stock"
+    },
+    "images": [
+     {
+      "url": "https://cdn.shopify.com/s/files/1/1033/0751/files/bow-tartan-red-A-FLW-HO155-35_a2710a0e-aa52-4ec0-b7bd-77c65d6ea3d2.jpg?v=1788391783"
+     }
+    ]
+   },
+   {
+    "id": "RUG-SYS-IND-RCT-CHN-HO155-04x06",
+    "sku": "RUG-SYS-IND-RCT-CHN-HO155-04x06",
+    "title": "Bow Tartan Red Flatwoven Rug | Rug + Pad System | 4'x6' | Ruggable",
+    "values": {
+     "size": "4'x6'"
+    },
+    "price": {
+     "amount": 146.3,
+     "currency": "USD",
+     "formatted": "146.30"
+    },
+    "sale": {
+     "originalPrice": {
+      "amount": 209,
+      "currency": "USD",
+      "formatted": "$209.00"
+     }
+    },
+    "availability": {
+     "inStock": true,
+     "text": "In stock"
+    },
+    "images": [
+     {
+      "url": "https://cdn.shopify.com/s/files/1/1033/0751/files/bow-tartan-red-A-FLW-HO155-46_b0801052-e9c4-4c7c-b6bd-9d0e313497bb.jpg?v=1788391783"
+     }
+    ]
+   },
+   {
+    "id": "RUG-SYS-IND-RCT-CHN-HO155-05x07",
+    "sku": "RUG-SYS-IND-RCT-CHN-HO155-05x07",
+    "title": "Bow Tartan Red Flatwoven Rug | Rug + Pad System | 5'x7' | Ruggable",
+    "values": {
+     "size": "5'x7'"
+    },
+    "price": {
+     "amount": 167.3,
+     "currency": "USD",
+     "formatted": "167.30"
+    },
+    "sale": {
+     "originalPrice": {
+      "amount": 239,
+      "currency": "USD",
+      "formatted": "$239.00"
+     }
+    },
+    "availability": {
+     "inStock": true,
+     "text": "In stock"
+    },
+    "images": [
+     {
+      "url": "https://cdn.shopify.com/s/files/1/1033/0751/files/bow-tartan-red-A-FLW-HO155-57_6c676563-00dd-4afe-aef1-3a1e450b4c18.jpg?v=1788391783"
+     }
+    ]
+   },
+   {
+    "id": "RUG-SYS-IND-RCT-CHN-HO155-06x09",
+    "sku": "RUG-SYS-IND-RCT-CHN-HO155-06x09",
+    "title": "Bow Tartan Red Flatwoven Rug | Rug + Pad System | 6'x9' | Ruggable",
+    "values": {
+     "size": "6'x9'"
+    },
+    "price": {
+     "amount": 258.3,
+     "currency": "USD",
+     "formatted": "258.30"
+    },
+    "sale": {
+     "originalPrice": {
+      "amount": 369,
+      "currency": "USD",
+      "formatted": "$369.00"
+     }
+    },
+    "availability": {
+     "inStock": true,
+     "text": "In stock"
+    },
+    "images": [
+     {
+      "url": "https://cdn.shopify.com/s/files/1/1033/0751/files/bow-tartan-red-A-FLW-HO155-69_c4907aae-735f-4a38-8310-b208aa71b8c0.jpg?v=1788391783"
+     }
+    ]
+   },
+   {
+    "id": "RUG-SYS-IND-RCT-CHN-HO155-08x10",
+    "sku": "RUG-SYS-IND-RCT-CHN-HO155-08x10",
+    "title": "Bow Tartan Red Flatwoven Rug | Rug + Pad System | 8'x10' | Ruggable",
+    "values": {
+     "size": "8'x10'"
+    },
+    "price": {
+     "amount": 405.3,
+     "currency": "USD",
+     "formatted": "405.30"
+    },
+    "sale": {
+     "originalPrice": {
+      "amount": 579,
+      "currency": "USD",
+      "formatted": "$579.00"
+     }
+    },
+    "availability": {
+     "inStock": true,
+     "text": "In stock"
+    },
+    "images": [
+     {
+      "url": "https://cdn.shopify.com/s/files/1/1033/0751/files/bow-tartan-red-A-FLW-HO155-81_f6efb68e-8fe3-4572-9257-b876857fcc26.jpg?v=1788391783"
+     }
+    ]
+   },
+   {
+    "id": "RUG-SYS-IND-RCT-CHN-HO155-09x12",
+    "sku": "RUG-SYS-IND-RCT-CHN-HO155-09x12",
+    "title": "Bow Tartan Red Flatwoven Rug | Rug + Pad System | 9'x12' | Ruggable",
+    "values": {
+     "size": "9'x12'"
+    },
+    "price": {
+     "amount": 510.3,
+     "currency": "USD",
+     "formatted": "510.30"
+    },
+    "sale": {
+     "originalPrice": {
+      "amount": 729,
+      "currency": "USD",
+      "formatted": "$729.00"
+     }
+    },
+    "availability": {
+     "inStock": true,
+     "text": "In stock"
+    },
+    "images": [
+     {
+      "url": "https://cdn.shopify.com/s/files/1/1033/0751/files/bow-tartan-red-A-FLW-HO155-912_245d15ed-80cd-48a2-bda8-25228512ce6c.jpg?v=1788391783"
+     }
+    ]
+   },
+   {
+    "id": "RUG-SYS-IND-RCT-CHN-HO155-10x14",
+    "sku": "RUG-SYS-IND-RCT-CHN-HO155-10x14",
+    "title": "Bow Tartan Red Flatwoven Rug | Rug + Pad System | 10'x14' | Ruggable",
+    "values": {
+     "size": "10'x14'"
+    },
+    "price": {
+     "amount": 671.3,
+     "currency": "USD",
+     "formatted": "671.30"
+    },
+    "sale": {
+     "originalPrice": {
+      "amount": 959,
+      "currency": "USD",
+      "formatted": "$959.00"
+     }
+    },
+    "availability": {
+     "inStock": true,
+     "text": "In stock"
+    },
+    "images": [
+     {
+      "url": "https://cdn.shopify.com/s/files/1/1033/0751/files/bow-tartan-red-A-FLW-HO155-1014_318f4221-0bef-42b0-94fa-83fad49f9bcb.jpg?v=1788391783"
+     }
+    ]
+   },
+   {
+    "id": "RUG-SY2-IND-RCT-CHN-HO155-02x03",
+    "sku": "RUG-SY2-IND-RCT-CHN-HO155-02x03",
+    "title": "Bow Tartan Red Flatwoven Rug | Rug + Cushioned Pad System | 2'x3' | Ruggable",
+    "values": {
+     "size": "2'x3'"
+    },
+    "price": {
+     "amount": 83.3,
+     "currency": "USD",
+     "formatted": "83.30"
+    },
+    "sale": {
+     "originalPrice": {
+      "amount": 119,
+      "currency": "USD",
+      "formatted": "$119.00"
+     }
+    },
+    "availability": {
+     "inStock": true,
+     "text": "In stock"
+    },
+    "images": [
+     {
+      "url": "https://cdn.shopify.com/s/files/1/1033/0751/files/bow-tartan-red-A-FLW-HO155-23_ffbe6f14-fed9-4ba3-b54d-f3878f2db3dd.jpg?v=1788391783"
+     }
+    ]
+   },
+   {
+    "id": "RUG-SY2-IND-RCT-CHN-HO155-02x07",
+    "sku": "RUG-SY2-IND-RCT-CHN-HO155-02x07",
+    "title": "Bow Tartan Red Flatwoven Rug | Rug + Cushioned Pad System | 2.5'x7' | Ruggable",
+    "values": {
+     "size": "2.5'x7'"
+    },
+    "price": {
+     "amount": 132.3,
+     "currency": "USD",
+     "formatted": "132.30"
+    },
+    "sale": {
+     "originalPrice": {
+      "amount": 189,
+      "currency": "USD",
+      "formatted": "$189.00"
+     }
+    },
+    "availability": {
+     "inStock": true,
+     "text": "In stock"
+    },
+    "images": [
+     {
+      "url": "https://cdn.shopify.com/s/files/1/1033/0751/files/bow-tartan-red-A-FLW-HO155-27_e0f373c7-8e23-4227-bfa1-de41e5a603d2.jpg?v=1788391783"
+     }
+    ]
+   },
+   {
+    "id": "RUG-SY2-IND-RCT-CHN-HO155-02x10",
+    "sku": "RUG-SY2-IND-RCT-CHN-HO155-02x10",
+    "title": "Bow Tartan Red Flatwoven Rug | Rug + Cushioned Pad System | 2.5'x10' | Ruggable",
+    "values": {
+     "size": "2.5'x10'"
+    },
+    "price": {
+     "amount": 167.3,
+     "currency": "USD",
+     "formatted": "167.30"
+    },
+    "sale": {
+     "originalPrice": {
+      "amount": 239,
+      "currency": "USD",
+      "formatted": "$239.00"
+     }
+    },
+    "availability": {
+     "inStock": true,
+     "text": "In stock"
+    },
+    "images": [
+     {
+      "url": "https://cdn.shopify.com/s/files/1/1033/0751/files/bow-tartan-red-A-FLW-HO155-21_69660cba-ea6a-4d7c-9e98-259587d5008c.jpg?v=1788391782"
+     }
+    ]
+   },
+   {
+    "id": "RUG-SY2-IND-RCT-CHN-HO155-03x05",
+    "sku": "RUG-SY2-IND-RCT-CHN-HO155-03x05",
+    "title": "Bow Tartan Red Flatwoven Rug | Rug + Cushioned Pad System | 3'x5' | Ruggable",
+    "values": {
+     "size": "3'x5'"
+    },
+    "price": {
+     "amount": 118.3,
+     "currency": "USD",
+     "formatted": "118.30"
+    },
+    "sale": {
+     "originalPrice": {
+      "amount": 169,
+      "currency": "USD",
+      "formatted": "$169.00"
+     }
+    },
+    "availability": {
+     "inStock": true,
+     "text": "In stock"
+    },
+    "images": [
+     {
+      "url": "https://cdn.shopify.com/s/files/1/1033/0751/files/bow-tartan-red-A-FLW-HO155-35_a2710a0e-aa52-4ec0-b7bd-77c65d6ea3d2.jpg?v=1788391783"
+     }
+    ]
+   },
+   {
+    "id": "RUG-SY2-IND-RCT-CHN-HO155-04x06",
+    "sku": "RUG-SY2-IND-RCT-CHN-HO155-04x06",
+    "title": "Bow Tartan Red Flatwoven Rug | Rug + Cushioned Pad System | 4'x6' | Ruggable",
+    "values": {
+     "size": "4'x6'"
+    },
+    "price": {
+     "amount": 181.3,
+     "currency": "USD",
+     "formatted": "181.30"
+    },
+    "sale": {
+     "originalPrice": {
+      "amount": 259,
+      "currency": "USD",
+      "formatted": "$259.00"
+     }
+    },
+    "availability": {
+     "inStock": true,
+     "text": "In stock"
+    },
+    "images": [
+     {
+      "url": "https://cdn.shopify.com/s/files/1/1033/0751/files/bow-tartan-red-A-FLW-HO155-46_b0801052-e9c4-4c7c-b6bd-9d0e313497bb.jpg?v=1788391783"
+     }
+    ]
+   },
+   {
+    "id": "RUG-SY2-IND-RCT-CHN-HO155-05x07",
+    "sku": "RUG-SY2-IND-RCT-CHN-HO155-05x07",
+    "title": "Bow Tartan Red Flatwoven Rug | Rug + Cushioned Pad System | 5'x7' | Ruggable",
+    "values": {
+     "size": "5'x7'"
+    },
+    "price": {
+     "amount": 209.3,
+     "currency": "USD",
+     "formatted": "209.30"
+    },
+    "sale": {
+     "originalPrice": {
+      "amount": 299,
+      "currency": "USD",
+      "formatted": "$299.00"
+     }
+    },
+    "availability": {
+     "inStock": true,
+     "text": "In stock"
+    },
+    "images": [
+     {
+      "url": "https://cdn.shopify.com/s/files/1/1033/0751/files/bow-tartan-red-A-FLW-HO155-57_6c676563-00dd-4afe-aef1-3a1e450b4c18.jpg?v=1788391783"
+     }
+    ]
+   },
+   {
+    "id": "RUG-SY2-IND-RCT-CHN-HO155-06x09",
+    "sku": "RUG-SY2-IND-RCT-CHN-HO155-06x09",
+    "title": "Bow Tartan Red Flatwoven Rug | Rug + Cushioned Pad System | 6'x9' | Ruggable",
+    "values": {
+     "size": "6'x9'"
+    },
+    "price": {
+     "amount": 328.3,
+     "currency": "USD",
+     "formatted": "328.30"
+    },
+    "sale": {
+     "originalPrice": {
+      "amount": 469,
+      "currency": "USD",
+      "formatted": "$469.00"
+     }
+    },
+    "availability": {
+     "inStock": true,
+     "text": "In stock"
+    },
+    "images": [
+     {
+      "url": "https://cdn.shopify.com/s/files/1/1033/0751/files/bow-tartan-red-A-FLW-HO155-69_c4907aae-735f-4a38-8310-b208aa71b8c0.jpg?v=1788391783"
+     }
+    ]
+   },
+   {
+    "id": "RUG-SY2-IND-RCT-CHN-HO155-08x10",
+    "sku": "RUG-SY2-IND-RCT-CHN-HO155-08x10",
+    "title": "Bow Tartan Red Flatwoven Rug | Rug + Cushioned Pad System | 8'x10' | Ruggable",
+    "values": {
+     "size": "8'x10'"
+    },
+    "price": {
+     "amount": 475.3,
+     "currency": "USD",
+     "formatted": "475.30"
+    },
+    "sale": {
+     "originalPrice": {
+      "amount": 679,
+      "currency": "USD",
+      "formatted": "$679.00"
+     }
+    },
+    "availability": {
+     "inStock": true,
+     "text": "In stock"
+    },
+    "images": [
+     {
+      "url": "https://cdn.shopify.com/s/files/1/1033/0751/files/bow-tartan-red-A-FLW-HO155-81_f6efb68e-8fe3-4572-9257-b876857fcc26.jpg?v=1788391783"
+     }
+    ]
+   },
+   {
+    "id": "RUG-SY2-IND-RCT-CHN-HO155-09x12",
+    "sku": "RUG-SY2-IND-RCT-CHN-HO155-09x12",
+    "title": "Bow Tartan Red Flatwoven Rug | Rug + Cushioned Pad System | 9'x12' | Ruggable",
+    "values": {
+     "size": "9'x12'"
+    },
+    "price": {
+     "amount": 636.3,
+     "currency": "USD",
+     "formatted": "636.30"
+    },
+    "sale": {
+     "originalPrice": {
+      "amount": 909,
+      "currency": "USD",
+      "formatted": "$909.00"
+     }
+    },
+    "availability": {
+     "inStock": true,
+     "text": "In stock"
+    },
+    "images": [
+     {
+      "url": "https://cdn.shopify.com/s/files/1/1033/0751/files/bow-tartan-red-A-FLW-HO155-912_245d15ed-80cd-48a2-bda8-25228512ce6c.jpg?v=1788391783"
+     }
+    ]
+   },
+   {
+    "id": "RUG-SY2-IND-RCT-CHN-HO155-10x14",
+    "sku": "RUG-SY2-IND-RCT-CHN-HO155-10x14",
+    "title": "Bow Tartan Red Flatwoven Rug | Rug + Cushioned Pad System | 10'x14' | Ruggable",
+    "values": {
+     "size": "10'x14'"
+    },
+    "price": {
+     "amount": 881.3,
+     "currency": "USD",
+     "formatted": "881.30"
+    },
+    "sale": {
+     "originalPrice": {
+      "amount": 1259,
+      "currency": "USD",
+      "formatted": "$1259.00"
+     }
+    },
+    "availability": {
+     "inStock": true,
+     "text": "In stock"
+    },
+    "images": [
+     {
+      "url": "https://cdn.shopify.com/s/files/1/1033/0751/files/bow-tartan-red-A-FLW-HO155-1014_318f4221-0bef-42b0-94fa-83fad49f9bcb.jpg?v=1788391783"
+     }
+    ]
+   },
+   {
+    "id": "RUG-CVR-IND-RCT-CHN-HO155-02x03",
+    "sku": "RUG-CVR-IND-RCT-CHN-HO155-02x03",
+    "title": "Bow Tartan Red Flatwoven Rug | Washable Rug Cover | 2'x3' | Ruggable",
+    "values": {
+     "size": "2'x3'"
+    },
+    "price": {
+     "amount": 48.3,
+     "currency": "USD",
+     "formatted": "48.30"
+    },
+    "sale": {
+     "originalPrice": {
+      "amount": 69,
+      "currency": "USD",
+      "formatted": "$69.00"
+     }
+    },
+    "availability": {
+     "inStock": true,
+     "text": "In stock"
+    },
+    "images": [
+     {
+      "url": "https://cdn.shopify.com/s/files/1/1033/0751/files/bow-tartan-red-A-FLW-HO155-23_ffbe6f14-fed9-4ba3-b54d-f3878f2db3dd.jpg?v=1788391783"
+     }
+    ]
+   },
+   {
+    "id": "RUG-CVR-IND-RCT-CHN-HO155-02x07",
+    "sku": "RUG-CVR-IND-RCT-CHN-HO155-02x07",
+    "title": "Bow Tartan Red Flatwoven Rug | Washable Rug Cover | 2.5'x7' | Ruggable",
+    "values": {
+     "size": "2.5'x7'"
+    },
+    "price": {
+     "amount": 76.3,
+     "currency": "USD",
+     "formatted": "76.30"
+    },
+    "sale": {
+     "originalPrice": {
+      "amount": 109,
+      "currency": "USD",
+      "formatted": "$109.00"
+     }
+    },
+    "availability": {
+     "inStock": true,
+     "text": "In stock"
+    },
+    "images": [
+     {
+      "url": "https://cdn.shopify.com/s/files/1/1033/0751/files/bow-tartan-red-A-FLW-HO155-27_e0f373c7-8e23-4227-bfa1-de41e5a603d2.jpg?v=1788391783"
+     }
+    ]
+   },
+   {
+    "id": "RUG-CVR-IND-RCT-CHN-HO155-02x10",
+    "sku": "RUG-CVR-IND-RCT-CHN-HO155-02x10",
+    "title": "Bow Tartan Red Flatwoven Rug | Washable Rug Cover | 2.5'x10' | Ruggable",
+    "values": {
+     "size": "2.5'x10'"
+    },
+    "price": {
+     "amount": 104.3,
+     "currency": "USD",
+     "formatted": "104.30"
+    },
+    "sale": {
+     "originalPrice": {
+      "amount": 149,
+      "currency": "USD",
+      "formatted": "$149.00"
+     }
+    },
+    "availability": {
+     "inStock": true,
+     "text": "In stock"
+    },
+    "images": [
+     {
+      "url": "https://cdn.shopify.com/s/files/1/1033/0751/files/bow-tartan-red-A-FLW-HO155-21_69660cba-ea6a-4d7c-9e98-259587d5008c.jpg?v=1788391782"
+     }
+    ]
+   },
+   {
+    "id": "RUG-CVR-IND-RCT-CHN-HO155-02x12",
+    "sku": "RUG-CVR-IND-RCT-CHN-HO155-02x12",
+    "title": "Bow Tartan Red Flatwoven Rug | Washable Rug Cover | 2.5'x12' | Ruggable",
+    "values": {
+     "size": "2.5'x12'"
+    },
+    "price": {
+     "amount": 111.3,
+     "currency": "USD",
+     "formatted": "111.30"
+    },
+    "sale": {
+     "originalPrice": {
+      "amount": 159,
+      "currency": "USD",
+      "formatted": "$159.00"
+     }
+    },
+    "availability": {
+     "inStock": true,
+     "text": "In stock"
+    },
+    "images": [
+     {
+      "url": "https://cdn.shopify.com/s/files/1/1033/0751/files/bow-tartan-red-A-FLW-HO155-212_2405411d-3a7e-4e67-a5ac-57de9d2137b8.jpg?v=1788391783"
+     }
+    ]
+   },
+   {
+    "id": "RUG-CVR-IND-RCT-CHN-HO155-03x05",
+    "sku": "RUG-CVR-IND-RCT-CHN-HO155-03x05",
+    "title": "Bow Tartan Red Flatwoven Rug | Washable Rug Cover | 3'x5' | Ruggable",
+    "values": {
+     "size": "3'x5'"
+    },
+    "price": {
+     "amount": 76.3,
+     "currency": "USD",
+     "formatted": "76.30"
+    },
+    "sale": {
+     "originalPrice": {
+      "amount": 109,
+      "currency": "USD",
+      "formatted": "$109.00"
+     }
+    },
+    "availability": {
+     "inStock": true,
+     "text": "In stock"
+    },
+    "images": [
+     {
+      "url": "https://cdn.shopify.com/s/files/1/1033/0751/files/bow-tartan-red-A-FLW-HO155-35_a2710a0e-aa52-4ec0-b7bd-77c65d6ea3d2.jpg?v=1788391783"
+     }
+    ]
+   },
+   {
+    "id": "RUG-CVR-IND-RCT-CHN-HO155-04x06",
+    "sku": "RUG-CVR-IND-RCT-CHN-HO155-04x06",
+    "title": "Bow Tartan Red Flatwoven Rug | Washable Rug Cover | 4'x6' | Ruggable",
+    "values": {
+     "size": "4'x6'"
+    },
+    "price": {
+     "amount": 111.3,
+     "currency": "USD",
+     "formatted": "111.30"
+    },
+    "sale": {
+     "originalPrice": {
+      "amount": 159,
+      "currency": "USD",
+      "formatted": "$159.00"
+     }
+    },
+    "availability": {
+     "inStock": true,
+     "text": "In stock"
+    },
+    "images": [
+     {
+      "url": "https://cdn.shopify.com/s/files/1/1033/0751/files/bow-tartan-red-A-FLW-HO155-46_b0801052-e9c4-4c7c-b6bd-9d0e313497bb.jpg?v=1788391783"
+     }
+    ]
+   },
+   {
+    "id": "RUG-CVR-IND-RCT-CHN-HO155-05x07",
+    "sku": "RUG-CVR-IND-RCT-CHN-HO155-05x07",
+    "title": "Bow Tartan Red Flatwoven Rug | Washable Rug Cover | 5'x7' | Ruggable",
+    "values": {
+     "size": "5'x7'"
+    },
+    "price": {
+     "amount": 118.3,
+     "currency": "USD",
+     "formatted": "118.30"
+    },
+    "sale": {
+     "originalPrice": {
+      "amount": 169,
+      "currency": "USD",
+      "formatted": "$169.00"
+     }
+    },
+    "availability": {
+     "inStock": true,
+     "text": "In stock"
+    },
+    "images": [
+     {
+      "url": "https://cdn.shopify.com/s/files/1/1033/0751/files/bow-tartan-red-A-FLW-HO155-57_6c676563-00dd-4afe-aef1-3a1e450b4c18.jpg?v=1788391783"
+     }
+    ]
+   },
+   {
+    "id": "RUG-CVR-IND-RCT-CHN-HO155-06x09",
+    "sku": "RUG-CVR-IND-RCT-CHN-HO155-06x09",
+    "title": "Bow Tartan Red Flatwoven Rug | Washable Rug Cover | 6'x9' | Ruggable",
+    "values": {
+     "size": "6'x9'"
+    },
+    "price": {
+     "amount": 174.3,
+     "currency": "USD",
+     "formatted": "174.30"
+    },
+    "sale": {
+     "originalPrice": {
+      "amount": 249,
+      "currency": "USD",
+      "formatted": "$249.00"
+     }
+    },
+    "availability": {
+     "inStock": true,
+     "text": "In stock"
+    },
+    "images": [
+     {
+      "url": "https://cdn.shopify.com/s/files/1/1033/0751/files/bow-tartan-red-A-FLW-HO155-69_c4907aae-735f-4a38-8310-b208aa71b8c0.jpg?v=1788391783"
+     }
+    ]
+   },
+   {
+    "id": "RUG-CVR-IND-RCT-CHN-HO155-08x10",
+    "sku": "RUG-CVR-IND-RCT-CHN-HO155-08x10",
+    "title": "Bow Tartan Red Flatwoven Rug | Washable Rug Cover | 8'x10' | Ruggable",
+    "values": {
+     "size": "8'x10'"
+    },
+    "price": {
+     "amount": 286.3,
+     "currency": "USD",
+     "formatted": "286.30"
+    },
+    "sale": {
+     "originalPrice": {
+      "amount": 409,
+      "currency": "USD",
+      "formatted": "$409.00"
+     }
+    },
+    "availability": {
+     "inStock": true,
+     "text": "In stock"
+    },
+    "images": [
+     {
+      "url": "https://cdn.shopify.com/s/files/1/1033/0751/files/bow-tartan-red-A-FLW-HO155-81_f6efb68e-8fe3-4572-9257-b876857fcc26.jpg?v=1788391783"
+     }
+    ]
+   },
+   {
+    "id": "RUG-CVR-IND-RCT-CHN-HO155-09x12",
+    "sku": "RUG-CVR-IND-RCT-CHN-HO155-09x12",
+    "title": "Bow Tartan Red Flatwoven Rug | Washable Rug Cover | 9'x12' | Ruggable",
+    "values": {
+     "size": "9'x12'"
+    },
+    "price": {
+     "amount": 356.3,
+     "currency": "USD",
+     "formatted": "356.30"
+    },
+    "sale": {
+     "originalPrice": {
+      "amount": 509,
+      "currency": "USD",
+      "formatted": "$509.00"
+     }
+    },
+    "availability": {
+     "inStock": true,
+     "text": "In stock"
+    },
+    "images": [
+     {
+      "url": "https://cdn.shopify.com/s/files/1/1033/0751/files/bow-tartan-red-A-FLW-HO155-912_245d15ed-80cd-48a2-bda8-25228512ce6c.jpg?v=1788391783"
+     }
+    ]
+   },
+   {
+    "id": "RUG-CVR-IND-RCT-CHN-HO155-10x14",
+    "sku": "RUG-CVR-IND-RCT-CHN-HO155-10x14",
+    "title": "Bow Tartan Red Flatwoven Rug | Washable Rug Cover | 10'x14' | Ruggable",
+    "values": {
+     "size": "10'x14'"
+    },
+    "price": {
+     "amount": 468.3,
+     "currency": "USD",
+     "formatted": "468.30"
+    },
+    "sale": {
+     "originalPrice": {
+      "amount": 669,
+      "currency": "USD",
+      "formatted": "$669.00"
+     }
+    },
+    "availability": {
+     "inStock": true,
+     "text": "In stock"
+    },
+    "images": [
+     {
+      "url": "https://cdn.shopify.com/s/files/1/1033/0751/files/bow-tartan-red-A-FLW-HO155-1014_318f4221-0bef-42b0-94fa-83fad49f9bcb.jpg?v=1788391783"
+     }
+    ]
+   }
+  ]
+ }
+}
