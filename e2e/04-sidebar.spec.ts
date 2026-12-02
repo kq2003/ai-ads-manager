@@ -31,6 +31,39 @@ test("rename a chat from its ⋯ menu; it survives a reload (37)", async ({ page
   await expect(sessionRows(page).filter({ hasText: "Holiday push" })).toHaveCount(1);
 });
 
+test("Escape cancels a rename instead of saving it", async ({ page }) => {
+  await page.goto("/");
+  const row = sessionRows(page).first();
+  await row.hover();
+  await row.getByRole("button", { name: /Options for/ }).click();
+  await page.getByRole("menuitem", { name: "Rename" }).click();
+  await page.getByLabel("Chat name").fill("Should not be saved");
+  await page.getByLabel("Chat name").press("Escape");
+  await page.reload();
+  await expect(sessionRows(page).filter({ hasText: "Should not be saved" })).toHaveCount(0);
+});
+
+test("cancelling a delete keeps the chat, and the page still responds", async ({ page }) => {
+  await page.goto("/");
+  const before = await rowCount(page);
+  const row = sessionRows(page).first();
+  await row.hover();
+  await row.getByRole("button", { name: /Options for/ }).click();
+  await page.getByRole("menuitem", { name: "Delete" }).click();
+  await page.getByRole("button", { name: "Cancel" }).click();
+  await expect(sessionRows(page)).toHaveCount(before);
+  await sessionRows(page).first().getByRole("link").click();
+  await expect(page).toHaveURL(/\/sessions\//);
+});
+
+test("a chat started from New chat is in the sidebar before its first reply", async ({ page }) => {
+  await page.goto("/");
+  const before = await rowCount(page);
+  await page.getByLabel("Your stores").getByRole("button", { name: /loopy/i }).click();
+  await expect(page).toHaveURL(/\/sessions\//);
+  await expect(sessionRows(page)).toHaveCount(before + 1, { timeout: 10_000 });
+});
+
 test("the sidebar filters by store (37)", async ({ page }) => {
   await page.goto("/");
   await rowCount(page);

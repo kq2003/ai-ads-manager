@@ -14,7 +14,7 @@ export default function NewChat() {
       <header className="flex h-12 shrink-0 items-center px-3">
         <SidebarTrigger />
       </header>
-      <main className="mx-auto flex w-full max-w-2xl flex-1 flex-col items-center justify-center gap-8 px-6 pb-24">
+      <div className="mx-auto flex w-full max-w-2xl flex-1 flex-col items-center justify-center gap-8 px-6 pb-24">
         <div className="flex flex-col items-center gap-2 text-center">
           <h1 className="text-balance font-semibold text-3xl tracking-tight">Which store are we making ads for?</h1>
           <p className="max-w-xl text-balance text-muted-foreground">
@@ -26,7 +26,7 @@ export default function NewChat() {
             <WithStores />
           </Suspense>
         </NewChatForm>
-      </main>
+      </div>
     </div>
   );
 }

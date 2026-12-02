@@ -12,7 +12,7 @@ export type SessionView = {
   updatedAt: string;
 };
 
-/** A session titled by the model after its first reply is still untitled for a few seconds. */
+/** The sidebar polls for a missing model title until 3 minutes after the session's last activity. */
 const TITLE_WAIT_MS = 3 * 60 * 1000;
 
 export const sessionsCache = {

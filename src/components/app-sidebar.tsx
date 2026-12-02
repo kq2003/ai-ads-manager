@@ -1,6 +1,6 @@
 "use client";
 
-import { Suspense, useMemo, useState, useTransition } from "react";
+import { Suspense, useEffect, useMemo, useRef, useState, useTransition } from "react";
 import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
@@ -24,6 +24,7 @@ import {
   SidebarMenuButton,
   SidebarMenuItem,
   SidebarRail,
+  useSidebar,
 } from "@/components/ui/sidebar";
 
 // The sidebar (Kai, 12-02): ChatGPT-style list of sessions. "New chat", a store filter, sessions
@@ -40,7 +41,9 @@ export function AppSidebar() {
     for (const s of sessions) if (!seen.has(s.brandId)) seen.set(s.brandId, s.brandName);
     return [...seen.entries()].sort((a, b) => a[1].localeCompare(b[1]));
   }, [sessions]);
-  const shown = store === ALL ? sessions : sessions.filter((s) => s.brandId === store);
+  // A filter on a store whose last chat was deleted falls back to all stores.
+  const filter = store !== ALL && stores.some(([id]) => id === store) ? store : ALL;
+  const shown = filter === ALL ? sessions : sessions.filter((s) => s.brandId === filter);
 
   return (
     <Sidebar aria-label="Chats">
@@ -54,9 +57,9 @@ export function AppSidebar() {
           </Link>
         </Button>
         {stores.length > 1 ? (
-          <Select value={store} onValueChange={(v) => v && setStore(v)}>
+          <Select value={filter} onValueChange={(v) => v && setStore(v)}>
             <SelectTrigger aria-label="Filter by store" className="w-full">
-              <SelectValue>{store === ALL ? "All stores" : stores.find(([id]) => id === store)?.[1]}</SelectValue>
+              <SelectValue>{filter === ALL ? "All stores" : stores.find(([id]) => id === filter)?.[1]}</SelectValue>
             </SelectTrigger>
             <SelectContent>
               <SelectItem value={ALL}>All stores</SelectItem>
@@ -86,7 +89,16 @@ export function AppSidebar() {
 
 function ActiveGroups({ sessions }: { sessions: SessionView[] }) {
   const pathname = usePathname();
+  const queryClient = useQueryClient();
+  const { setOpenMobile } = useSidebar();
   const activeId = pathname.startsWith("/sessions/") ? pathname.split("/")[2] : null;
+  const known = activeId === null || sessions.some((s) => s.id === activeId);
+  // A chat just started on the New chat screen isn't in the list yet: read it again.
+  useEffect(() => {
+    if (!known) queryClient.invalidateQueries({ queryKey: ["sessions"] });
+  }, [known, queryClient]);
+  // On a phone the sidebar is a sheet over the page; close it once a link opened another page.
+  useEffect(() => setOpenMobile(false), [pathname, setOpenMobile]);
   return <Groups sessions={sessions} activeId={activeId} />;
 }
 
@@ -116,17 +128,30 @@ function SessionRow({ session, active }: { session: SessionView; active: boolean
   const [confirming, setConfirming] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [pending, startTransition] = useTransition();
+  // Escape, or a save already under way, means the blur that follows must not save (again).
+  const settled = useRef(false);
   const refresh = () => queryClient.invalidateQueries({ queryKey: ["sessions"] });
 
-  const rename = (title: string) =>
+  const startRename = () => {
+    settled.current = false;
+    setRenaming(true);
+  };
+
+  const rename = (title: string) => {
+    if (settled.current) return;
+    settled.current = true;
     startTransition(async () => {
       if (title.trim() === (session.title ?? "")) return setRenaming(false);
       const result = await renameSessionAction(session.id, title).catch(() => ({ ok: false as const, message: "Couldn't rename. Try again." }));
-      if (!result.ok) return setError(result.message);
+      if (!result.ok) {
+        settled.current = false;
+        return setError(result.message);
+      }
       setError(null);
+      await refresh(); // the new title is in the list before the input closes
       setRenaming(false);
-      await refresh();
     });
+  };
 
   const remove = () =>
     startTransition(async () => {
@@ -155,7 +180,11 @@ function SessionRow({ session, active }: { session: SessionView; active: boolean
             defaultValue={session.title ?? ""}
             disabled={pending}
             onBlur={(e) => rename(e.currentTarget.value)}
-            onKeyDown={(e) => e.key === "Escape" && setRenaming(false)}
+            onKeyDown={(e) => {
+              if (e.key !== "Escape") return;
+              settled.current = true;
+              setRenaming(false);
+            }}
             className="h-8"
           />
         </form>
@@ -167,15 +196,16 @@ function SessionRow({ session, active }: { session: SessionView; active: boolean
           </Link>
         </SidebarMenuButton>
       )}
+      {/* Not modal: a modal menu that opens a dialog can leave the page ignoring clicks (Radix). */}
       {!renaming ? (
-        <DropdownMenu>
+        <DropdownMenu modal={false}>
           <DropdownMenuTrigger asChild>
             <SidebarMenuAction showOnHover aria-label={`Options for ${displayTitle(session)}`}>
               <MoreHorizontalIcon />
             </SidebarMenuAction>
           </DropdownMenuTrigger>
           <DropdownMenuContent side="right" align="start" className="w-36">
-            <DropdownMenuItem onSelect={() => setRenaming(true)}>
+            <DropdownMenuItem onSelect={startRename}>
               <PencilIcon /> Rename
             </DropdownMenuItem>
             <DropdownMenuItem variant="destructive" onSelect={() => setConfirming(true)}>
@@ -184,12 +214,18 @@ function SessionRow({ session, active }: { session: SessionView; active: boolean
           </DropdownMenuContent>
         </DropdownMenu>
       ) : null}
-      {error ? (
+      {error && !confirming ? (
         <p role="alert" className="px-2 text-destructive text-xs">
           {error}
         </p>
       ) : null}
-      <Dialog open={confirming} onOpenChange={setConfirming}>
+      <Dialog
+        open={confirming}
+        onOpenChange={(open) => {
+          setConfirming(open);
+          if (!open) setError(null);
+        }}
+      >
         <DialogContent>
           <DialogHeader>
             <DialogTitle>Delete this chat?</DialogTitle>
@@ -197,6 +233,11 @@ function SessionRow({ session, active }: { session: SessionView; active: boolean
               &ldquo;{displayTitle(session)}&rdquo; and its campaigns and ads will be deleted. {session.brandName}&apos;s brand kit and products stay.
             </DialogDescription>
           </DialogHeader>
+          {error ? (
+            <p role="alert" className="text-destructive text-sm">
+              {error}
+            </p>
+          ) : null}
           <DialogFooter>
             <Button variant="outline" onClick={() => setConfirming(false)} disabled={pending}>
               Cancel
