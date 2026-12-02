@@ -69,10 +69,10 @@ export function Board({
   const boardCampaignId = selected?.id ?? null;
   const { data: board } = useBoard(brandId, boardCampaignId);
   const approvedCount = (board?.ads ?? []).filter((a) => a.variants.some((v) => v.status === "approved")).length;
-  if (!kit) return <section aria-label="Board" className="animate-pulse bg-muted/20" />;
+  if (!kit) return <section aria-label="Board" className="flex-1 animate-pulse bg-muted/20" />;
   const host = new URL(kit.storeUrl).hostname;
   return (
-    <section aria-label="Board" className="flex min-h-0 flex-col gap-4 overflow-y-auto p-6">
+    <section aria-label="Board" className="flex min-h-0 flex-1 flex-col gap-4 overflow-y-auto p-6">
       <div className="flex flex-wrap items-start justify-between gap-3">
         <div className="flex flex-col gap-1">
           <h1 className="font-semibold text-xl">{kit.name ?? host}</h1>

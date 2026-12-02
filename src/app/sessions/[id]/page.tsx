@@ -1,6 +1,5 @@
 import { notFound } from "next/navigation";
 import { Suspense } from "react";
-import Link from "next/link";
 import { z } from "zod";
 import { NotFoundError } from "@/lib/errors";
 import { dehydrate, HydrationBoundary, QueryClient } from "@tanstack/react-query";
@@ -17,12 +16,6 @@ import { SidebarTrigger } from "@/components/ui/sidebar";
 export default function SessionPage({ params }: PageProps<"/sessions/[id]">) {
   return (
     <div className="flex h-full min-h-0 flex-col">
-      <header className="flex h-12 shrink-0 items-center gap-2 border-b px-3">
-        <SidebarTrigger />
-        <Link href="/" className="font-medium text-sm">
-          AI Ads Manager
-        </Link>
-      </header>
       <Suspense fallback={<WorkspaceSkeleton />}>
         <SessionWorkspace params={params} />
       </Suspense>
@@ -49,7 +42,7 @@ async function SessionWorkspace({ params }: { params: PageProps<"/sessions/[id]"
   return (
     <HydrationBoundary state={dehydrate(queryClient)}>
       <Workspace
-        session={{ id: session.id }}
+        session={{ id: session.id, title: session.title, brandName: session.brandName }}
         brand={{ id: kit.id, storeUrl: kit.storeUrl, name: kit.name, researchStatus: kit.researchStatus, productCount: kit.productCount }}
         initialMessages={history}
       />
@@ -59,9 +52,13 @@ async function SessionWorkspace({ params }: { params: PageProps<"/sessions/[id]"
 
 function WorkspaceSkeleton() {
   return (
-    <div className="grid flex-1 grid-cols-1 md:grid-cols-[380px_1fr]" aria-hidden>
-      <div className="animate-pulse border-r bg-muted/40" />
-      <div className="animate-pulse bg-muted/20" />
-    </div>
+    <>
+      <header className="flex h-12 shrink-0 items-center gap-2 border-b px-3">
+        <SidebarTrigger />
+      </header>
+      <div className="flex flex-1 justify-center p-6" aria-hidden>
+        <div className="h-full w-full max-w-3xl animate-pulse rounded-xl bg-muted/40" />
+      </div>
+    </>
   );
 }
