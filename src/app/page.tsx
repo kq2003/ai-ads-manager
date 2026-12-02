@@ -1,11 +1,12 @@
 import { Suspense } from "react";
-import { NewChatForm } from "@/components/home/start-brand-form";
+import { NewChatForm, YourStores } from "@/components/home/start-brand-form";
 import { SidebarTrigger } from "@/components/ui/sidebar";
 import { listBrands } from "@/server/services/brand";
 
 // New chat (Kai, 12-02; Product & UX Design, walkthrough step 1): asks for the store first. A new
 // store is researched; one of the user's stores starts a new session that reuses its brand kit.
-// The user's stores read the database, so they stream in behind <Suspense> (Cache Components, R4 #6).
+// The user's stores read the database, so only those chips stream in behind <Suspense> (Cache
+// Components, R4 #6); the URL form renders once, outside it.
 
 export default function NewChat() {
   return (
@@ -20,9 +21,11 @@ export default function NewChat() {
             The agent studies your brand and products, then drafts full-screen 9:16 ads from your real product photos.
           </p>
         </div>
-        <Suspense fallback={<NewChatForm stores={[]} />}>
-          <WithStores />
-        </Suspense>
+        <NewChatForm>
+          <Suspense fallback={null}>
+            <WithStores />
+          </Suspense>
+        </NewChatForm>
       </main>
     </div>
   );
@@ -30,5 +33,5 @@ export default function NewChat() {
 
 async function WithStores() {
   const brands = await listBrands();
-  return <NewChatForm stores={brands.map((b) => ({ id: b.id, name: b.name ?? new URL(b.store_url).hostname }))} />;
+  return <YourStores stores={brands.map((b) => ({ id: b.id, name: b.name ?? new URL(b.store_url).hostname }))} />;
 }

@@ -8,24 +8,21 @@ import { Spinner } from "@/components/ui/spinner";
 
 export const EXAMPLE_STORES = ["loopycases.com", "allbirds.com", "deathwishcoffee.com", "mejuri.com"];
 
-/** Store first (Kai, 12-02): a URL, an example store, or one of the user's stores as a chip. */
-export function NewChatForm({ stores }: { stores: { id: string; name: string }[] }) {
+/** Store first (Kai, 12-02): a URL or an example store; the user's stores come in as `children`. */
+export function NewChatForm({ children }: { children?: React.ReactNode }) {
   const [state, action, pending] = useActionState<ActionState, FormData>(startSessionAction, null);
   const input = useRef<HTMLInputElement>(null);
   const form = useRef<HTMLFormElement>(null);
 
-  const submitWith = (fields: Record<string, string>) => {
+  const submitWith = (url: string) => {
     if (!form.current || !input.current) return;
-    input.current.value = fields.url ?? "";
-    const brand = form.current.elements.namedItem("brandId") as HTMLInputElement;
-    brand.value = fields.brandId ?? "";
+    input.current.value = url;
     form.current.requestSubmit();
   };
 
   return (
     <div className="flex w-full flex-col items-center gap-4">
       <form ref={form} action={action} className="flex w-full gap-2">
-        <input type="hidden" name="brandId" defaultValue="" />
         <Input
           ref={input}
           key={state?.value ?? ""}
@@ -47,22 +44,7 @@ export function NewChatForm({ stores }: { stores: { id: string; name: string }[]
           {state.message}
         </p>
       ) : null}
-      {stores.length > 0 ? (
-        <div className="flex flex-wrap items-center justify-center gap-2 text-sm text-muted-foreground" aria-label="Your stores">
-          <span>Your stores:</span>
-          {stores.map((store) => (
-            <button
-              key={store.id}
-              type="button"
-              disabled={pending}
-              onClick={() => submitWith({ brandId: store.id })}
-              className="rounded-full border px-3 py-1 text-foreground transition-colors hover:bg-muted disabled:opacity-50"
-            >
-              {store.name}
-            </button>
-          ))}
-        </div>
-      ) : null}
+      {children}
       <div className="flex flex-wrap items-center justify-center gap-2 text-sm text-muted-foreground" aria-label="Example stores">
         <span>Try:</span>
         {EXAMPLE_STORES.map((store) => (
@@ -70,7 +52,7 @@ export function NewChatForm({ stores }: { stores: { id: string; name: string }[]
             key={store}
             type="button"
             disabled={pending}
-            onClick={() => submitWith({ url: store })}
+            onClick={() => submitWith(store)}
             className="rounded-full border px-3 py-1 text-foreground transition-colors hover:bg-muted disabled:opacity-50"
           >
             {store}
@@ -78,5 +60,35 @@ export function NewChatForm({ stores }: { stores: { id: string; name: string }[]
         ))}
       </div>
     </div>
+  );
+}
+
+/** One of the user's stores as a chip: starts a new session that reuses its research and brand kit. */
+export function YourStores({ stores }: { stores: { id: string; name: string }[] }) {
+  const [state, action, pending] = useActionState<ActionState, FormData>(startSessionAction, null);
+  if (stores.length === 0) return null;
+  return (
+    <form action={action} className="flex flex-col items-center gap-2">
+      <div className="flex flex-wrap items-center justify-center gap-2 text-sm text-muted-foreground" aria-label="Your stores">
+        <span>Your stores:</span>
+        {stores.map((store) => (
+          <button
+            key={store.id}
+            type="submit"
+            name="brandId"
+            value={store.id}
+            disabled={pending}
+            className="rounded-full border px-3 py-1 text-foreground transition-colors hover:bg-muted disabled:opacity-50"
+          >
+            {store.name}
+          </button>
+        ))}
+      </div>
+      {state && !state.ok ? (
+        <p role="alert" className="text-sm text-destructive">
+          {state.message}
+        </p>
+      ) : null}
+    </form>
   );
 }
