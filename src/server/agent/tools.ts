@@ -3,7 +3,7 @@ import { tool } from "ai";
 import { z } from "zod";
 import { LIMITS } from "../limits";
 import { BrandKitPatch } from "@/lib/brand-kit";
-import { listProducts, readProductPages, researchStore } from "../services/research";
+import { listProducts, readProductPages, researchStore, toProductView } from "../services/research";
 import { updateBrandKit } from "../services/brand";
 import { runTool } from "./result";
 
@@ -33,11 +33,11 @@ export function buildTools({ brandId }: { brandId: string }) {
       }),
       execute: ({ search, limit }) =>
         runTool("listProducts", async () => ({
-          products: (await listProducts(brandId, search, limit ?? 24)).map((p) => ({
+          products: (await listProducts(brandId, search, limit ?? 24)).map(toProductView).map((p) => ({
             id: p.id,
             title: p.title,
             price: p.price,
-            onSale: p.compare_at_price !== null,
+            onSale: p.onSale,
             available: p.available,
           })),
         })),
@@ -53,6 +53,20 @@ export function buildTools({ brandId }: { brandId: string }) {
         note: z.string().max(200).optional().describe("One short line shown above the card, e.g. what to double-check"),
       }),
       outputSchema: z.object({ confirmed: z.boolean() }),
+    }),
+
+    // Stop card 2 (Product & UX Design, step 4). No execute: the browser renders the campaign card
+    // prefilled with these suggestions; "Generate 4 ads" saves it (saveCampaign) and returns the id.
+    confirmCampaign: tool({
+      description:
+        "Show the campaign card, prefilled with your suggestions, and wait for the user to confirm it. Suggest 1–6 products by id (from listProducts), a short campaign name and goal. Never suggest an offer or discount; the user types one if there is one. Call once the brand kit is confirmed, and again when the user asks for a new campaign.",
+      inputSchema: z.object({
+        name: z.string().max(80).describe("Short campaign name, e.g. 'Holiday gifting'"),
+        goal: z.string().max(160).optional().describe("What the campaign is for, one short phrase"),
+        productIds: z.array(z.string().uuid()).min(1).max(6).describe("Suggested products, ids from listProducts"),
+        cta: z.string().max(24).optional().describe("Button text; default 'Shop now'"),
+      }),
+      outputSchema: z.object({ confirmed: z.boolean(), campaignId: z.string().optional() }),
     }),
 
     updateBrandKit: tool({

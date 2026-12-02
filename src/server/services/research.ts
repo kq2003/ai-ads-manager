@@ -4,9 +4,10 @@ import { z } from "zod";
 import { ExternalServiceError } from "@/lib/errors";
 import { decodeDataUrl, isDataUrl } from "@/lib/images";
 import { isPublicHttpUrl, normalizeStoreUrl } from "@/lib/url";
+import type { ProductView } from "@/lib/campaign";
 import { LIMITS } from "../limits";
 import type { Db } from "../db";
-import { fetchCatalog, probeFeed, type CatalogProduct } from "../clients/shopify";
+import { fetchCatalog, isOnSale, probeFeed, type CatalogProduct } from "../clients/shopify";
 import { getBranding, productLinks, readProduct, type BrandingResult } from "../clients/firecrawl";
 import { fetchBytes } from "../clients/http";
 import { generateStructured } from "../clients/gateway";
@@ -231,4 +232,28 @@ export async function checkFeeds(storeUrls: string[]) {
 
 export async function countProducts(brandId: string, db?: Db): Promise<number> {
   return productsRepo(db).countByBrand(brandId);
+}
+
+/** A product as the campaign card and the Products tab show it. */
+export function toProductView(p: ProductRow): ProductView {
+  const images = Array.isArray(p.image_urls) ? (p.image_urls as string[]) : [];
+  return {
+    id: p.id,
+    title: p.title,
+    price: p.price,
+    compareAtPrice: p.compare_at_price,
+    onSale: isOnSale(p.price, p.compare_at_price),
+    available: p.available,
+    imageUrl: images[0] ?? null,
+    url: p.url,
+  };
+}
+
+/** GET /api/brands/[id]/products: catalog search by title, or specific products by id (this brand's only). */
+export async function productViews(brandId: string, query: { q?: string; ids?: string[] }, db?: Db): Promise<ProductView[]> {
+  const repo = productsRepo(db);
+  const rows = query.ids?.length
+    ? (await repo.getByIds(query.ids)).filter((p) => p.brand_id === brandId)
+    : await repo.listByBrand(brandId, { search: query.q, limit: 48 });
+  return rows.map(toProductView);
 }

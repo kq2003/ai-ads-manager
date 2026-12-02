@@ -8,26 +8,41 @@ import { Conversation, ConversationContent, ConversationScrollButton } from "@/c
 import { Message, MessageContent, MessageResponse } from "@/components/ai-elements/message";
 import { PromptInput, PromptInputBody, PromptInputFooter, PromptInputSubmit, PromptInputTextarea } from "@/components/ai-elements/prompt-input";
 import { brandKitCache } from "@/lib/brand-kit";
+import { campaignsCache } from "@/lib/campaign";
 import { ToolProgress } from "./tool-progress";
 import { BrandKitCard } from "./brand-kit-card";
+import { CampaignCard, type CampaignSuggestion } from "./campaign-card";
 import { StopCardDone } from "./stop-card-done";
 import type { WorkspaceBrand } from "./workspace";
 
 // The agent chat (Chat Streaming Explained, steps 1–5). Only the newest message is sent; the server
 // has the history. A brand that has never been researched starts research on first open.
-// Stop cards (confirmBrandKit) are tool calls with no server-side execute: the card sends the result
+// Stop cards (confirmBrandKit, confirmCampaign) are tool calls with no server-side execute: the card sends the result
 // back with addToolOutput, and sendAutomaticallyWhen continues the agent.
 
-type ToolPart = { type: string; toolCallId: string; state: string; input?: { note?: string } };
+type ToolPart = { type: string; toolCallId: string; state: string; input?: { note?: string } & CampaignSuggestion };
+
+const STOP_CARDS = ["tool-confirmBrandKit", "tool-confirmCampaign"];
 
 /** A stop card waiting for the user: a tool call with input but no result yet. */
 function waitingCard(messages: UIMessage[]): ToolPart | undefined {
   const last = messages.at(-1);
   if (last?.role !== "assistant") return undefined;
-  return (last.parts as ToolPart[]).find((p) => p.type === "tool-confirmBrandKit" && p.state === "input-available");
+  return (last.parts as ToolPart[]).find((p) => STOP_CARDS.includes(p.type) && p.state === "input-available");
 }
 
-export function ChatPanel({ brand, initialMessages }: { brand: WorkspaceBrand; initialMessages: UIMessage[] }) {
+export function ChatPanel({
+  brand,
+  initialMessages,
+  onCampaignConfirmed,
+  registerAsk,
+}: {
+  brand: WorkspaceBrand;
+  initialMessages: UIMessage[];
+  onCampaignConfirmed: (campaignId: string) => void;
+  /** Lets the board send a chat message (e.g. "+ New campaign"). */
+  registerAsk: (ask: (text: string) => void) => void;
+}) {
   const queryClient = useQueryClient();
   const { messages, sendMessage, addToolOutput, status, stop, error } = useChat({
     id: brand.id,
@@ -38,7 +53,10 @@ export function ChatPanel({ brand, initialMessages }: { brand: WorkspaceBrand; i
     }),
     sendAutomaticallyWhen: lastAssistantMessageIsCompleteWithToolCalls,
     // Research and updateBrandKit change the brand kit; re-read it once a response finishes.
-    onFinish: () => queryClient.invalidateQueries({ queryKey: brandKitCache.key(brand.id) }),
+    onFinish: () => {
+      queryClient.invalidateQueries({ queryKey: brandKitCache.key(brand.id) });
+      queryClient.invalidateQueries({ queryKey: campaignsCache.key(brand.id) });
+    },
   });
 
   const started = useRef(false);
@@ -55,6 +73,12 @@ export function ChatPanel({ brand, initialMessages }: { brand: WorkspaceBrand; i
 
   const busy = status === "submitted" || status === "streaming";
   const waiting = waitingCard(messages);
+
+  useEffect(() => {
+    registerAsk((text) => {
+      if (!busy && !waiting) sendMessage({ text });
+    });
+  }, [registerAsk, sendMessage, busy, waiting]);
 
   return (
     <section aria-label="Agent chat" className="flex min-h-0 flex-col border-r">
@@ -81,6 +105,22 @@ export function ChatPanel({ brand, initialMessages }: { brand: WorkspaceBrand; i
                         brandId={brand.id}
                         note={call.input?.note}
                         onConfirmed={() => addToolOutput({ tool: "confirmBrandKit", toolCallId: call.toolCallId, output: { confirmed: true } })}
+                      />
+                    );
+                  }
+                  if (part.type === "tool-confirmCampaign") {
+                    const call = part as unknown as ToolPart;
+                    if (call.state === "output-available") return <StopCardDone key={index} text="Campaign saved" />;
+                    if (call !== waiting) return null;
+                    return (
+                      <CampaignCard
+                        key={index}
+                        brandId={brand.id}
+                        suggestion={call.input ?? {}}
+                        onConfirmed={(campaignId) => {
+                          onCampaignConfirmed(campaignId);
+                          addToolOutput({ tool: "confirmCampaign", toolCallId: call.toolCallId, output: { confirmed: true, campaignId } });
+                        }}
                       />
                     );
                   }

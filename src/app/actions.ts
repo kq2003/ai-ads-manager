@@ -5,6 +5,8 @@ import { z } from "zod";
 import { AppError } from "@/lib/errors";
 import { BrandKitInput as BrandKitInputSchema, UPLOAD_KINDS, type AssetView, type BrandKit, type BrandKitInput } from "@/lib/brand-kit";
 import { saveBrandKit, startBrand, uploadAsset } from "@/server/services/brand";
+import { CampaignInput as CampaignInputSchema, type CampaignInput, type CampaignView } from "@/lib/campaign";
+import { saveCampaign } from "@/server/services/campaign";
 
 // Server actions: the API layer for button and form writes (Technical Design section 4).
 // Each validates its input with zod and calls one service.
@@ -68,5 +70,18 @@ export async function uploadAssetAction(formData: FormData): Promise<ActionResul
     return { ok: true, data: await uploadAsset(brandId, kind, { name: file.name, type: file.type, bytes }) };
   } catch (error) {
     return failure("uploadAssetAction", error);
+  }
+}
+
+/** "Generate 4 ads" on the campaign card. */
+export async function saveCampaignAction(brandId: string, input: CampaignInput): Promise<ActionResult<CampaignView>> {
+  const id = BrandId.safeParse(brandId);
+  const values = CampaignInputSchema.safeParse(input);
+  if (!id.success) return { ok: false, message: "Unknown brand" };
+  if (!values.success) return { ok: false, message: values.error.issues[0].message };
+  try {
+    return { ok: true, data: await saveCampaign(id.data, values.data) };
+  } catch (error) {
+    return failure("saveCampaignAction", error);
   }
 }
