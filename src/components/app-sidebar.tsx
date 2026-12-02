@@ -1,0 +1,212 @@
+"use client";
+
+import { Suspense, useMemo, useState, useTransition } from "react";
+import Link from "next/link";
+import { usePathname, useRouter } from "next/navigation";
+import { useQuery, useQueryClient } from "@tanstack/react-query";
+import { MoreHorizontalIcon, PencilIcon, PlusIcon, Trash2Icon } from "lucide-react";
+import { deleteSessionAction, renameSessionAction } from "@/app/actions";
+import { dateGroup, displayTitle, sessionsCache, type SessionView } from "@/lib/sessions";
+import { Button } from "@/components/ui/button";
+import { Dialog, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle } from "@/components/ui/dialog";
+import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuTrigger } from "@/components/ui/dropdown-menu";
+import { Input } from "@/components/ui/input";
+import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
+import {
+  Sidebar,
+  SidebarContent,
+  SidebarGroup,
+  SidebarGroupContent,
+  SidebarGroupLabel,
+  SidebarHeader,
+  SidebarMenu,
+  SidebarMenuAction,
+  SidebarMenuButton,
+  SidebarMenuItem,
+  SidebarRail,
+} from "@/components/ui/sidebar";
+
+// The sidebar (Kai, 12-02): ChatGPT-style list of sessions. "New chat", a store filter, sessions
+// grouped by date with the store's name under each title, and a ⋯ menu with Rename and Delete.
+
+const GROUPS = ["Today", "Yesterday", "Previous 7 days", "Older"] as const;
+const ALL = "all";
+
+export function AppSidebar() {
+  const [store, setStore] = useState<string>(ALL);
+  const { data: sessions = [], isPending, isError } = useQuery(sessionsCache.options());
+  const stores = useMemo(() => {
+    const seen = new Map<string, string>();
+    for (const s of sessions) if (!seen.has(s.brandId)) seen.set(s.brandId, s.brandName);
+    return [...seen.entries()].sort((a, b) => a[1].localeCompare(b[1]));
+  }, [sessions]);
+  const shown = store === ALL ? sessions : sessions.filter((s) => s.brandId === store);
+
+  return (
+    <Sidebar aria-label="Chats">
+      <SidebarHeader className="gap-2">
+        <Link href="/" className="px-2 py-1 font-semibold text-sm">
+          AI Ads Manager
+        </Link>
+        <Button asChild variant="outline" className="justify-start">
+          <Link href="/">
+            <PlusIcon /> New chat
+          </Link>
+        </Button>
+        {stores.length > 1 ? (
+          <Select value={store} onValueChange={(v) => v && setStore(v)}>
+            <SelectTrigger aria-label="Filter by store" className="w-full">
+              <SelectValue>{store === ALL ? "All stores" : stores.find(([id]) => id === store)?.[1]}</SelectValue>
+            </SelectTrigger>
+            <SelectContent>
+              <SelectItem value={ALL}>All stores</SelectItem>
+              {stores.map(([id, name]) => (
+                <SelectItem key={id} value={id}>
+                  {name}
+                </SelectItem>
+              ))}
+            </SelectContent>
+          </Select>
+        ) : null}
+      </SidebarHeader>
+      <SidebarContent>
+        {isPending ? <p className="px-4 text-muted-foreground text-xs">Loading…</p> : null}
+        {isError ? <p className="px-4 text-destructive text-xs">Couldn&apos;t load your chats.</p> : null}
+        {!isPending && !isError && shown.length === 0 ? <p className="px-4 text-muted-foreground text-xs">No chats yet</p> : null}
+        {/* The open chat is highlighted from the URL, which is request-time data under Cache
+            Components, so the list sits in its own Suspense boundary. */}
+        <Suspense fallback={<Groups sessions={shown} activeId={null} />}>
+          <ActiveGroups sessions={shown} />
+        </Suspense>
+      </SidebarContent>
+      <SidebarRail />
+    </Sidebar>
+  );
+}
+
+function ActiveGroups({ sessions }: { sessions: SessionView[] }) {
+  const pathname = usePathname();
+  const activeId = pathname.startsWith("/sessions/") ? pathname.split("/")[2] : null;
+  return <Groups sessions={sessions} activeId={activeId} />;
+}
+
+function Groups({ sessions, activeId }: { sessions: SessionView[]; activeId: string | null }) {
+  return GROUPS.map((group) => {
+    const items = sessions.filter((s) => dateGroup(s.updatedAt) === group);
+    if (items.length === 0) return null;
+    return (
+      <SidebarGroup key={group}>
+        <SidebarGroupLabel>{group}</SidebarGroupLabel>
+        <SidebarGroupContent>
+          <SidebarMenu aria-label={group}>
+            {items.map((session) => (
+              <SessionRow key={session.id} session={session} active={session.id === activeId} />
+            ))}
+          </SidebarMenu>
+        </SidebarGroupContent>
+      </SidebarGroup>
+    );
+  });
+}
+
+function SessionRow({ session, active }: { session: SessionView; active: boolean }) {
+  const queryClient = useQueryClient();
+  const router = useRouter();
+  const [renaming, setRenaming] = useState(false);
+  const [confirming, setConfirming] = useState(false);
+  const [error, setError] = useState<string | null>(null);
+  const [pending, startTransition] = useTransition();
+  const refresh = () => queryClient.invalidateQueries({ queryKey: ["sessions"] });
+
+  const rename = (title: string) =>
+    startTransition(async () => {
+      if (title.trim() === (session.title ?? "")) return setRenaming(false);
+      const result = await renameSessionAction(session.id, title).catch(() => ({ ok: false as const, message: "Couldn't rename. Try again." }));
+      if (!result.ok) return setError(result.message);
+      setError(null);
+      setRenaming(false);
+      await refresh();
+    });
+
+  const remove = () =>
+    startTransition(async () => {
+      const result = await deleteSessionAction(session.id).catch(() => ({ ok: false as const, message: "Couldn't delete. Try again." }));
+      if (!result.ok) return setError(result.message);
+      setConfirming(false);
+      await refresh();
+      if (active) router.push("/");
+    });
+
+  return (
+    <SidebarMenuItem data-session-id={session.id}>
+      {renaming ? (
+        <form
+          className="px-1 py-0.5"
+          onSubmit={(e) => {
+            e.preventDefault();
+            rename(String(new FormData(e.currentTarget).get("title") ?? ""));
+          }}
+        >
+          <Input
+            name="title"
+            aria-label="Chat name"
+            autoFocus
+            maxLength={80}
+            defaultValue={session.title ?? ""}
+            disabled={pending}
+            onBlur={(e) => rename(e.currentTarget.value)}
+            onKeyDown={(e) => e.key === "Escape" && setRenaming(false)}
+            className="h-8"
+          />
+        </form>
+      ) : (
+        <SidebarMenuButton asChild isActive={active} className="h-auto flex-col items-start gap-0 py-1.5">
+          <Link href={`/sessions/${session.id}`}>
+            <span className="w-full truncate">{displayTitle(session)}</span>
+            <span className="w-full truncate text-muted-foreground text-xs">{session.brandName}</span>
+          </Link>
+        </SidebarMenuButton>
+      )}
+      {!renaming ? (
+        <DropdownMenu>
+          <DropdownMenuTrigger asChild>
+            <SidebarMenuAction showOnHover aria-label={`Options for ${displayTitle(session)}`}>
+              <MoreHorizontalIcon />
+            </SidebarMenuAction>
+          </DropdownMenuTrigger>
+          <DropdownMenuContent side="right" align="start" className="w-36">
+            <DropdownMenuItem onSelect={() => setRenaming(true)}>
+              <PencilIcon /> Rename
+            </DropdownMenuItem>
+            <DropdownMenuItem variant="destructive" onSelect={() => setConfirming(true)}>
+              <Trash2Icon /> Delete
+            </DropdownMenuItem>
+          </DropdownMenuContent>
+        </DropdownMenu>
+      ) : null}
+      {error ? (
+        <p role="alert" className="px-2 text-destructive text-xs">
+          {error}
+        </p>
+      ) : null}
+      <Dialog open={confirming} onOpenChange={setConfirming}>
+        <DialogContent>
+          <DialogHeader>
+            <DialogTitle>Delete this chat?</DialogTitle>
+            <DialogDescription>
+              &ldquo;{displayTitle(session)}&rdquo; and its campaigns and ads will be deleted. {session.brandName}&apos;s brand kit and products stay.
+            </DialogDescription>
+          </DialogHeader>
+          <DialogFooter>
+            <Button variant="outline" onClick={() => setConfirming(false)} disabled={pending}>
+              Cancel
+            </Button>
+            <Button variant="destructive" onClick={remove} disabled={pending}>
+              Delete
+            </Button>
+          </DialogFooter>
+        </DialogContent>
+      </Dialog>
+    </SidebarMenuItem>
+  );
+}

@@ -8,7 +8,7 @@ import type { WorkspaceBrand } from "./workspace";
 export function Board({ brand, productCount }: { brand: WorkspaceBrand; productCount: number }) {
   const host = new URL(brand.storeUrl).hostname;
   return (
-    <section aria-label="Board" className="flex min-h-0 flex-col gap-6 overflow-y-auto p-6">
+    <section aria-label="Board" className="flex min-h-0 flex-1 flex-col gap-6 overflow-y-auto p-6">
       <div className="flex flex-col gap-1">
         <h1 className="font-semibold text-xl">{brand.name ?? host}</h1>
         <p className="text-sm text-muted-foreground">

@@ -3,27 +3,69 @@
 import { redirect } from "next/navigation";
 import { z } from "zod";
 import { AppError } from "@/lib/errors";
-import { startBrand } from "@/server/services/brand";
+import type { SessionView } from "@/lib/sessions";
+import { deleteSession, renameSession, startSession } from "@/server/services/chat";
 
 // Server actions: the API layer for button and form writes (Technical Design section 4).
 // Each validates its input with zod and calls one service.
 
-export type ActionState = { ok: false; message: string } | null;
+export type ActionState = { ok: false; message: string; value?: string } | null;
+export type ActionResult<T> = { ok: true; data: T } | { ok: false; message: string };
+
+function failure(name: string, error: unknown): { ok: false; message: string } {
+  if (error instanceof AppError) return { ok: false, message: error.message };
+  console.error(`[${name}]`, error);
+  return { ok: false, message: "Something went wrong on our side. Try again." };
+}
 
 const StoreUrlInput = z.string().trim().min(1, "Paste your store URL, e.g. loopycases.com").max(300);
+const Id = z.string().uuid();
 
-/** Home page form: open the brand for a store URL, creating it if it's new. */
-export async function startBrandAction(_previous: ActionState, formData: FormData): Promise<ActionState> {
-  const input = StoreUrlInput.safeParse(formData.get("url"));
-  if (!input.success) return { ok: false, message: input.error.issues[0].message };
-
-  let brandId: string;
+/**
+ * The new-chat screen: a store URL (new or known) or one of the user's stores, then a new session.
+ * `value` brings the typed URL back with an error, because React resets the form after an action.
+ */
+export async function startSessionAction(_previous: ActionState, formData: FormData): Promise<ActionState> {
+  const brandId = formData.get("brandId");
+  const raw = typeof formData.get("url") === "string" ? String(formData.get("url")) : "";
+  let sessionId: string;
   try {
-    brandId = (await startBrand(input.data)).brand.id;
+    if (typeof brandId === "string" && brandId) {
+      const id = Id.safeParse(brandId);
+      if (!id.success) return { ok: false, message: "Unknown store" };
+      sessionId = (await startSession({ brandId: id.data })).session.id;
+    } else {
+      const input = StoreUrlInput.safeParse(raw);
+      if (!input.success) return { ok: false, message: input.error.issues[0].message, value: raw };
+      sessionId = (await startSession({ url: input.data })).session.id;
+    }
   } catch (error) {
-    if (error instanceof AppError) return { ok: false, message: error.message };
-    console.error("[startBrandAction]", error);
-    return { ok: false, message: "Something went wrong on our side. Try again." };
+    return { ...failure("startSessionAction", error), value: raw };
   }
-  redirect(`/brands/${brandId}`);
+  redirect(`/sessions/${sessionId}`);
+}
+
+/** Sidebar ⋯ → Rename. */
+export async function renameSessionAction(sessionId: string, title: string): Promise<ActionResult<SessionView>> {
+  const id = Id.safeParse(sessionId);
+  const value = z.string().trim().min(1, "Give the chat a name").max(80).safeParse(title);
+  if (!id.success) return { ok: false, message: "Unknown chat" };
+  if (!value.success) return { ok: false, message: value.error.issues[0].message };
+  try {
+    return { ok: true, data: await renameSession(id.data, value.data) };
+  } catch (error) {
+    return failure("renameSessionAction", error);
+  }
+}
+
+/** Sidebar ⋯ → Delete (after the confirmation dialog). */
+export async function deleteSessionAction(sessionId: string): Promise<ActionResult<null>> {
+  const id = Id.safeParse(sessionId);
+  if (!id.success) return { ok: false, message: "Unknown chat" };
+  try {
+    await deleteSession(id.data);
+    return { ok: true, data: null };
+  } catch (error) {
+    return failure("deleteSessionAction", error);
+  }
 }
