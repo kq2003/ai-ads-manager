@@ -15,6 +15,7 @@ import { productsRepo } from "@/server/repositories/products";
 import { campaignsRepo } from "@/server/repositories/campaigns";
 import { adsRepo } from "@/server/repositories/ads";
 import { storageClient } from "@/server/clients/storage";
+import { currentSession } from "@/server/services/chat";
 import { secretClient } from "./supabase";
 
 const db = secretClient() as unknown as Db;
@@ -52,7 +53,7 @@ async function setup(status = "ready") {
     })),
   );
   const products = await productsRepo(db).listByBrand(brand.id);
-  const campaign = await campaignsRepo(db).insertWithProducts({ brand_id: brand.id, name: "Holiday gifting", cta: "Shop now" }, products.map((p) => p.id));
+  const campaign = await campaignsRepo(db).insertWithProducts({ brand_id: brand.id, session_id: (await currentSession(brand.id, db)).id, name: "Holiday gifting", cta: "Shop now" }, products.map((p) => p.id));
   return { brand, campaign, products };
 }
 

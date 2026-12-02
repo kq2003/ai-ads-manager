@@ -3,6 +3,7 @@ import { NotFoundError, PreconditionError, ValidationError } from "@/lib/errors"
 import type { CampaignValues, CampaignView, GuideStrength } from "@/lib/campaign";
 import { brandsRepo } from "../repositories/brands";
 import { campaignsRepo, type CampaignRow } from "../repositories/campaigns";
+import { sessionsRepo } from "../repositories/sessions";
 import { productsRepo } from "../repositories/products";
 import { assetsRepo } from "../repositories/assets";
 import type { Db } from "../db";
@@ -25,12 +26,15 @@ function toView(row: CampaignRow, productIds: string[]): CampaignView {
 }
 
 /**
- * "Generate 4 ads" on the campaign card: a campaigns row plus one campaign_products row per product
- * (test 32). Refuses before the brand kit is confirmed, and products or a guide image from another brand.
+ * "Generate 4 ads" on the campaign card: a campaigns row in the session plus one campaign_products
+ * row per product (test 32). Refuses before the brand kit is confirmed, and a session, products or a
+ * guide image from another brand.
  */
-export async function saveCampaign(brandId: string, values: CampaignValues, db?: Db): Promise<CampaignView> {
+export async function saveCampaign(brandId: string, sessionId: string, values: CampaignValues, db?: Db): Promise<CampaignView> {
   const brand = await brandsRepo(db).getById(brandId);
   if (brand.research_status !== "ready") throw new PreconditionError("Confirm the brand kit before setting up a campaign");
+  const session = await sessionsRepo(db).getById(sessionId);
+  if (session.brand_id !== brandId) throw new PreconditionError("That chat belongs to another store");
   const productIds = [...new Set(values.productIds)];
   if (productIds.length < 1 || productIds.length > 6) throw new ValidationError("Pick 1 to 6 products");
   const products = await productsRepo(db).getByIds(productIds);
@@ -51,6 +55,7 @@ export async function saveCampaign(brandId: string, values: CampaignValues, db?:
   const row = await campaignsRepo(db).insertWithProducts(
     {
       brand_id: brandId,
+      session_id: sessionId,
       name: values.name,
       goal: values.goal,
       offer: values.offer,

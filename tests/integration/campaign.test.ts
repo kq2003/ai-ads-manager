@@ -10,6 +10,7 @@ import { uploadAsset } from "@/server/services/brand";
 import { brandsRepo } from "@/server/repositories/brands";
 import { productsRepo } from "@/server/repositories/products";
 import { campaignsRepo } from "@/server/repositories/campaigns";
+import { currentSession } from "@/server/services/chat";
 import { secretClient } from "./supabase";
 
 const db = secretClient() as unknown as Db;
@@ -56,7 +57,7 @@ const input = (productIds: string[], overrides: Partial<CampaignInputType> = {})
 describe("saveCampaign (32)", () => {
   it("creates the campaign with one campaign_products row per product; an empty offer is stored as null", async () => {
     const { brand, productIds } = await brandWithProducts();
-    const campaign = await saveCampaign(brand.id, input(productIds.slice(0, 3)), db);
+    const campaign = await saveCampaign(brand.id, (await currentSession(brand.id, db)).id, input(productIds.slice(0, 3)), db);
     expect(campaign.offer).toBeNull();
     expect((await campaignsRepo(db).productIds(campaign.id)).sort()).toEqual(productIds.slice(0, 3).sort());
     expect((await listCampaigns(brand.id, db)).map((c) => c.id)).toEqual([campaign.id]);
@@ -71,24 +72,24 @@ describe("saveCampaign (32)", () => {
   it("refuses more than 6 products in the service too", async () => {
     const { brand, productIds } = await brandWithProducts();
     const values = { ...input(productIds.slice(0, 1)), productIds: productIds.slice(0, 7) };
-    await expect(saveCampaign(brand.id, values, db)).rejects.toBeInstanceOf(ValidationError);
+    await expect(saveCampaign(brand.id, (await currentSession(brand.id, db)).id, values, db)).rejects.toBeInstanceOf(ValidationError);
   });
 
   it("refuses before the brand kit is confirmed", async () => {
     const { brand, productIds } = await brandWithProducts("needs_confirmation");
-    await expect(saveCampaign(brand.id, input(productIds.slice(0, 2)), db)).rejects.toBeInstanceOf(PreconditionError);
+    await expect(saveCampaign(brand.id, (await currentSession(brand.id, db)).id, input(productIds.slice(0, 2)), db)).rejects.toBeInstanceOf(PreconditionError);
   });
 
   it("refuses another brand's products", async () => {
     const [mine, other] = await Promise.all([brandWithProducts(), brandWithProducts()]);
-    await expect(saveCampaign(mine.brand.id, input([mine.productIds[0], other.productIds[0]]), db)).rejects.toThrow(/catalog/);
+    await expect(saveCampaign(mine.brand.id, (await currentSession(mine.brand.id, db)).id, input([mine.productIds[0], other.productIds[0]]), db)).rejects.toThrow(/catalog/);
   });
 
   it("keeps a guide image with its strength (balanced when none given)", async () => {
     const { brand, productIds } = await brandWithProducts();
     const png = Buffer.from("iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mP8z8BQDwAEhQGAhKmMIQAAAABJRU5ErkJggg==", "base64");
     const guide = await uploadAsset(brand.id, "guide_image", { name: "mood.png", type: "image/png", bytes: png }, db);
-    const campaign = await saveCampaign(brand.id, input(productIds.slice(0, 1), { guideAssetId: guide.id }), db);
+    const campaign = await saveCampaign(brand.id, (await currentSession(brand.id, db)).id, input(productIds.slice(0, 1), { guideAssetId: guide.id }), db);
     expect(campaign.hasGuideImage).toBe(true);
     expect(campaign.guideStrength).toBe("balanced");
   });

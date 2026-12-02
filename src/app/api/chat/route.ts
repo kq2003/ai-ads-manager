@@ -14,7 +14,7 @@ import { AppError, httpStatusFor } from "@/lib/errors";
 import { mergeIncoming, responseMessageId } from "@/lib/chat";
 import { TEXT_MODEL } from "@/server/clients/gateway";
 import { getBrand } from "@/server/services/brand";
-import { checkIncoming, loadHistory, saveMessages } from "@/server/services/chat";
+import { checkIncoming, currentSession, loadHistory, saveMessages } from "@/server/services/chat";
 import { buildTools, type VariantEmitter } from "@/server/agent/tools";
 import { systemPrompt } from "@/server/agent/prompts";
 
@@ -43,11 +43,13 @@ export async function POST(request: Request) {
     // generateAds reports each variant as a data-variant part; connected to the writer in execute.
     const stream: VariantEmitter = { emit: () => {} };
     const tools = buildTools({ brandId, stream });
-    const history = await loadHistory(brandId);
-    await checkIncoming(brandId, incoming, history);
+    // Until the sidebar picks a session (gap PR D), the brand's chat is its latest session.
+    const session = await currentSession(brandId);
+    const history = await loadHistory(session.id);
+    await checkIncoming(session.id, incoming, history);
     // After a stop card, the incoming assistant message replaces its stored copy (R5 #7).
     const messages = await validateUIMessages({ messages: mergeIncoming(history, incoming), tools });
-    await saveMessages(brandId, [incoming]);
+    await saveMessages(session.id, [incoming]);
 
     const response = createUIMessageStream({
       originalMessages: messages,
@@ -68,7 +70,7 @@ export async function POST(request: Request) {
         writer.merge(toUIMessageStream({ stream: result.stream, sendStart: false }));
       },
       onEnd: async ({ responseMessage }) => {
-        await saveMessages(brandId, [responseMessage]);
+        await saveMessages(session.id, [responseMessage]);
       },
       onError: (error) => {
         console.error("[chat]", error);

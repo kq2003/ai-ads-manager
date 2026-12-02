@@ -7,7 +7,7 @@ import { BrandKitInput as BrandKitInputSchema, UPLOAD_KINDS, type AssetView, typ
 import { saveBrandKit, startBrand, uploadAsset } from "@/server/services/brand";
 import { CampaignInput as CampaignInputSchema, type CampaignInput, type CampaignView } from "@/lib/campaign";
 import { saveCampaign } from "@/server/services/campaign";
-import { recordToolOutput } from "@/server/services/chat";
+import { currentSession, recordToolOutput } from "@/server/services/chat";
 import { productViews } from "@/server/services/research";
 import { REVIEW_STATUSES, VariantTextInput, type ReviewStatus, type VariantView } from "@/lib/ads";
 import { editVariantText } from "@/server/services/generation";
@@ -65,7 +65,7 @@ export async function saveBrandKitAction(brandId: string, toolCallId: string, in
   if (!values.success) return { ok: false, message: firstIssue(values.error) };
   try {
     const kit = await saveBrandKit(id.data, values.data);
-    await recordToolOutput(id.data, call.data, { confirmed: true });
+    await recordToolOutput((await currentSession(id.data)).id, call.data, { confirmed: true });
     return { ok: true, data: kit };
   } catch (error) {
     return failure("saveBrandKitAction", error);
@@ -99,8 +99,10 @@ export async function saveCampaignAction(brandId: string, toolCallId: string, in
   if (!id.success || !call.success) return { ok: false, message: "Unknown brand" };
   if (!values.success) return { ok: false, message: firstIssue(values.error) };
   let campaign: CampaignView;
+  let sessionId: string;
   try {
-    campaign = await saveCampaign(id.data, values.data);
+    sessionId = (await currentSession(id.data)).id;
+    campaign = await saveCampaign(id.data, sessionId, values.data);
   } catch (error) {
     return failure("saveCampaignAction", error);
   }
@@ -109,7 +111,7 @@ export async function saveCampaignAction(brandId: string, toolCallId: string, in
   // and save a second campaign (review finding F5); the browser still sends the result to the agent.
   try {
     const products = await productTitles(id.data, campaign.productIds);
-    await recordToolOutput(id.data, call.data, { confirmed: true, campaignId: campaign.id, productTitles: products });
+    await recordToolOutput(sessionId, call.data, { confirmed: true, campaignId: campaign.id, productTitles: products });
   } catch (error) {
     console.error("[saveCampaignAction] recording the card's result failed", error);
   }

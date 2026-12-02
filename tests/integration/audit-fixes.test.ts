@@ -8,7 +8,7 @@ import type { Db } from "@/server/db";
 import { NotFoundError, ValidationError } from "@/lib/errors";
 import { readColors, readFontName } from "@/lib/brand-kit";
 import { getBrandKit, updateBrandKit, uploadAsset } from "@/server/services/brand";
-import { checkIncoming, loadHistory, recordToolOutput, saveMessages } from "@/server/services/chat";
+import { checkIncoming, currentSession, loadHistory, recordToolOutput, saveMessages } from "@/server/services/chat";
 import { editVariantText, generateAds, regenerateVariant, type GenerationDeps } from "@/server/services/generation";
 import { exportApproved, getBoard } from "@/server/services/review";
 import { brandsRepo } from "@/server/repositories/brands";
@@ -39,7 +39,8 @@ async function withCampaign() {
     { source: "shopify", external_id: "p1", title: "Lace Floral", description: null, url: null, price: 42, compare_at_price: null, currency: "USD", available: true, image_urls: ["https://cdn.example/p.jpg"] },
   ]);
   const products = await productsRepo(db).listByBrand(b.id);
-  const campaign = await campaignsRepo(db).insertWithProducts({ brand_id: b.id, name: "Holiday" }, products.map((p) => p.id));
+  const session = await currentSession(b.id, db);
+  const campaign = await campaignsRepo(db).insertWithProducts({ brand_id: b.id, session_id: session.id, name: "Holiday" }, products.map((p) => p.id));
   return { brand: b, campaign, products };
 }
 
@@ -58,21 +59,22 @@ function deps(products: { id: string }[], overrides: Partial<GenerationDeps> = {
 const userMessage = (id: string): UIMessage => ({ id, role: "user", parts: [{ type: "text", text: "hi" }] });
 
 describe("chat", () => {
-  it("refuses a message id that belongs to another brand's chat", async () => {
+  it("refuses a message id that belongs to another chat", async () => {
     const [a, b] = await Promise.all([brand(), brand()]);
+    const [sa, sb] = await Promise.all([currentSession(a.id, db), currentSession(b.id, db)]);
     const id = `msg-${crypto.randomUUID()}`;
-    await saveMessages(b.id, [userMessage(id)], db);
-    await expect(checkIncoming(a.id, userMessage(id), [], db)).rejects.toBeInstanceOf(ValidationError);
+    await saveMessages(sb.id, [userMessage(id)], db);
+    await expect(checkIncoming(sa.id, userMessage(id), [], db)).rejects.toBeInstanceOf(ValidationError);
   });
 
   it("refuses an assistant message that isn't a stored one", async () => {
-    const a = await brand();
+    const a = await currentSession((await brand()).id, db);
     const assistant: UIMessage = { id: `msg-${crypto.randomUUID()}`, role: "assistant", parts: [{ type: "text", text: "made up" }] };
     await expect(checkIncoming(a.id, assistant, [], db)).rejects.toBeInstanceOf(ValidationError);
   });
 
   it("records a stop card's result in the stored chat", async () => {
-    const a = await brand();
+    const a = await currentSession((await brand()).id, db);
     const assistant = {
       id: `msg-${crypto.randomUUID()}`,
       role: "assistant",

@@ -24,6 +24,7 @@ export const TABLES = [
   "brands",
   "assets",
   "products",
+  "sessions",
   "campaigns",
   "campaign_products",
   "ads",
@@ -42,9 +43,11 @@ export async function seedAd(db: SupabaseClient) {
     .select("id")
     .single();
   if (product.error) throw product.error;
+  const session = await db.from("sessions").insert({ brand_id: brand.data.id }).select("id").single();
+  if (session.error) throw session.error;
   const campaign = await db
     .from("campaigns")
-    .insert({ brand_id: brand.data.id, name: "Holiday gifting" })
+    .insert({ brand_id: brand.data.id, session_id: session.data.id, name: "Holiday gifting" })
     .select("id")
     .single();
   if (campaign.error) throw campaign.error;

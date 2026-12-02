@@ -286,6 +286,7 @@ export type Database = {
           id: string
           name: string
           offer: string | null
+          session_id: string
           style_template: string
           updated_at: string
         }
@@ -300,6 +301,7 @@ export type Database = {
           id?: string
           name: string
           offer?: string | null
+          session_id: string
           style_template?: string
           updated_at?: string
         }
@@ -313,6 +315,7 @@ export type Database = {
           id?: string
           name?: string
           offer?: string | null
+          session_id?: string
           style_template?: string
           updated_at?: string
         }
@@ -331,37 +334,44 @@ export type Database = {
             referencedRelation: "assets"
             referencedColumns: ["id"]
           },
+          {
+            foreignKeyName: "campaigns_session_brand_fkey"
+            columns: ["session_id", "brand_id"]
+            isOneToOne: false
+            referencedRelation: "sessions"
+            referencedColumns: ["id", "brand_id"]
+          },
         ]
       }
       chat_messages: {
         Row: {
-          brand_id: string
           created_at: string
           id: string
           message: NonNullable<Json>
+          session_id: string
           updated_at: string
         }
         ComputedFields: never
         Insert: {
-          brand_id: string
           created_at?: string
           id: string
           message: NonNullable<Json>
+          session_id: string
           updated_at?: string
         }
         Update: {
-          brand_id?: string
           created_at?: string
           id?: string
           message?: NonNullable<Json>
+          session_id?: string
           updated_at?: string
         }
         Relationships: [
           {
-            foreignKeyName: "chat_messages_brand_id_fkey"
-            columns: ["brand_id"]
+            foreignKeyName: "chat_messages_session_id_fkey"
+            columns: ["session_id"]
             isOneToOne: false
-            referencedRelation: "brands"
+            referencedRelation: "sessions"
             referencedColumns: ["id"]
           },
         ]
@@ -422,6 +432,42 @@ export type Database = {
         Relationships: [
           {
             foreignKeyName: "products_brand_id_fkey"
+            columns: ["brand_id"]
+            isOneToOne: false
+            referencedRelation: "brands"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      sessions: {
+        Row: {
+          brand_id: string
+          created_at: string
+          id: string
+          title: string | null
+          title_set_by: string | null
+          updated_at: string
+        }
+        ComputedFields: never
+        Insert: {
+          brand_id: string
+          created_at?: string
+          id?: string
+          title?: string | null
+          title_set_by?: string | null
+          updated_at?: string
+        }
+        Update: {
+          brand_id?: string
+          created_at?: string
+          id?: string
+          title?: string | null
+          title_set_by?: string | null
+          updated_at?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "sessions_brand_id_fkey"
             columns: ["brand_id"]
             isOneToOne: false
             referencedRelation: "brands"

@@ -6,7 +6,7 @@ import { NotFoundError } from "@/lib/errors";
 import { dehydrate, HydrationBoundary, QueryClient } from "@tanstack/react-query";
 import { brandKitCache } from "@/lib/brand-kit";
 import { getBrandKit } from "@/server/services/brand";
-import { loadHistory } from "@/server/services/chat";
+import { currentSession, loadHistory } from "@/server/services/chat";
 import { Workspace } from "@/components/workspace/workspace";
 
 // Brand workspace (Product & UX Design, walkthrough steps 2–8): chat on the left, board on the right.
@@ -37,7 +37,7 @@ async function BrandWorkspace({ params }: { params: PageProps<"/brands/[id]">["p
     if (error instanceof NotFoundError) notFound();
     throw error;
   }
-  const history = await loadHistory(id);
+  const history = await loadHistory((await currentSession(id)).id);
   // First paint: the brand kit goes into the browser's query cache, so useBrandKit doesn't refetch
   // on load (Technical Design section 6, HydrationBoundary).
   const queryClient = new QueryClient();

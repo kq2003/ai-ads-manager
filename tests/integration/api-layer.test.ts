@@ -9,7 +9,8 @@ import { campaignsRepo } from "@/server/repositories/campaigns";
 import { secretClient } from "./supabase";
 
 // Saving the card's result into the chat fails, as on a transient database error.
-vi.mock("@/server/services/chat", () => ({
+vi.mock("@/server/services/chat", async (importOriginal) => ({
+  ...(await importOriginal<typeof import("@/server/services/chat")>()),
   recordToolOutput: async () => {
     throw new Error("Database error: connection reset");
   },
