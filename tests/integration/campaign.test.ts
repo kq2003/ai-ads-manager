@@ -57,10 +57,11 @@ const input = (productIds: string[], overrides: Partial<CampaignInputType> = {})
 describe("saveCampaign (32)", () => {
   it("creates the campaign with one campaign_products row per product; an empty offer is stored as null", async () => {
     const { brand, productIds } = await brandWithProducts();
-    const campaign = await saveCampaign(brand.id, (await currentSession(brand.id, db)).id, input(productIds.slice(0, 3)), db);
+    const session = await currentSession(brand.id, db);
+    const campaign = await saveCampaign(brand.id, session.id, input(productIds.slice(0, 3)), db);
     expect(campaign.offer).toBeNull();
     expect((await campaignsRepo(db).productIds(campaign.id)).sort()).toEqual(productIds.slice(0, 3).sort());
-    expect((await listCampaigns(brand.id, db)).map((c) => c.id)).toEqual([campaign.id]);
+    expect((await listCampaigns(brand.id, session.id, db)).map((c) => c.id)).toEqual([campaign.id]);
   });
 
   it("refuses 0 or more than 6 products (zod at the API layer)", async () => {

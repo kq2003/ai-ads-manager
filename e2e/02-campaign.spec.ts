@@ -1,14 +1,12 @@
 // End-to-end: the campaign card (Product & UX Design, step 4; Technical Design section 9, PR 6).
 // Runs after 01-chat-home.spec.ts, which researched Loopy and confirmed its brand kit.
 import { expect, test, type Page } from "@playwright/test";
+import { openStore } from "./helpers";
 
 test.describe.configure({ mode: "serial" });
 
-async function openLoopy(page: Page) {
-  await page.goto("/");
-  await page.getByRole("link", { name: /loopy/i }).first().click();
-  await expect(page).toHaveURL(/\/brands\//);
-}
+// The newest Loopy session: the one 01-chat-home.spec.ts opened last, waiting on a campaign card.
+const openLoopy = (page: Page) => openStore(page, "https://loopycases.com");
 
 test("after the brand kit, the agent suggests a campaign; offer stays empty (32, UI)", async ({ page }) => {
   await openLoopy(page);
@@ -24,6 +22,8 @@ test("a product can be added from the catalog, and Generate 4 ads saves the camp
   await openLoopy(page);
   const card = page.getByRole("region", { name: "Campaign card" });
   const chips = card.getByRole("list", { name: "Campaign products" }).getByRole("listitem");
+  // The suggested products load after the card appears; count them only once they're there.
+  await expect(chips.first()).toBeVisible();
   const before = await chips.count();
   if (before < 6) {
     await card.getByRole("button", { name: "Add from catalog" }).click();

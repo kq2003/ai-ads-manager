@@ -3,7 +3,7 @@
 import { useQuery } from "@tanstack/react-query";
 import { campaignsCache } from "@/lib/campaign";
 
-/** The brand's campaigns, newest first (GET /api/brands/[id]/campaigns). */
-export function useCampaigns(brandId: string) {
-  return useQuery(campaignsCache.options(brandId));
+/** This session's campaigns, newest first (GET /api/brands/[id]/campaigns?session=). */
+export function useCampaigns(brandId: string, sessionId: string) {
+  return useQuery(campaignsCache.options(brandId, sessionId));
 }

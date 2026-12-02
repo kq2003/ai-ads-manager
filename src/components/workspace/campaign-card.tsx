@@ -22,11 +22,13 @@ const MAX_PRODUCTS = 6;
 
 export function CampaignCard({
   brandId,
+  sessionId,
   toolCallId,
   suggestion,
   onConfirmed,
 }: {
   brandId: string;
+  sessionId: string;
   toolCallId: string;
   suggestion: CampaignSuggestion;
   onConfirmed: (campaignId: string, productTitles: string[]) => void;
@@ -36,7 +38,7 @@ export function CampaignCard({
   // If the suggested products can't be loaded, open the card empty rather than spin forever: the
   // chat stays locked while a card waits, so the user must always get a way forward.
   if (suggestedIds.length > 0 && isPending && !isError) return <div className="h-64 animate-pulse rounded-xl border bg-muted/40" />;
-  return <CampaignForm brandId={brandId} toolCallId={toolCallId} suggestion={suggestion} initialProducts={suggested ?? []} onConfirmed={onConfirmed} />;
+  return <CampaignForm brandId={brandId} sessionId={sessionId} toolCallId={toolCallId} suggestion={suggestion} initialProducts={suggested ?? []} onConfirmed={onConfirmed} />;
 }
 
 /** Waits until typing pauses before searching (one request, not one per keystroke). */
@@ -51,12 +53,14 @@ export function useDebounced<T>(value: T, ms = 250): T {
 
 function CampaignForm({
   brandId,
+  sessionId,
   toolCallId,
   suggestion,
   initialProducts,
   onConfirmed,
 }: {
   brandId: string;
+  sessionId: string;
   toolCallId: string;
   suggestion: CampaignSuggestion;
   initialProducts: ProductView[];
@@ -78,7 +82,7 @@ function CampaignForm({
   const save = () =>
     startSaving(async () => {
       setError(null);
-      const result = await saveCampaignAction(brandId, toolCallId, {
+      const result = await saveCampaignAction(brandId, sessionId, toolCallId, {
         name,
         goal,
         offer,
@@ -89,7 +93,7 @@ function CampaignForm({
         guideStrength: guide ? strength : null,
       }).catch(() => ({ ok: false as const, message: "Couldn't save. Check your connection and try again." }));
       if (!result.ok) return setError(result.message);
-      await queryClient.invalidateQueries({ queryKey: campaignsCache.key(brandId) });
+      await queryClient.invalidateQueries({ queryKey: campaignsCache.key(sessionId) });
       onConfirmed(result.data.id, products.map((p) => p.title));
     });
 

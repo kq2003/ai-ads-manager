@@ -45,6 +45,10 @@ export function campaignsRepo(db: Db = serverDb()) {
       return row;
     },
 
+    async listBySession(sessionId: string): Promise<CampaignRow[]> {
+      return unwrap(await db.from("campaigns").select("*").eq("session_id", sessionId).order("created_at", { ascending: false }));
+    },
+
     async listByBrand(brandId: string): Promise<CampaignRow[]> {
       return unwrap(await db.from("campaigns").select("*").eq("brand_id", brandId).order("created_at", { ascending: false }));
     },

@@ -75,12 +75,12 @@ export const productsCache = {
 };
 
 export const campaignsCache = {
-  key: (brandId: string) => ["campaigns", brandId] as const,
-  options: (brandId: string) =>
+  key: (sessionId: string) => ["campaigns", sessionId] as const,
+  options: (brandId: string, sessionId: string) =>
     ({
-      queryKey: campaignsCache.key(brandId),
+      queryKey: campaignsCache.key(sessionId),
       queryFn: async (): Promise<CampaignView[]> => {
-        const res = await fetch(`/api/brands/${brandId}/campaigns`);
+        const res = await fetch(`/api/brands/${brandId}/campaigns?session=${sessionId}`);
         if (!res.ok) throw new Error("Couldn't load campaigns");
         return res.json();
       },

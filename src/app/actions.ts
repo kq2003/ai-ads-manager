@@ -4,10 +4,10 @@ import { redirect } from "next/navigation";
 import { z } from "zod";
 import { AppError } from "@/lib/errors";
 import { BrandKitInput as BrandKitInputSchema, UPLOAD_KINDS, type AssetView, type BrandKit, type BrandKitInput } from "@/lib/brand-kit";
-import { saveBrandKit, startBrand, uploadAsset } from "@/server/services/brand";
+import { saveBrandKit, uploadAsset } from "@/server/services/brand";
 import { CampaignInput as CampaignInputSchema, type CampaignInput, type CampaignView } from "@/lib/campaign";
 import { saveCampaign } from "@/server/services/campaign";
-import { currentSession, recordToolOutput } from "@/server/services/chat";
+import { recordToolOutput, sessionOfBrand, startSession } from "@/server/services/chat";
 import { productViews } from "@/server/services/research";
 import { REVIEW_STATUSES, VariantTextInput, type ReviewStatus, type VariantView } from "@/lib/ads";
 import { editVariantText } from "@/server/services/generation";
@@ -20,22 +20,31 @@ export type ActionState = { ok: false; message: string; value?: string } | null;
 
 const StoreUrlInput = z.string().trim().min(1, "Paste your store URL, e.g. loopycases.com").max(300);
 
-/** Home page form: open the brand for a store URL, creating it if it's new. */
-export async function startBrandAction(_previous: ActionState, formData: FormData): Promise<ActionState> {
+/**
+ * New-chat screen: a store URL (new or known) or one of the user's stores (a chip, `brandId`), then a
+ * new session. A known store's research and brand kit are reused (Kai, 12-02).
+ */
+export async function startSessionAction(_previous: ActionState, formData: FormData): Promise<ActionState> {
+  const brandId = formData.get("brandId");
   const raw = typeof formData.get("url") === "string" ? String(formData.get("url")) : "";
-  const input = StoreUrlInput.safeParse(raw);
-  // value: React resets the form after an action, so the typed URL comes back with the error.
-  if (!input.success) return { ok: false, message: input.error.issues[0].message, value: raw };
-
-  let brandId: string;
+  let sessionId: string;
   try {
-    brandId = (await startBrand(input.data)).brand.id;
+    if (typeof brandId === "string" && brandId) {
+      const id = BrandId.safeParse(brandId);
+      if (!id.success) return { ok: false, message: "Unknown store" };
+      sessionId = (await startSession({ brandId: id.data })).session.id;
+    } else {
+      const input = StoreUrlInput.safeParse(raw);
+      // value: React resets the form after an action, so the typed URL comes back with the error.
+      if (!input.success) return { ok: false, message: input.error.issues[0].message, value: raw };
+      sessionId = (await startSession({ url: input.data })).session.id;
+    }
   } catch (error) {
     if (error instanceof AppError) return { ok: false, message: error.message, value: raw };
-    console.error("[startBrandAction]", error);
+    console.error("[startSessionAction]", error);
     return { ok: false, message: "Something went wrong on our side. Try again.", value: raw };
   }
-  redirect(`/brands/${brandId}`);
+  redirect(`/sessions/${sessionId}`);
 }
 
 export type ActionResult<T> = { ok: true; data: T } | { ok: false; message: string };
@@ -47,6 +56,7 @@ function failure(name: string, error: unknown): { ok: false; message: string } {
 }
 
 const BrandId = z.string().uuid();
+const SessionId = z.string().uuid();
 
 function firstIssue(error: z.ZodError): string {
   const issue = error.issues[0];
@@ -57,15 +67,17 @@ function firstIssue(error: z.ZodError): string {
 const ToolCallId = z.string().min(1).max(200);
 
 /** "Looks right" on the brand kit card. Also records the card's result in the stored chat. */
-export async function saveBrandKitAction(brandId: string, toolCallId: string, input: BrandKitInput): Promise<ActionResult<BrandKit>> {
+export async function saveBrandKitAction(brandId: string, sessionId: string, toolCallId: string, input: BrandKitInput): Promise<ActionResult<BrandKit>> {
   const id = BrandId.safeParse(brandId);
+  const session = SessionId.safeParse(sessionId);
   const call = ToolCallId.safeParse(toolCallId);
   const values = BrandKitInputSchema.safeParse(input);
-  if (!id.success || !call.success) return { ok: false, message: "Unknown brand" };
+  if (!id.success || !session.success || !call.success) return { ok: false, message: "Unknown brand" };
   if (!values.success) return { ok: false, message: firstIssue(values.error) };
   try {
+    await sessionOfBrand(session.data, id.data);
     const kit = await saveBrandKit(id.data, values.data);
-    await recordToolOutput((await currentSession(id.data)).id, call.data, { confirmed: true });
+    await recordToolOutput(session.data, call.data, { confirmed: true });
     return { ok: true, data: kit };
   } catch (error) {
     return failure("saveBrandKitAction", error);
@@ -92,17 +104,16 @@ export async function uploadAssetAction(formData: FormData): Promise<ActionResul
 }
 
 /** "Generate 4 ads" on the campaign card. */
-export async function saveCampaignAction(brandId: string, toolCallId: string, input: CampaignInput): Promise<ActionResult<CampaignView>> {
+export async function saveCampaignAction(brandId: string, sessionId: string, toolCallId: string, input: CampaignInput): Promise<ActionResult<CampaignView>> {
   const id = BrandId.safeParse(brandId);
+  const session = SessionId.safeParse(sessionId);
   const call = ToolCallId.safeParse(toolCallId);
   const values = CampaignInputSchema.safeParse(input);
-  if (!id.success || !call.success) return { ok: false, message: "Unknown brand" };
+  if (!id.success || !session.success || !call.success) return { ok: false, message: "Unknown brand" };
   if (!values.success) return { ok: false, message: firstIssue(values.error) };
   let campaign: CampaignView;
-  let sessionId: string;
   try {
-    sessionId = (await currentSession(id.data)).id;
-    campaign = await saveCampaign(id.data, sessionId, values.data);
+    campaign = await saveCampaign(id.data, session.data, values.data);
   } catch (error) {
     return failure("saveCampaignAction", error);
   }
@@ -111,7 +122,7 @@ export async function saveCampaignAction(brandId: string, toolCallId: string, in
   // and save a second campaign (review finding F5); the browser still sends the result to the agent.
   try {
     const products = await productTitles(id.data, campaign.productIds);
-    await recordToolOutput(sessionId, call.data, { confirmed: true, campaignId: campaign.id, productTitles: products });
+    await recordToolOutput(session.data, call.data, { confirmed: true, campaignId: campaign.id, productTitles: products });
   } catch (error) {
     console.error("[saveCampaignAction] recording the card's result failed", error);
   }
