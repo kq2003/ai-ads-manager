@@ -5,6 +5,7 @@ import { NotFoundError, RateLimitError, ValidationError } from "@/lib/errors";
 import { normalizeStoreUrl } from "@/lib/url";
 import {
   BrandFonts,
+  readColors,
   FONT_EXTENSIONS,
   UPLOAD_TYPES,
   type AssetView,
@@ -61,13 +62,6 @@ export async function getBrand(id: string, db?: Db): Promise<BrandRow> {
 
 function fileName(asset: AssetRow): string | null {
   return asset.storage_path.split("/").at(-1) ?? null;
-}
-
-/** Research saves Firecrawl's colors ({ hex, role }); saveBrandKit saves plain hex strings. Read both. */
-export function readColors(value: unknown): string[] {
-  if (!Array.isArray(value)) return [];
-  const hexes = value.map((c) => (typeof c === "string" ? c : c && typeof c === "object" && "hex" in c ? String(c.hex) : null));
-  return [...new Set(hexes.filter((h): h is string => !!h && /^#[0-9a-fA-F]{6}$/.test(h)).map((h) => h.toUpperCase()))];
 }
 
 function readFonts(value: unknown): BrandFonts {

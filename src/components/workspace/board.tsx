@@ -11,6 +11,7 @@ import { Input } from "@/components/ui/input";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import type { BrandKit } from "@/lib/brand-kit";
+import { AdsGrid } from "./ads-grid";
 
 // The board (Product & UX Design, steps 2–6): Ads, Brand kit and Products tabs. PR 5 fills the brand
 // kit and the campaign switcher with products; ads (PR 7) come next.
@@ -75,10 +76,14 @@ export function Board({
           <TabsTrigger value="brand-kit">Brand kit</TabsTrigger>
           <TabsTrigger value="products">Products ({kit.productCount})</TabsTrigger>
         </TabsList>
-        <TabsContent value="ads" className="flex flex-1">
-          <div className="flex flex-1 items-center justify-center rounded-xl border border-dashed p-10 text-center text-sm text-muted-foreground">
-            {selected ? `${selected.name} is saved. Its ads appear here as they're generated.` : "Your ads appear here once you confirm a campaign."}
-          </div>
+        <TabsContent value="ads" className="flex flex-1 items-start">
+          {campaignId ?? selected?.id ? (
+            <AdsGrid brandId={brandId} campaignId={(campaignId ?? selected?.id)!} />
+          ) : (
+            <div className="flex flex-1 items-center justify-center rounded-xl border border-dashed p-10 text-center text-sm text-muted-foreground">
+              Your ads appear here once you confirm a campaign.
+            </div>
+          )}
         </TabsContent>
         <TabsContent value="brand-kit">
           <BrandKitView kit={kit} />

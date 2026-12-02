@@ -39,6 +39,22 @@ test("a product can be added from the catalog, and Generate 4 ads saves the camp
   await expect(page).toHaveURL(/\?campaign=[0-9a-f-]{36}$/);
   const board = page.getByRole("region", { name: "Board" });
   await expect(board.getByRole("combobox", { name: "Campaign" })).toContainText("Holiday gifting");
+
+  // Generation (24, part): 4 tiles appear as generating, then fill in one by one with the image.
+  const tiles = board.getByRole("list", { name: "Ads" }).getByRole("listitem");
+  await expect(tiles).toHaveCount(4, { timeout: 90_000 });
+  await expect(board.locator('[data-status="generating"]')).toHaveCount(0, { timeout: 180_000 });
+  const drafts = board.locator('[data-status="draft"]');
+  expect(await drafts.count()).toBeGreaterThanOrEqual(3);
+  await expect(drafts.first().getByRole("img")).toBeVisible();
+  await expect(chat.getByText(/Made \d of 4 ads/)).toBeVisible({ timeout: 60_000 });
+});
+
+test("the finished ads are still there after a reload (24, part)", async ({ page }) => {
+  await openLoopy(page);
+  const board = page.getByRole("region", { name: "Board" });
+  await expect(board.getByRole("list", { name: "Ads" }).getByRole("listitem")).toHaveCount(4);
+  await expect(board.locator('[data-status="draft"]').first().getByRole("img")).toBeVisible();
 });
 
 test("the Products tab lists and searches the catalog", async ({ page }) => {

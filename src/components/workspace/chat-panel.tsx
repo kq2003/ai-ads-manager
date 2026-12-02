@@ -9,6 +9,7 @@ import { Message, MessageContent, MessageResponse } from "@/components/ai-elemen
 import { PromptInput, PromptInputBody, PromptInputFooter, PromptInputSubmit, PromptInputTextarea } from "@/components/ai-elements/prompt-input";
 import { brandKitCache } from "@/lib/brand-kit";
 import { campaignsCache } from "@/lib/campaign";
+import { applyVariant, boardCache, type BoardView, type VariantDataPart } from "@/lib/ads";
 import { ToolProgress } from "./tool-progress";
 import { BrandKitCard } from "./brand-kit-card";
 import { CampaignCard, type CampaignSuggestion } from "./campaign-card";
@@ -52,10 +53,17 @@ export function ChatPanel({
       prepareSendMessagesRequest: ({ messages }) => ({ body: { brandId: brand.id, message: messages.at(-1) } }),
     }),
     sendAutomaticallyWhen: lastAssistantMessageIsCompleteWithToolCalls,
+    // Tiles fill in one by one: each data-variant part goes straight into the board's cache.
+    onData: (part) => {
+      if (part.type !== "data-variant") return;
+      const data = (part as unknown as VariantDataPart).data;
+      queryClient.setQueryData<BoardView>(boardCache.key(brand.id, data.campaignId), (board) => applyVariant(board, data));
+    },
     // Research and updateBrandKit change the brand kit; re-read it once a response finishes.
     onFinish: () => {
       queryClient.invalidateQueries({ queryKey: brandKitCache.key(brand.id) });
       queryClient.invalidateQueries({ queryKey: campaignsCache.key(brand.id) });
+      queryClient.invalidateQueries({ queryKey: ["board", brand.id] });
     },
   });
 
@@ -117,9 +125,9 @@ export function ChatPanel({
                         key={index}
                         brandId={brand.id}
                         suggestion={call.input ?? {}}
-                        onConfirmed={(campaignId) => {
+                        onConfirmed={(campaignId, productTitles) => {
                           onCampaignConfirmed(campaignId);
-                          addToolOutput({ tool: "confirmCampaign", toolCallId: call.toolCallId, output: { confirmed: true, campaignId } });
+                          addToolOutput({ tool: "confirmCampaign", toolCallId: call.toolCallId, output: { confirmed: true, campaignId, productTitles } });
                         }}
                       />
                     );
