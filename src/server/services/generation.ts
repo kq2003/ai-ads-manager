@@ -198,12 +198,18 @@ export async function produceVariant(
  * the claim is a conditional update of generating_since on the row, which only one request can win
  * (gap PR F; replaces a per-process lock). A claim older than STUCK_AFTER_MS counts as abandoned.
  */
-async function claimed<T>(claim: () => Promise<boolean>, release: () => Promise<void>, busyMessage: string, run: () => Promise<T>): Promise<T> {
-  if (!(await claim())) throw new PreconditionError(busyMessage);
+async function claimed<T>(
+  claim: () => Promise<string | null>,
+  release: (token: string) => Promise<void>,
+  busyMessage: string,
+  run: () => Promise<T>,
+): Promise<T> {
+  const token = await claim();
+  if (!token) throw new PreconditionError(busyMessage);
   try {
     return await run();
   } finally {
-    await release().catch((error) => console.error("[generation] releasing the claim failed", error));
+    await release(token).catch((error) => console.error("[generation] releasing the claim failed", error));
   }
 }
 
@@ -241,7 +247,7 @@ export async function generateAds(brandId: string, campaignId: string, deps: Gen
   });
   return claimed(
     () => repo.claim(campaignId, STUCK_AFTER_MS),
-    () => repo.release(campaignId),
+    (token) => repo.release(campaignId, token),
     "Already generating these ads",
     () => runGenerateAds(brandId, campaignId, deps),
   );
@@ -344,7 +350,7 @@ function feedbackChain(variant: VariantRow, siblings: VariantRow[]): string[] {
 export type RegenerateOptions = { feedback?: string | null; guideAssetId?: string | null; guideStrength?: GuideStrength | null };
 
 /**
- * regenerateVariant (agent tool; also Retry): a new variant of the same ad from the previous one's
+ * regenerateVariant (agent tool): a new variant of the same ad from the previous one's
  * prompt plus the feedback, linked by parent_variant_id, with the feedback stored on it (test 19).
  */
 export async function regenerateVariant(
@@ -357,7 +363,7 @@ export async function regenerateVariant(
   const repo = adsRepo(deps.db);
   return claimed(
     () => repo.claim(ad.id, STUCK_AFTER_MS),
-    () => repo.release(ad.id),
+    (token) => repo.release(ad.id, token),
     "This ad is already generating",
     () => runRegenerate(brandId, variantId, options, deps),
   );
@@ -365,23 +371,28 @@ export async function regenerateVariant(
 
 /**
  * Retry on a failed tile (Kai, 12-02): runs the failed variant again in place, with its stored
- * prompt, headline and CTA (a failed variant has no image to keep), without the agent. Only a
- * failed variant (or one stuck past STUCK_AFTER_MS) can be retried.
+ * prompt, headline and CTA (a failed variant has no image to keep), without the agent. Only the
+ * ad's newest variant, and only if it failed (or is stuck past STUCK_AFTER_MS), can be retried.
  */
 export async function retryVariant(brandId: string, variantId: string, deps: GenerationDeps = defaultGenerationDeps): Promise<VariantView> {
-  const { variant, ad, campaign, brand } = await loadForVariant(brandId, variantId, deps.db);
-  const storage = storageClient(deps.db);
-  if (toVariantView(variant, campaign.id, storage.publicUrl).status !== "failed") {
-    throw new PreconditionError("Only an ad that didn't finish can be retried");
-  }
+  const { ad, campaign, brand } = await loadForVariant(brandId, variantId, deps.db);
+  if (brand.research_status !== "ready") throw new PreconditionError("Confirm the brand kit before generating ads");
   const [product] = await productsRepo(deps.db).getByIds([ad.product_id]);
   if (!product) throw new PreconditionError("This ad's product is no longer in the catalog");
+  const storage = storageClient(deps.db);
   const repo = adsRepo(deps.db);
   return claimed(
     () => repo.claim(ad.id, STUCK_AFTER_MS),
-    () => repo.release(ad.id),
+    (token) => repo.release(ad.id, token),
     "This ad is already generating",
     async () => {
+      // Checked inside the claim: another Retry may have finished this variant meanwhile.
+      const siblings = await variantsRepo(deps.db).listByAds([ad.id]);
+      const variant = siblings.find((v) => v.id === variantId)!;
+      if (siblings.at(-1)?.id !== variantId) throw new PreconditionError("Only the ad's newest version can be retried");
+      if (toVariantView(variant, campaign.id, storage.publicUrl).status !== "failed") {
+        throw new PreconditionError("Only an ad that didn't finish can be retried");
+      }
       await checkLimit(deps, 1);
       const kit = await loadRenderKit(brand, deps);
       const guide = await loadGuide(campaign, deps.db);
@@ -392,6 +403,13 @@ export async function retryVariant(brandId: string, variantId: string, deps: Gen
       return toVariantView(done, campaign.id, storage.publicUrl);
     },
   );
+}
+
+/** "Retry failed (n)": the retries run in parallel here, since the browser sends server actions one at a time. */
+export async function retryVariants(brandId: string, variantIds: string[], deps: GenerationDeps = defaultGenerationDeps): Promise<{ retried: number; errors: string[] }> {
+  const results = await Promise.allSettled(variantIds.map((id) => retryVariant(brandId, id, deps)));
+  const errors = results.flatMap((r) => (r.status === "rejected" ? [r.reason instanceof Error ? r.reason.message : "Retry failed"] : []));
+  return { retried: results.length - errors.length, errors };
 }
 
 async function runRegenerate(

@@ -131,7 +131,8 @@ export async function researchStore(brandId: string, deps: ResearchDeps = defaul
   const brand = await brands.getById(brandId);
   // One research per store at a time, across chats and server processes (gap PR F): a second chat
   // opened mid-research waits for the first instead of scraping the store again.
-  if (!(await brands.claim(brandId, RESEARCH_STUCK_AFTER_MS))) {
+  const token = await brands.claim(brandId, RESEARCH_STUCK_AFTER_MS);
+  if (!token) {
     throw new PreconditionError("This store is being researched in another chat; try again in a minute");
   }
   try {
@@ -143,7 +144,7 @@ export async function researchStore(brandId: string, deps: ResearchDeps = defaul
     await brands.update(brandId, { research_status: "failed" }).catch(() => undefined);
     throw error;
   } finally {
-    await brands.release(brandId).catch((error) => console.error("[research] releasing the claim failed", error));
+    await brands.release(brandId, token).catch((error) => console.error("[research] releasing the claim failed", error));
   }
 }
 

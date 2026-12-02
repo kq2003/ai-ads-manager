@@ -209,6 +209,30 @@ describe("generateAds", () => {
     await expect(retryVariant(brand.id, done.id, fakeDeps(products))).rejects.toBeInstanceOf(PreconditionError);
   });
 
+  it("a run that ends after its claim was taken over doesn't clear the new run's claim", async () => {
+    const { campaign } = await setup();
+    const repo = campaignsRepo(db);
+    const old = await repo.claim(campaign.id, 60_000);
+    expect(old).not.toBeNull();
+    await new Promise((r) => setTimeout(r, 5));
+    const taken = await repo.claim(campaign.id, 1); // the old claim counts as abandoned after 1 ms
+    expect(taken).not.toBeNull();
+    await repo.release(campaign.id, old!);
+    expect(await repo.claim(campaign.id, 60_000)).toBeNull(); // still held by the newer run
+    await repo.release(campaign.id, taken!);
+    expect(await repo.claim(campaign.id, 60_000)).not.toBeNull();
+  });
+
+  it("Retry refuses a failed version that isn't the ad's newest", async () => {
+    const { brand, campaign, products } = await setup();
+    await generateAds(brand.id, campaign.id, fakeDeps(products));
+    const [ad] = (await getBoard(brand.id, campaign.id, db)).ads;
+    const v1 = ad.variants[0];
+    await db.from("ad_variants").update({ status: "failed" }).eq("id", v1.id);
+    await regenerateVariant(brand.id, v1.id, { feedback: "brighter" }, fakeDeps(products));
+    await expect(retryVariant(brand.id, v1.id, fakeDeps(products))).rejects.toThrow(/newest/);
+  });
+
   it("the generation limit refuses before any model call (12, service)", async () => {
     const { brand, campaign, products } = await setup();
     let copyCalls = 0;

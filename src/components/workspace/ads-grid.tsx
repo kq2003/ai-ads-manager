@@ -3,7 +3,7 @@
 import { useState, useTransition } from "react";
 import { useQueryClient } from "@tanstack/react-query";
 import { AlertCircleIcon, RotateCwIcon } from "lucide-react";
-import { retryVariantAction } from "@/app/actions";
+import { retryVariantsAction } from "@/app/actions";
 import { boardCache, type AdView, type VariantView } from "@/lib/ads";
 import { useBoard } from "@/hooks/use-board";
 import { Badge } from "@/components/ui/badge";
@@ -22,6 +22,7 @@ export function latestVariant(ad: AdView): VariantView | undefined {
 
 export function AdsGrid({ brandId, campaignId, onOpen }: { brandId: string; campaignId: string; onOpen?: (adId: string) => void }) {
   const { data: board, isPending } = useBoard(brandId, campaignId);
+  const retries = useRetry(brandId, campaignId);
   if (isPending) return <div className="h-80 w-full animate-pulse rounded-xl bg-muted/40" />;
   const ads = board?.ads ?? [];
   if (ads.length === 0) {
@@ -32,19 +33,28 @@ export function AdsGrid({ brandId, campaignId, onOpen }: { brandId: string; camp
     );
   }
   const reviewable = ads.some((ad) => REVIEWABLE.includes(latestVariant(ad)?.status ?? ""));
-  const failed = ads.map((ad) => latestVariant(ad)).filter((v): v is VariantView => v?.status === "failed");
+  const failed = ads.map((ad) => latestVariant(ad)).filter((v): v is VariantView => v?.status === "failed" && !retries.retrying.has(v.id));
   return (
     <div className="@container flex w-full flex-col gap-3">
       {(reviewable && onOpen) || failed.length > 1 ? (
         <div className="flex min-h-8 items-center justify-between gap-2 text-muted-foreground text-xs">
           <span>{reviewable && onOpen ? "Click an ad to review it: approve, reject, or ask for changes." : ""}</span>
-          {failed.length > 1 ? <RetryAll brandId={brandId} campaignId={campaignId} variants={failed} /> : null}
+          {failed.length > 1 ? (
+            <Button type="button" size="sm" variant="outline" onClick={() => retries.retry(failed.map((v) => v.id))}>
+              <RotateCwIcon /> Retry failed ({failed.length})
+            </Button>
+          ) : null}
         </div>
+      ) : null}
+      {retries.error ? (
+        <p role="alert" className="text-destructive text-xs">
+          {retries.error}
+        </p>
       ) : null}
       {/* Columns follow the panel's width, not the window's: the panel can be dragged narrow. */}
       <ul aria-label="Ads" className="grid w-full grid-cols-2 gap-4 @2xl:grid-cols-4">
         {ads.map((ad, i) => (
-          <AdTile key={ad.id} brandId={brandId} campaignId={campaignId} ad={ad} position={i + 1} onOpen={onOpen} />
+          <AdTile key={ad.id} ad={ad} position={i + 1} onOpen={onOpen} retrying={retries.retrying} onRetry={(id) => retries.retry([id])} />
         ))}
       </ul>
     </div>
@@ -53,42 +63,49 @@ export function AdsGrid({ brandId, campaignId, onOpen }: { brandId: string; camp
 
 const REVIEWABLE = ["draft", "approved", "rejected"];
 
-/** Runs Retry for failed variants and refreshes the board when they're done. */
+/**
+ * Retry for failed variants, shared by the grid: one action retries them all in parallel (the
+ * browser sends server actions one at a time), and every tile being retried shows as generating.
+ */
 function useRetry(brandId: string, campaignId: string) {
   const queryClient = useQueryClient();
-  const [pending, startTransition] = useTransition();
+  const [retrying, setRetrying] = useState<Set<string>>(new Set());
   const [error, setError] = useState<string | null>(null);
-  const retry = (variantIds: string[]) =>
+  const [, startTransition] = useTransition();
+  const retry = (variantIds: string[]) => {
+    const ids = variantIds.filter((id) => !retrying.has(id));
+    if (ids.length === 0) return;
+    setError(null);
+    setRetrying((current) => new Set([...current, ...ids]));
     startTransition(async () => {
-      setError(null);
-      const results = await Promise.all(
-        variantIds.map((id) => retryVariantAction(brandId, id).catch(() => ({ ok: false as const, message: "Couldn't retry. Check your connection." }))),
-      );
-      const problem = results.find((r) => !r.ok);
-      if (problem && !problem.ok) setError(problem.message);
+      const result = await retryVariantsAction(brandId, ids).catch(() => ({ ok: false as const, message: "Couldn't retry. Check your connection." }));
+      if (!result.ok) setError(result.message);
+      else if (result.data.errors.length) setError(result.data.errors[0]);
       await queryClient.invalidateQueries({ queryKey: boardCache.key(brandId, campaignId) });
+      setRetrying((current) => new Set([...current].filter((id) => !ids.includes(id))));
     });
-  return { retry, pending, error };
+  };
+  return { retry, retrying, error };
 }
 
-function RetryAll({ brandId, campaignId, variants }: { brandId: string; campaignId: string; variants: VariantView[] }) {
-  const { retry, pending, error } = useRetry(brandId, campaignId);
-  return (
-    <span className="flex items-center gap-2">
-      {error ? <span role="alert" className="text-destructive">{error}</span> : null}
-      <Button type="button" size="sm" variant="outline" disabled={pending} onClick={() => retry(variants.map((v) => v.id))}>
-        <RotateCwIcon className={pending ? "animate-spin" : ""} /> Retry failed ({variants.length})
-      </Button>
-    </span>
-  );
-}
-
-function AdTile({ brandId, campaignId, ad, position, onOpen }: { brandId: string; campaignId: string; ad: AdView; position: number; onOpen?: (adId: string) => void }) {
+function AdTile({
+  ad,
+  position,
+  onOpen,
+  retrying,
+  onRetry,
+}: {
+  ad: AdView;
+  position: number;
+  onOpen?: (adId: string) => void;
+  retrying: Set<string>;
+  onRetry: (variantId: string) => void;
+}) {
   const variant = latestVariant(ad);
-  const { retry, pending, error } = useRetry(brandId, campaignId);
-  // A retry in flight shows as generating; a failed tile is retried, not opened.
-  const status = pending ? "generating" : (variant?.status ?? "generating");
-  const openable = !!onOpen && status !== "generating" && status !== "failed";
+  // A retry in flight shows as generating. A failed tile can still be opened, for its earlier
+  // versions and for feedback.
+  const status = variant && retrying.has(variant.id) ? "generating" : (variant?.status ?? "generating");
+  const openable = !!onOpen && status !== "generating";
   return (
     <li aria-label={`Ad ${position}: ${variant?.headline ?? ad.headline}`} data-status={status} className="flex flex-col gap-1.5">
       <button
@@ -120,14 +137,9 @@ function AdTile({ brandId, campaignId, ad, position, onOpen }: { brandId: string
         ) : null}
       </button>
       {status === "failed" && variant ? (
-        <Button type="button" size="sm" variant="outline" onClick={() => retry([variant.id])} aria-label={`Retry ad ${position}`}>
+        <Button type="button" size="sm" variant="outline" onClick={() => onRetry(variant.id)} aria-label={`Retry ad ${position}`}>
           <RotateCwIcon /> Retry
         </Button>
-      ) : null}
-      {error ? (
-        <p role="alert" className="text-destructive text-xs">
-          {error}
-        </p>
       ) : null}
       <div className="flex items-center justify-between gap-2 text-xs">
         <span className="line-clamp-1 text-muted-foreground">

@@ -39,21 +39,23 @@ export function adsRepo(db: Db = serverDb()) {
      * two tabs, two servers) only one gets the row back. A claim older than `staleAfterMs` counts as
      * abandoned (a run that died).
      */
-    async claim(id: string, staleAfterMs: number): Promise<boolean> {
+    async claim(id: string, staleAfterMs: number): Promise<string | null> {
       const staleBefore = new Date(Date.now() - staleAfterMs).toISOString();
+      const token = new Date().toISOString();
       const rows = unwrap(
         await db
           .from("ads")
-          .update({ generating_since: new Date().toISOString() })
+          .update({ generating_since: token })
           .eq("id", id)
           .or(`generating_since.is.null,generating_since.lt.${staleBefore}`)
           .select("id"),
       );
-      return rows.length === 1;
+      return rows.length === 1 ? token : null;
     },
 
-    async release(id: string): Promise<void> {
-      unwrapMaybe(await db.from("ads").update({ generating_since: null }).eq("id", id));
+    /** Clears this run's claim only: one taken over after it went stale stays with the new run. */
+    async release(id: string, token: string): Promise<void> {
+      unwrapMaybe(await db.from("ads").update({ generating_since: null }).eq("id", id).eq("generating_since", token));
     },
 
     async getById(id: string): Promise<AdRow> {
