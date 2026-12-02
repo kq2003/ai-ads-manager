@@ -1,5 +1,7 @@
 // Test cases 13, 27 and 28 (Technical Design section 8).
 import { afterAll, describe, expect, it } from "vitest";
+import { readdirSync, readFileSync } from "node:fs";
+import path from "node:path";
 import { publishableClient, secretClient, seedAd, TABLES } from "./supabase";
 
 const db = secretClient();
@@ -21,6 +23,37 @@ describe("schema", () => {
     expect(error).toBeNull();
     const buckets = Object.fromEntries((data ?? []).map((b) => [b.id, b.public]));
     expect(buckets).toMatchObject({ ads: true, assets: false });
+  });
+});
+
+describe("table privileges", () => {
+  // A local `supabase start` grants service_role on every table by default, so test 13 passes even
+  // when the migration forgets the grants; the hosted project doesn't (found 12-02). Check the SQL.
+  it("the migrations grant the server's key on every table", () => {
+    const dir = path.join(process.cwd(), "supabase/migrations");
+    const sql = readdirSync(dir)
+      .filter((f) => f.endsWith(".sql"))
+      .map((f) => readFileSync(path.join(dir, f), "utf8"))
+      .join("\n");
+    expect(sql).toMatch(/grant select, insert, update, delete on all tables in schema public to service_role/i);
+    expect(sql).toMatch(/alter default privileges in schema public grant select, insert, update, delete on tables to service_role/i);
+  });
+});
+
+describe("sessions", () => {
+  it("deleting a session deletes its chat messages and campaigns, not the brand", async () => {
+    const { brandId, sessionId } = await seedAd(db);
+    createdBrands.push(brandId);
+    await db.from("chat_messages").insert({ id: `msg-${crypto.randomUUID()}`, session_id: sessionId, message: { role: "user", parts: [] } });
+    await db.from("sessions").delete().eq("id", sessionId);
+    const [messages, campaigns, brand] = await Promise.all([
+      db.from("chat_messages").select("id").eq("session_id", sessionId),
+      db.from("campaigns").select("id").eq("session_id", sessionId),
+      db.from("brands").select("id").eq("id", brandId),
+    ]);
+    expect(messages.data).toHaveLength(0);
+    expect(campaigns.data).toHaveLength(0);
+    expect(brand.data).toHaveLength(1);
   });
 });
 
