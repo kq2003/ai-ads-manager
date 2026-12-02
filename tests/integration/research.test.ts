@@ -59,6 +59,27 @@ describe("researchStore with a Shopify feed (14)", () => {
     expect(await productsRepo(db).countByBrand(brand.id)).toBe(25);
   });
 
+  it("researching again fills only empty brand kit fields and keeps the uploaded heading font (F7)", async () => {
+    const { brand } = await startBrand(`https://again-${tag()}.example`, { db, limitPerHour: 10_000 });
+    created.push(brand.id);
+    await researchStore(brand.id, baseDeps({}));
+    const fontId = crypto.randomUUID();
+    await brandsRepo(db).update(brand.id, {
+      voice: "edited by me",
+      colors: ["#123456"],
+      audience: null,
+      fonts: { heading: "My Font", body: null, headingAssetId: fontId },
+    });
+
+    await researchStore(brand.id, baseDeps({}));
+    const saved = await brandsRepo(db).getById(brand.id);
+    expect(saved.voice).toBe("edited by me");
+    expect(saved.colors).toEqual(["#123456"]);
+    expect(saved.audience).toBe("Gen Z and millennial women who treat a case as an accessory");
+    expect(saved.fonts).toMatchObject({ heading: "My Font", headingAssetId: fontId });
+    expect((saved.fonts as { body: string | null }).body).not.toBeNull();
+  });
+
   it("degrades when Firecrawl fails: products saved, brand kit fields empty to fill in", async () => {
     const { brand } = await startBrand(`https://nobrand-${tag()}.example`, { db, limitPerHour: 10_000 });
     created.push(brand.id);

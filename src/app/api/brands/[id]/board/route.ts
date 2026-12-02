@@ -1,5 +1,5 @@
 import { z } from "zod";
-import { httpStatusFor } from "@/lib/errors";
+import { AppError, httpStatusFor } from "@/lib/errors";
 import { getBoard } from "@/server/services/review";
 
 // GET /api/brands/[id]/board?campaign=<id> — a campaign's ads and variants, read by useBoard
@@ -16,6 +16,6 @@ export async function GET(request: Request, ctx: RouteContext<"/api/brands/[id]/
   } catch (error) {
     const status = httpStatusFor(error);
     if (status >= 500) console.error("[GET /api/brands/[id]/board]", error);
-    return Response.json({ error: error instanceof Error ? error.name : "Error", message: error instanceof Error ? error.message : "Unknown error" }, { status });
+    return Response.json({ error: error instanceof AppError ? error.name : "Error", message: error instanceof AppError ? error.message : "Something went wrong on our side. Try again." }, { status });
   }
 }

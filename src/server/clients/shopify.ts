@@ -179,38 +179,45 @@ export function feedOrigins(storeUrl: string): string[] {
   return [`https://www.${bare}`, `https://${bare}`];
 }
 
-function isNoFeed(error: unknown): boolean {
-  return error instanceof ExternalServiceError && error.reason === "no_feed";
+/** Any failure reading a feed page as an ExternalServiceError, so research can fall back to product pages. */
+function asFeedError(error: unknown): ExternalServiceError {
+  if (error instanceof ExternalServiceError) return error;
+  return new ExternalServiceError("shopify", "bad_feed", `The store's catalog feed couldn't be read (${error instanceof Error ? error.message : String(error)})`.slice(0, 300));
 }
 
 /**
  * Reads the whole catalog, page by page, until a short page or MAX_PAGES, from the first origin in
- * feedOrigins() that serves the feed. Throws ExternalServiceError("shopify", "no_feed") when neither
- * does (Gymshark 403, Ruggable 404), so the research service can switch to product pages.
+ * feedOrigins() whose first page reads. Any failure on an origin's first page (no feed, a network
+ * error, a body that isn't a feed) moves on to the next origin; after the last one it throws an
+ * ExternalServiceError (Gymshark 403, Ruggable 404), so the research service switches to product
+ * pages. A later page that fails ends the catalog there: the pages already read are kept.
  */
 export async function fetchCatalog(
   storeUrl: string,
   fetchPageImpl: (origin: string, page: number) => Promise<unknown> = fetchPage,
 ): Promise<{ products: CatalogProduct[]; pages: number; origin: string }> {
-  let lastError: unknown;
+  let lastError: ExternalServiceError | undefined;
   for (const origin of feedOrigins(storeUrl)) {
-    let first: unknown;
+    let first: ReturnType<typeof parseFeedPage>;
     try {
-      first = await fetchPageImpl(origin, 1);
+      first = parseFeedPage(origin, await fetchPageImpl(origin, 1));
     } catch (error) {
-      if (!isNoFeed(error)) throw error;
-      lastError = error;
+      lastError = asFeedError(error);
       continue;
     }
-    const products: CatalogProduct[] = [];
-    let body = first;
-    let pages = 0;
-    for (let page = 1; page <= MAX_PAGES; page++) {
-      if (page > 1) body = await fetchPageImpl(origin, page);
-      const { products: rows, rawCount } = parseFeedPage(origin, body);
-      pages = page;
-      products.push(...rows);
-      if (rawCount < PAGE_SIZE) break;
+    const products = [...first.products];
+    let pages = 1;
+    let rawCount = first.rawCount;
+    while (rawCount === PAGE_SIZE && pages < MAX_PAGES) {
+      try {
+        const next = parseFeedPage(origin, await fetchPageImpl(origin, pages + 1));
+        products.push(...next.products);
+        rawCount = next.rawCount;
+        pages++;
+      } catch (error) {
+        console.error(`[shopify] feed page ${pages + 1} failed; keeping ${pages} page(s)`, origin, error);
+        break;
+      }
     }
     return { products, pages, origin };
   }

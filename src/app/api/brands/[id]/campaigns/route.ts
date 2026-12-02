@@ -1,5 +1,5 @@
 import { z } from "zod";
-import { httpStatusFor } from "@/lib/errors";
+import { AppError, httpStatusFor } from "@/lib/errors";
 import { listCampaigns } from "@/server/services/campaign";
 
 // GET /api/brands/[id]/campaigns — the campaign switcher's list, read by useCampaigns.
@@ -14,6 +14,6 @@ export async function GET(_request: Request, ctx: RouteContext<"/api/brands/[id]
   } catch (error) {
     const status = httpStatusFor(error);
     if (status >= 500) console.error("[GET /api/brands/[id]/campaigns]", error);
-    return Response.json({ error: error instanceof Error ? error.name : "Error", message: error instanceof Error ? error.message : "Unknown error" }, { status });
+    return Response.json({ error: error instanceof AppError ? error.name : "Error", message: error instanceof AppError ? error.message : "Something went wrong on our side. Try again." }, { status });
   }
 }
