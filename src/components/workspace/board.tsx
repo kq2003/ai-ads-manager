@@ -48,17 +48,19 @@ const STATUS_LABEL: Record<BrandKit["researchStatus"], string> = {
 
 export function Board({
   brandId,
+  sessionId,
   campaignId,
   onSelectCampaign,
   onAsk,
 }: {
   brandId: string;
+  sessionId: string;
   campaignId: string | null;
   onSelectCampaign: (id: string) => void;
   onAsk: AskFn;
 }) {
   const { data: kit } = useBrandKit(brandId);
-  const { data: campaigns = [] } = useCampaigns(brandId);
+  const { data: campaigns = [] } = useCampaigns(brandId, sessionId);
   const selected = campaigns.find((c) => c.id === campaignId) ?? campaigns[0] ?? null;
   const [openAdId, setOpenAdId] = useState<string | null>(null);
   const [notSent, setNotSent] = useState<string | null>(null);

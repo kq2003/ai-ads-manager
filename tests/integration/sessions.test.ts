@@ -4,8 +4,13 @@ import { afterAll, describe, expect, it } from "vitest";
 import type { UIMessage } from "ai";
 import type { Db } from "@/server/db";
 import { NotFoundError, PreconditionError } from "@/lib/errors";
-import { currentSession, deleteSession, listSessions, loadHistory, renameSession, saveMessages } from "@/server/services/chat";
-import { saveCampaign } from "@/server/services/campaign";
+import { currentSession, deleteSession, listSessions, loadHistory, renameSession, saveMessages, startSession, titleSession } from "@/server/services/chat";
+import { listCampaigns, saveCampaign } from "@/server/services/campaign";
+import { readFileSync } from "node:fs";
+import path from "node:path";
+import sharp from "sharp";
+import { generateAds, type GenerationDeps } from "@/server/services/generation";
+import { storageClient } from "@/server/clients/storage";
 import { brandsRepo } from "@/server/repositories/brands";
 import { productsRepo } from "@/server/repositories/products";
 import { campaignsRepo } from "@/server/repositories/campaigns";
@@ -28,6 +33,17 @@ async function store() {
   const [product] = await productsRepo(db).listByBrand(brand.id);
   return { brand, product };
 }
+
+// Generation with the text and image models replaced by fakes (as in generation.test.ts).
+const bold = readFileSync(path.join(process.cwd(), "src/server/render/fonts/Inter-Bold.woff"));
+const fakeGeneration = (productId: string): GenerationDeps => ({
+  db,
+  limits: { perHour: 100_000, perDay: 100_000 },
+  writeCopy: async () => ({ ads: [0, 1, 2, 3].map((i) => ({ productId, angle: `angle ${i}`, headline: "Gift it", cta: "Shop now" })) }),
+  generateImage: async () => ({ bytes: await sharp({ create: { width: 768, height: 1376, channels: 3, background: "#c9b8a6" } }).png().toBuffer(), mediaType: "image/png", model: "fake" }),
+  fetchPhoto: async () => sharp({ create: { width: 800, height: 800, channels: 3, background: "#FDDFEA" } }).png().toBuffer(),
+  loadFonts: async () => ({ headline: { name: "Inter", data: bold, weight: 700 }, text: { name: "Inter", data: bold, weight: 700 } }),
+});
 
 const campaignInput = (productId: string) => ({ name: "Holiday gifting", goal: null, offer: null, cta: "Shop now", productIds: [productId], styleTemplate: "lifestyle" as const, guideAssetId: null, guideStrength: null });
 const message = (text: string): UIMessage => ({ id: `msg-${crypto.randomUUID()}`, role: "user", parts: [{ type: "text", text }] });
@@ -97,5 +113,56 @@ describe("sessions", () => {
     const listed = await response.json();
     expect(listed).toHaveLength(1);
     expect(listed[0]).toMatchObject({ id: session.id, title: "Holiday ads", titleSetBy: "user", brandId: brand.id });
+  });
+});
+
+describe("sessions in the flow (gap PR D1)", () => {
+  it("a known store's URL starts a new session on the same brand; a new store creates a brand (36, data)", async () => {
+    const { brand } = await store();
+    const first = await currentSession(brand.id, db);
+    const again = await startSession({ url: brand.store_url }, { db, limitPerHour: 10_000 });
+    expect(again.brand.id).toBe(brand.id);
+    expect(again.session.id).not.toBe(first.id);
+    const byChip = await startSession({ brandId: brand.id }, { db });
+    expect(byChip.session.brand_id).toBe(brand.id);
+    const fresh = await startSession({ url: `https://fresh-${crypto.randomUUID().slice(0, 8)}.example` }, { db, limitPerHour: 10_000 });
+    created.push(fresh.brand.id);
+    expect(fresh.brand.id).not.toBe(brand.id);
+  });
+
+  it("the campaign switcher lists only this session's campaigns, and refuses another store's session (38)", async () => {
+    const { brand, product } = await store();
+    const a = await currentSession(brand.id, db);
+    const b = await sessionsRepo(db).insert({ brand_id: brand.id });
+    const inA = await saveCampaign(brand.id, a.id, campaignInput(product.id), db);
+    expect((await listCampaigns(brand.id, a.id, db)).map((c) => c.id)).toEqual([inA.id]);
+    expect(await listCampaigns(brand.id, b.id, db)).toEqual([]);
+    const other = await store();
+    await expect(listCampaigns(other.brand.id, a.id, db)).rejects.toBeInstanceOf(PreconditionError);
+  });
+
+  it("the model titles a new session after the first exchange, never over an existing title, and a title doesn't move it up the sidebar", async () => {
+    const { brand } = await store();
+    const older = await currentSession(brand.id, db);
+    const newer = await sessionsRepo(db).insert({ brand_id: brand.id });
+    await saveMessages(newer.id, [message("hi")], db);
+    const exchange: UIMessage[] = [message("make holiday ads"), { id: `msg-${crypto.randomUUID()}`, role: "assistant", parts: [{ type: "text", text: "On it" }] }];
+    expect(await titleSession(older.id, exchange, { db, write: async () => "\"Holiday gift ads.\"" })).toBe("Holiday gift ads");
+    expect(await titleSession(older.id, exchange, { db, write: async () => "Something else" })).toBe("Holiday gift ads");
+    await renameSession(older.id, "Renamed", db);
+    expect((await listSessions(brand.id, db)).map((s) => s.id)).toEqual([newer.id, older.id]);
+  });
+
+  it("deleting a session also removes its ad images from Storage", async () => {
+    const { brand, product } = await store();
+    const session = await currentSession(brand.id, db);
+    const campaign = await saveCampaign(brand.id, session.id, campaignInput(product.id), db);
+    await generateAds(brand.id, campaign.id, fakeGeneration(product.id));
+    const { data: rows } = await db.from("ad_variants").select("image_path, ads!inner(campaign_id)").eq("ads.campaign_id", campaign.id);
+    const path = rows![0].image_path!;
+    await storageClient(db).download("ads", path); // exists before
+
+    await deleteSession(session.id, db);
+    await expect(storageClient(db).download("ads", path)).rejects.toThrow();
   });
 });

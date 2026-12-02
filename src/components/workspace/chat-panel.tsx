@@ -14,7 +14,7 @@ import { ToolProgress } from "./tool-progress";
 import { BrandKitCard } from "./brand-kit-card";
 import { CampaignCard, type CampaignSuggestion } from "./campaign-card";
 import { StopCardDone } from "./stop-card-done";
-import type { AskFn, WorkspaceBrand } from "./workspace";
+import type { AskFn, WorkspaceBrand, WorkspaceSession } from "./workspace";
 
 // The agent chat (Chat Streaming Explained, steps 1–5). Only the newest message is sent; the server
 // has the history. A brand that has never been researched starts research on first open.
@@ -52,11 +52,13 @@ function waitingCard(messages: UIMessage[]): ToolPart | undefined {
 }
 
 export function ChatPanel({
+  session,
   brand,
   initialMessages,
   onCampaignConfirmed,
   registerAsk,
 }: {
+  session: WorkspaceSession;
   brand: WorkspaceBrand;
   initialMessages: UIMessage[];
   onCampaignConfirmed: (campaignId: string) => void;
@@ -65,11 +67,11 @@ export function ChatPanel({
 }) {
   const queryClient = useQueryClient();
   const { messages, sendMessage, addToolOutput, status, stop, error } = useChat({
-    id: brand.id,
+    id: session.id,
     messages: initialMessages,
     transport: new DefaultChatTransport({
       api: "/api/chat",
-      prepareSendMessagesRequest: ({ messages }) => ({ body: { brandId: brand.id, message: messages.at(-1) } }),
+      prepareSendMessagesRequest: ({ messages }) => ({ body: { sessionId: session.id, message: messages.at(-1) } }),
     }),
     // Continue automatically only after a stop card's result. Server tools already ran inside the
     // request; resending for them (e.g. when the step limit ends on a tool step) would loop.
@@ -83,22 +85,26 @@ export function ChatPanel({
     // Research and updateBrandKit change the brand kit; re-read it once a response finishes.
     onFinish: () => {
       queryClient.invalidateQueries({ queryKey: brandKitCache.key(brand.id) });
-      queryClient.invalidateQueries({ queryKey: campaignsCache.key(brand.id) });
+      queryClient.invalidateQueries({ queryKey: campaignsCache.key(session.id) });
+      queryClient.invalidateQueries({ queryKey: ["sessions"] }); // the sidebar shows the model's title
       queryClient.invalidateQueries({ queryKey: ["board", brand.id] });
     },
   });
 
+  const researched = brand.researchStatus !== "researching" || brand.productCount > 0;
   const started = useRef(false);
   useEffect(() => {
     if (started.current || initialMessages.length > 0) return;
     started.current = true;
-    sendMessage({ text: `Research ${brand.storeUrl}` });
+    // A new session starts itself: research for a store never researched, otherwise straight to
+    // new ads (a known store's research and brand kit are reused, Kai 12-02).
+    sendMessage({ text: researched ? `Let's make new ads for ${brand.name ?? brand.storeUrl}` : `Research ${brand.storeUrl}` });
     // useChat's own cleanup calls chat.stop(), which cancels this send when React unmounts and
     // remounts (Strict Mode in dev, Fast Refresh). Reset so the remount sends it again.
     return () => {
       started.current = false;
     };
-  }, [brand.storeUrl, initialMessages.length, sendMessage]);
+  }, [brand.name, brand.storeUrl, researched, initialMessages.length, sendMessage]);
 
   const busy = status === "submitted" || status === "streaming";
   const waiting = waitingCard(messages);
@@ -135,6 +141,7 @@ export function ChatPanel({
                       <BrandKitCard
                         key={index}
                         brandId={brand.id}
+                        sessionId={session.id}
                         toolCallId={call.toolCallId}
                         note={call.input?.note}
                         onConfirmed={() => addToolOutput({ tool: "confirmBrandKit", toolCallId: call.toolCallId, output: { confirmed: true } })}
@@ -149,6 +156,7 @@ export function ChatPanel({
                       <CampaignCard
                         key={index}
                         brandId={brand.id}
+                        sessionId={session.id}
                         toolCallId={call.toolCallId}
                         suggestion={call.input ?? {}}
                         onConfirmed={(campaignId, productTitles) => {

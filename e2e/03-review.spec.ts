@@ -1,19 +1,13 @@
 // End-to-end: the review drawer (Product & UX Design, steps 6–8; test cases 24 and 33).
 // Runs after 02-campaign.spec.ts, which generated Loopy's "Holiday gifting" ads.
-import { execFileSync } from "node:child_process";
-import { createClient } from "@supabase/supabase-js";
 import { expect, test, type Page } from "@playwright/test";
+import { localDb, openStore } from "./helpers";
 
 test.describe.configure({ mode: "serial" });
 
-function localDb() {
-  const status = JSON.parse(execFileSync("supabase", ["status", "-o", "json"], { encoding: "utf8" })) as Record<string, string>;
-  return createClient(status.API_URL, status.SECRET_KEY, { auth: { persistSession: false } });
-}
 
 async function openFirstAd(page: Page) {
-  await page.goto("/");
-  await page.getByRole("link", { name: /loopy/i }).first().click();
+  await openStore(page, "https://loopycases.com");
   const board = page.getByRole("region", { name: "Board" });
   const tile = board.locator('[data-status="draft"], [data-status="approved"]').first();
   await expect(tile).toBeVisible();
@@ -47,8 +41,7 @@ test("approve one ad; after a reload it's still approved (24)", async ({ page })
 });
 
 test("Download approved gives a zip with the approved ad", async ({ page }) => {
-  await page.goto("/");
-  await page.getByRole("link", { name: /loopy/i }).first().click();
+  await openStore(page, "https://loopycases.com");
   const button = page.getByRole("region", { name: "Board" }).getByRole("button", { name: /Download approved \(1\)/ });
   await expect(button).toBeVisible();
   const [download] = await Promise.all([page.waitForEvent("download"), button.click()]);
@@ -79,8 +72,7 @@ test("feedback + Regenerate makes v2 next to v1, labelled with the feedback; v1 
 
 // Last, because it leaves a campaign card waiting in the chat.
 test("New campaign asks the agent for another campaign card", async ({ page }) => {
-  await page.goto("/");
-  await page.getByRole("link", { name: /loopy/i }).first().click();
+  await openStore(page, "https://loopycases.com");
   await page.getByRole("region", { name: "Board" }).getByRole("button", { name: "New campaign" }).click();
   await expect(page.getByRole("region", { name: "Agent chat" }).getByText("Set up a new campaign")).toBeVisible();
   await expect(page.getByRole("region", { name: "Campaign card" })).toBeVisible();

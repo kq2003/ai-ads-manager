@@ -69,10 +69,12 @@ export async function saveCampaign(brandId: string, sessionId: string, values: C
   return toView(row, productIds);
 }
 
-/** The campaign switcher's list, newest first. */
-export async function listCampaigns(brandId: string, db?: Db): Promise<CampaignView[]> {
+/** The campaign switcher's list: this session's campaigns, newest first (Kai, 12-02). */
+export async function listCampaigns(brandId: string, sessionId: string, db?: Db): Promise<CampaignView[]> {
+  const session = await sessionsRepo(db).getById(sessionId);
+  if (session.brand_id !== brandId) throw new PreconditionError("That chat belongs to another store");
   const repo = campaignsRepo(db);
-  const rows = await repo.listByBrand(brandId);
+  const rows = await repo.listBySession(sessionId);
   const products = await repo.productIdsFor(rows.map((r) => r.id));
   return rows.map((row) => toView(row, products.get(row.id) ?? []));
 }

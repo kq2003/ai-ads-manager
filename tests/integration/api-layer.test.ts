@@ -6,6 +6,7 @@ import { GET as getBoardRoute } from "@/app/api/brands/[id]/board/route";
 import { brandsRepo } from "@/server/repositories/brands";
 import { productsRepo } from "@/server/repositories/products";
 import { campaignsRepo } from "@/server/repositories/campaigns";
+import { sessionsRepo } from "@/server/repositories/sessions";
 import { secretClient } from "./supabase";
 
 // Saving the card's result into the chat fails, as on a transient database error.
@@ -37,7 +38,8 @@ describe("saveCampaignAction", () => {
     ]);
     const [product] = await productsRepo().listByBrand(brand.id);
 
-    const result = await saveCampaignAction(brand.id, "tool-call-1", { name: "Holiday gifting", productIds: [product.id], goal: "", offer: "", cta: "Shop now", styleTemplate: "lifestyle", guideAssetId: null, guideStrength: null });
+    const session = await sessionsRepo().insert({ brand_id: brand.id });
+    const result = await saveCampaignAction(brand.id, session.id, "tool-call-1", { name: "Holiday gifting", productIds: [product.id], goal: "", offer: "", cta: "Shop now", styleTemplate: "lifestyle", guideAssetId: null, guideStrength: null });
     expect(result.ok).toBe(true);
     expect(await campaignsRepo().listByBrand(brand.id)).toHaveLength(1);
   });

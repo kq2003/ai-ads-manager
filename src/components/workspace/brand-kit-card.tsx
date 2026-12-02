@@ -43,11 +43,13 @@ function toDraft(kit: BrandKit): Draft {
 
 export function BrandKitCard({
   brandId,
+  sessionId,
   toolCallId,
   note,
   onConfirmed,
 }: {
   brandId: string;
+  sessionId: string;
   toolCallId: string;
   note?: string;
   onConfirmed: () => void;
@@ -67,10 +69,22 @@ export function BrandKitCard({
     );
   }
   if (!isFetchedAfterMount || isFetching || !kit) return <div className="h-64 animate-pulse rounded-xl border bg-muted/40" />;
-  return <BrandKitForm kit={kit} toolCallId={toolCallId} note={note} onConfirmed={onConfirmed} />;
+  return <BrandKitForm kit={kit} sessionId={sessionId} toolCallId={toolCallId} note={note} onConfirmed={onConfirmed} />;
 }
 
-function BrandKitForm({ kit, toolCallId, note, onConfirmed }: { kit: BrandKit; toolCallId: string; note?: string; onConfirmed: () => void }) {
+function BrandKitForm({
+  kit,
+  sessionId,
+  toolCallId,
+  note,
+  onConfirmed,
+}: {
+  kit: BrandKit;
+  sessionId: string;
+  toolCallId: string;
+  note?: string;
+  onConfirmed: () => void;
+}) {
   const queryClient = useQueryClient();
   const [draft, setDraft] = useState<Draft>(() => toDraft(kit));
   const [error, setError] = useState<string | null>(null);
@@ -81,7 +95,7 @@ function BrandKitForm({ kit, toolCallId, note, onConfirmed }: { kit: BrandKit; t
     startSaving(async () => {
       setError(null);
       // A throw inside a transition would reach the error boundary and replace the workspace.
-      const result = await saveBrandKitAction(kit.id, toolCallId, {
+      const result = await saveBrandKitAction(kit.id, sessionId, toolCallId, {
         name: draft.name,
         logoAssetId: draft.logoAssetId,
         colors: draft.colors,
