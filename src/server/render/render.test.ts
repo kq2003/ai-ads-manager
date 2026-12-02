@@ -20,10 +20,10 @@ const input = (overrides: Partial<RenderInput> = {}): RenderInput => ({
 });
 
 /** Bounding box of every non-transparent pixel in the text layer drawn without its fades. */
-async function paintedBox(svg: string) {
+async function paintedBox(svg: string, { fromY = 0 } = {}) {
   const { data, info } = await sharp(Buffer.from(svg)).ensureAlpha().raw().toBuffer({ resolveWithObject: true });
   let top = info.height, bottom = 0, left = info.width, right = 0;
-  for (let y = 0; y < info.height; y++) {
+  for (let y = fromY; y < info.height; y++) {
     for (let x = 0; x < info.width; x++) {
       if (data[(y * info.width + x) * 4 + 3] > 0) {
         top = Math.min(top, y); bottom = Math.max(bottom, y); left = Math.min(left, x); right = Math.max(right, x);
@@ -50,13 +50,17 @@ describe("render layout (9)", () => {
     expect(box.right).toBeLessThanOrEqual(AD_WIDTH - SAFE_ZONES.tiktok.right);
   });
 
-  it("keeps a 120-character offer and the CTA above the bottom safe zones (review finding F3)", async () => {
+  it("draws a 120-character offer in full, with the CTA, above the bottom safe zones (review finding F3)", async () => {
     const offer = "Buy 2 get 1 free on every summer style this week only, plus free shipping and free returns on all orders over $50";
     expect(offer.length).toBeLessThanOrEqual(120);
-    const svg = await textLayerSvg(input({ offer }), { fades: false });
+    const svg = await textLayerSvg(input({ headline: "Gift it", offer }), { fades: false });
     const box = await paintedBox(svg);
     expect(box.bottom).toBeLessThanOrEqual(AD_HEIGHT - SAFE_ZONES.tiktok.bottom);
     expect(box.bottom).toBeLessThanOrEqual(AD_HEIGHT - SAFE_ZONES.instagram.bottom);
+    // The offer + CTA block (below the one-line headline) is tall enough for 4 lines of offer,
+    // so nothing was cut off: button 120 + gap 20 + 4 × 44 px × 1.15.
+    const bottomBlock = await paintedBox(svg, { fromY: 900 });
+    expect(box.bottom - bottomBlock.top).toBeGreaterThanOrEqual(120 + 20 + 3.5 * 44 * 1.15);
   });
 
   it("produces exactly 1080×1920 from a scene of another size", async () => {

@@ -142,6 +142,24 @@ describe("generateAds", () => {
     expect(await adsRepo(db).listByCampaign(campaign.id)).toEqual([]);
   });
 
+  it("when another server process took the same positions, the run is refused as already generating, not a database error", async () => {
+    const { brand, campaign, products } = await setup();
+    const conflict = new Proxy(db, {
+      get(target, prop, receiver) {
+        if (prop !== "from") return Reflect.get(target, prop, receiver);
+        return (table: string) => {
+          const query = target.from(table as never);
+          if (table !== "ads") return query;
+          return new Proxy(query, {
+            get: (q, p, r) =>
+              p === "insert" ? () => ({ select: async () => ({ data: null, error: { message: "duplicate key", code: "23505" } }) }) : Reflect.get(q, p, r),
+          });
+        };
+      },
+    }) as Db;
+    await expect(generateAds(brand.id, campaign.id, fakeDeps(products, { db: conflict }))).rejects.toThrow(PreconditionError);
+  });
+
   it("a failed image leaves that variant failed with an error and the other 3 draft (18)", async () => {
     const { brand, campaign, products } = await setup();
     let call = 0;

@@ -181,10 +181,10 @@ export async function produceVariant(
     try {
       done = await variantsRepo(deps.db).update(variant.id, { status: "failed", error: message.slice(0, 300) });
     } catch (updateError) {
-      // The row stays "generating"; the 5-minute stuck rule shows it as failed. Never throw from
-      // here: one ad's failure mustn't reject the whole run (review finding F2).
-      console.error("[generation] marking variant failed failed", variant.id, updateError);
-      done = { ...variant, status: "failed", error: message.slice(0, 300) };
+      // Never throw from here: one ad's failure mustn't reject the whole run. The row stays
+      // "generating", and is reported as it is, until the 5-minute stuck rule shows it as failed.
+      console.error("[generation] marking variant failed didn't save", variant.id, updateError);
+      done = variant;
     }
   }
   report(done);

@@ -79,9 +79,10 @@ export async function exportApproved(brandId: string, campaignId: string | null,
   const storage = storageClient(db);
   const zip = new JSZip();
   await Promise.all(
-    approved.map(async (v, i) => {
+    approved.map(async (v) => {
       const ad = ads.find((a) => a.id === v.ad_id)!;
-      const name = [String(i + 1).padStart(2, "0"), slug(campaignNames.get(ad.campaign_id) ?? ""), slug(products.get(ad.product_id) ?? ""), slug(v.headline)]
+      // Numbered like the board ("Ad 3" → 03_…).
+      const name = [String(ad.position).padStart(2, "0"), slug(campaignNames.get(ad.campaign_id) ?? ""), slug(products.get(ad.product_id) ?? ""), slug(v.headline)]
         .filter(Boolean)
         .join("_");
       zip.file(`${name}.png`, await storage.download("ads", v.image_path!));

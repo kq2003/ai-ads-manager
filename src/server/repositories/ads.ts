@@ -1,6 +1,6 @@
 import "server-only";
 import type { Tables, TablesInsert } from "@/lib/database.types";
-import { NotFoundError } from "@/lib/errors";
+import { NotFoundError, PreconditionError } from "@/lib/errors";
 import { serverDb, type Db } from "../db";
 import { unwrap, unwrapMaybe } from "./unwrap";
 
@@ -22,13 +22,21 @@ export function adsRepo(db: Db = serverDb()) {
       rows: TablesInsert<"ads">[],
       variantFor: (ad: AdRow, index: number) => Omit<TablesInsert<"ad_variants">, "ad_id">,
     ): Promise<{ ad: AdRow; variant: VariantRow }[]> {
-      const inserted = unwrap(await db.from("ads").insert(rows).select("*"));
-      const ads = rows.map((r) => inserted.find((a) => a.position === r.position)!);
+      let inserted: AdRow[];
+      try {
+        inserted = unwrap(await db.from("ads").insert(rows).select("*"));
+      } catch (error) {
+        // Another server process just took these positions for the same campaign.
+        if ((error as { code?: string }).code === "23505") throw new PreconditionError("Already generating these ads");
+        throw error;
+      }
+      const ads = rows.map((r) => inserted.find((a) => a.campaign_id === r.campaign_id && a.position === r.position)!);
       try {
         const variants = unwrap(await db.from("ad_variants").insert(ads.map((ad, i) => ({ ...variantFor(ad, i), ad_id: ad.id }))).select("*"));
         return ads.map((ad) => ({ ad, variant: variants.find((v) => v.ad_id === ad.id)! }));
       } catch (error) {
-        await db.from("ads").delete().in("id", ads.map((a) => a.id));
+        const cleanup = await db.from("ads").delete().in("id", ads.map((a) => a.id));
+        if (cleanup.error) console.error("[ads] removing ads without variants failed", cleanup.error);
         throw error;
       }
     },

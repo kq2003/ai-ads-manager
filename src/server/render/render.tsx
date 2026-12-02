@@ -129,7 +129,7 @@ export async function textLayerSvg(input: RenderInput, opts: { fades?: boolean }
         {input.offer ? (
           <div
             data-role="offer"
-            style={{ width, display: "flex", justifyContent: "center", color: "#FFFFFF", fontFamily: input.fonts.text.name, fontWeight: 700, fontSize: 44, lineHeight: 1.15, textAlign: "center", lineClamp: 2 }}
+            style={{ width, display: "flex", justifyContent: "center", color: "#FFFFFF", fontFamily: input.fonts.text.name, fontWeight: 700, fontSize: 44, lineHeight: 1.15, textAlign: "center" }}
           >
             {input.offer}
           </div>
