@@ -123,41 +123,22 @@ describe("generateAds", () => {
     expect((await adsRepo(db).listByCampaign(campaign.id)).map((a) => a.position)).toEqual([1, 2, 3, 4, 5, 6, 7, 8]);
   });
 
-  it("when the variants insert fails, the new ads are removed again, so no tile is left on Generating (F2)", async () => {
-    const { brand, campaign, products } = await setup();
-    // A database whose ad_variants inserts fail; everything else is the real local database.
-    const failing = new Proxy(db, {
-      get(target, prop, receiver) {
-        if (prop !== "from") return Reflect.get(target, prop, receiver);
-        return (table: string) => {
-          const query = target.from(table as never);
-          if (table !== "ad_variants") return query;
-          return new Proxy(query, {
-            get: (q, p, r) => (p === "insert" ? () => ({ select: async () => ({ data: null, error: { message: "insert failed" } }) }) : Reflect.get(q, p, r)),
-          });
-        };
-      },
-    }) as Db;
-    await expect(generateAds(brand.id, campaign.id, fakeDeps(products, { db: failing }))).rejects.toThrow();
+  it("writes a run's ads and first variants in one transaction: if one variant fails, no ad is left (F2)", async () => {
+    const { campaign, products } = await setup();
+    const row = (position: number, version: number) => ({
+      ad: { campaign_id: campaign.id, product_id: products[0].id, angle: "gift", headline: "Gift it", cta: "Shop now", position },
+      variant: { version, headline: "Gift it", cta: "Shop now", status: "generating" },
+    });
+    // version 0 breaks the version >= 1 check on the second row, after the first row was written.
+    await expect(adsRepo(db).insertWithVariants([row(1, 1), row(2, 0)])).rejects.toThrow(/Database error/);
     expect(await adsRepo(db).listByCampaign(campaign.id)).toEqual([]);
   });
 
-  it("when another server process took the same positions, the run is refused as already generating, not a database error", async () => {
+  it("positions another server process already took are refused as already generating, not a database error", async () => {
     const { brand, campaign, products } = await setup();
-    const conflict = new Proxy(db, {
-      get(target, prop, receiver) {
-        if (prop !== "from") return Reflect.get(target, prop, receiver);
-        return (table: string) => {
-          const query = target.from(table as never);
-          if (table !== "ads") return query;
-          return new Proxy(query, {
-            get: (q, p, r) =>
-              p === "insert" ? () => ({ select: async () => ({ data: null, error: { message: "duplicate key", code: "23505" } }) }) : Reflect.get(q, p, r),
-          });
-        };
-      },
-    }) as Db;
-    await expect(generateAds(brand.id, campaign.id, fakeDeps(products, { db: conflict }))).rejects.toThrow(PreconditionError);
+    await generateAds(brand.id, campaign.id, fakeDeps(products));
+    const taken = { campaign_id: campaign.id, product_id: products[0].id, angle: "gift", headline: "Gift it", cta: "Shop now", position: 4 };
+    await expect(adsRepo(db).insertWithVariants([{ ad: taken, variant: { version: 1, headline: "Gift it", cta: "Shop now" } }])).rejects.toThrow(PreconditionError);
   });
 
   it("a failed image leaves that variant failed with an error and the other 3 draft (18)", async () => {

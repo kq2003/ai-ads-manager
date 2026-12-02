@@ -81,8 +81,10 @@ export async function exportApproved(brandId: string, campaignId: string | null,
   await Promise.all(
     approved.map(async (v) => {
       const ad = ads.find((a) => a.id === v.ad_id)!;
-      // Numbered like the board ("Ad 3" → 03_…).
-      const name = [String(ad.position).padStart(2, "0"), slug(campaignNames.get(ad.campaign_id) ?? ""), slug(products.get(ad.product_id) ?? ""), slug(v.headline)]
+      // Numbered like the board ("Ad 3" → 03_…); with several campaigns, by campaign too ("2-03_…"),
+      // since positions repeat across campaigns and two names must never collide in the zip.
+      const number = String(ad.position).padStart(2, "0");
+      const name = [campaigns.length > 1 ? `${campaigns.findIndex((c) => c.id === ad.campaign_id) + 1}-${number}` : number, slug(campaignNames.get(ad.campaign_id) ?? ""), slug(products.get(ad.product_id) ?? ""), slug(v.headline)]
         .filter(Boolean)
         .join("_");
       zip.file(`${name}.png`, await storage.download("ads", v.image_path!));

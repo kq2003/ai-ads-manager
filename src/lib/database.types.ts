@@ -435,6 +435,7 @@ export type Database = {
     }
     Functions: {
       approve_variant: { Args: { p_variant_id: string }; Returns: undefined }
+      insert_ads_with_variants: { Args: { p_rows: Json }; Returns: Json }
     }
     Enums: {
       [_ in never]: never

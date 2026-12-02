@@ -1,5 +1,5 @@
 import "server-only";
-import type { Tables, TablesInsert } from "@/lib/database.types";
+import type { Json, Tables, TablesInsert } from "@/lib/database.types";
 import { NotFoundError, PreconditionError } from "@/lib/errors";
 import { serverDb, type Db } from "../db";
 import { unwrap, unwrapMaybe } from "./unwrap";
@@ -14,31 +14,20 @@ export function adsRepo(db: Db = serverDb()) {
     },
 
     /**
-     * Inserts the ads and a first variant for each. supabase-js has no transactions, so if the
-     * variants insert fails the ads are deleted again: no ad is left without a variant, which the
-     * board would show as "Generating…" forever (review finding F2).
+     * Inserts the ads and a first variant for each in one transaction (database function
+     * insert_ads_with_variants), so no ad is left without a variant, which the board would show as
+     * "Generating…" forever (review finding F2).
      */
     async insertWithVariants(
-      rows: TablesInsert<"ads">[],
-      variantFor: (ad: AdRow, index: number) => Omit<TablesInsert<"ad_variants">, "ad_id">,
+      rows: { ad: TablesInsert<"ads">; variant: Omit<TablesInsert<"ad_variants">, "ad_id"> }[],
     ): Promise<{ ad: AdRow; variant: VariantRow }[]> {
-      let inserted: AdRow[];
-      try {
-        inserted = unwrap(await db.from("ads").insert(rows).select("*"));
-      } catch (error) {
+      const { data, error } = await db.rpc("insert_ads_with_variants", { p_rows: rows as unknown as Json });
+      if (error) {
         // Another server process just took these positions for the same campaign.
-        if ((error as { code?: string }).code === "23505") throw new PreconditionError("Already generating these ads");
-        throw error;
+        if (error.code === "23505") throw new PreconditionError("Already generating these ads");
+        throw new Error(`Database error: ${error.message}`);
       }
-      const ads = rows.map((r) => inserted.find((a) => a.campaign_id === r.campaign_id && a.position === r.position)!);
-      try {
-        const variants = unwrap(await db.from("ad_variants").insert(ads.map((ad, i) => ({ ...variantFor(ad, i), ad_id: ad.id }))).select("*"));
-        return ads.map((ad) => ({ ad, variant: variants.find((v) => v.ad_id === ad.id)! }));
-      } catch (error) {
-        const cleanup = await db.from("ads").delete().in("id", ads.map((a) => a.id));
-        if (cleanup.error) console.error("[ads] removing ads without variants failed", cleanup.error);
-        throw error;
-      }
+      return data as unknown as { ad: AdRow; variant: VariantRow }[];
     },
 
     async getById(id: string): Promise<AdRow> {

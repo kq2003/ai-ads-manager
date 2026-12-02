@@ -275,8 +275,10 @@ async function runGenerateAds(brandId: string, campaignId: string, deps: Generat
   const lastPosition = Math.max(0, ...existingAds.map((a) => a.position));
   const prompts = plan.map((a) => scenePrompt({ productTitle: a.product.title, angle: a.angle, guide: guide?.strength ?? null }));
   const rows = await adsRepo(deps.db).insertWithVariants(
-    plan.map((a, i) => ({ campaign_id: campaign.id, product_id: a.product.id, angle: a.angle, headline: a.headline, cta: a.cta, position: lastPosition + i + 1 })),
-    (ad, i) => ({ version: 1, headline: ad.headline, cta: ad.cta, text_mode: "code", prompt: prompts[i], model: IMAGE_MODEL, status: "generating" }),
+    plan.map((a, i) => ({
+      ad: { campaign_id: campaign.id, product_id: a.product.id, angle: a.angle, headline: a.headline, cta: a.cta, position: lastPosition + i + 1 },
+      variant: { version: 1, headline: a.headline, cta: a.cta, text_mode: "code", prompt: prompts[i], model: IMAGE_MODEL, status: "generating" },
+    })),
   );
   const ads = rows.map((r) => r.ad);
   const ctx: RunContext = { brand, campaign, kit, guide, deps };
@@ -293,7 +295,8 @@ async function runGenerateAds(brandId: string, campaignId: string, deps: Generat
       return produceVariant(ctx, ad, product, variant, prompts[i]);
     }),
   );
-  const failed = results.filter((r) => r.status === "failed");
+  // Anything that didn't end as a draft (failed, or a row whose failure couldn't be saved) counts as failed.
+  const failed = results.filter((r) => r.status !== "draft");
   return {
     campaignId: campaign.id,
     ads: ads.length,
