@@ -42,7 +42,10 @@ function fitLongestWord(text: string, emPerChar = 0.62): number {
   return Math.floor((TEXT_AREA.right - TEXT_AREA.left) / (longestWord * emPerChar));
 }
 
-/** Offer size: 44 px, smaller when one long word, often an all-caps discount code, wouldn't fit. */
+/**
+ * Offer size: 44 px, smaller when one long word, often an all-caps discount code, wouldn't fit;
+ * a word too long even at 24 px is broken across lines instead.
+ */
 export function offerFontSize(offer: string): number {
   return Math.max(24, Math.min(44, fitLongestWord(offer, 0.75)));
 }
@@ -140,7 +143,7 @@ export async function textLayerSvg(input: RenderInput, opts: { fades?: boolean }
         {input.offer ? (
           <div
             data-role="offer"
-            style={{ width, display: "flex", justifyContent: "center", color: "#FFFFFF", fontFamily: input.fonts.text.name, fontWeight: 700, fontSize: offerFontSize(input.offer), lineHeight: 1.15, textAlign: "center" }}
+            style={{ width, display: "flex", justifyContent: "center", color: "#FFFFFF", fontFamily: input.fonts.text.name, fontWeight: 700, fontSize: offerFontSize(input.offer), lineHeight: 1.15, textAlign: "center", wordBreak: offerFontSize(input.offer) > fitLongestWord(input.offer, 0.75) ? "break-all" : "normal" }}
           >
             {input.offer}
           </div>

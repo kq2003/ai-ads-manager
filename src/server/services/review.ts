@@ -76,7 +76,7 @@ export async function exportApproved(brandId: string, campaignId: string | null,
   if (approved.length === 0) return null;
   const products = new Map((await productsRepo(db).getByIds([...new Set(ads.map((a) => a.product_id))])).map((p) => [p.id, p.title]));
   const campaignNames = new Map(campaigns.map((c) => [c.id, c.name]));
-  // Campaign numbers stay the same as new campaigns are added.
+  // Campaign numbers count oldest first, so adding a campaign doesn't renumber the others.
   const oldestFirst = [...campaigns].sort((a, b) => a.created_at.localeCompare(b.created_at));
   const storage = storageClient(db);
   const zip = new JSZip();

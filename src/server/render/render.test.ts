@@ -64,9 +64,10 @@ describe("render layout (9)", () => {
   });
 
   it("keeps an offer with one long discount code inside the text area", async () => {
-    const svg = await textLayerSvg(input({ offer: "Use code SUMMERSALE2026FREESHIPPINGFORALL at checkout" }), { fades: false });
-    const box = await paintedBox(svg, { fromY: 900 });
-    expect(box.right).toBeLessThanOrEqual(AD_WIDTH - SAFE_ZONES.tiktok.right);
+    for (const offer of ["Use code SUMMERSALE2026FREESHIPPINGFORALL at checkout", "Use code WINTERMEGASALE2026FREESHIPPINGONALLORDERSWORLDWIDE"]) {
+      const box = await paintedBox(await textLayerSvg(input({ offer }), { fades: false }), { fromY: 900 });
+      expect(box.right).toBeLessThanOrEqual(AD_WIDTH - SAFE_ZONES.tiktok.right);
+    }
   });
 
   it("produces exactly 1080×1920 from a scene of another size", async () => {
