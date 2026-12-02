@@ -335,11 +335,11 @@ export type Database = {
             referencedColumns: ["id"]
           },
           {
-            foreignKeyName: "campaigns_session_id_fkey"
-            columns: ["session_id"]
+            foreignKeyName: "campaigns_session_brand_fkey"
+            columns: ["session_id", "brand_id"]
             isOneToOne: false
             referencedRelation: "sessions"
-            referencedColumns: ["id"]
+            referencedColumns: ["id", "brand_id"]
           },
         ]
       }

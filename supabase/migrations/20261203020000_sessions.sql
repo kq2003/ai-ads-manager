@@ -17,7 +17,7 @@ create trigger sessions_set_updated_at before update on public.sessions
 alter table public.sessions enable row level security;
 
 alter table public.chat_messages add column session_id uuid references public.sessions (id) on delete cascade;
-alter table public.campaigns add column session_id uuid references public.sessions (id) on delete cascade;
+alter table public.campaigns add column session_id uuid; -- foreign key below, together with brand_id
 
 -- Existing data: one session per brand that already has a chat or campaigns, holding all of them.
 insert into public.sessions (brand_id, title, created_at)
@@ -36,7 +36,7 @@ alter table public.campaigns alter column session_id set not null;
 drop index public.chat_messages_brand_id_created_at_idx;
 alter table public.chat_messages drop column brand_id;
 create index chat_messages_session_id_created_at_idx on public.chat_messages (session_id, created_at);
-create index campaigns_session_id_idx on public.campaigns (session_id);
+create index campaigns_session_id_brand_id_idx on public.campaigns (session_id, brand_id);
 
 -- A campaign's store is its session's store: the database refuses one that disagrees, so the two
 -- delete cascades (store → campaigns, session → campaigns) always act on the same rows.

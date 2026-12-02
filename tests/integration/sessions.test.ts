@@ -82,7 +82,7 @@ describe("sessions", () => {
     const mine = await store();
     const other = await store();
     const theirs = await currentSession(other.brand.id, db);
-    await expect(campaignsRepo(db).insertWithProducts({ brand_id: mine.brand.id, session_id: theirs.id, name: "x" }, [mine.product.id])).rejects.toThrow(/Database error/);
+    await expect(campaignsRepo(db).insertWithProducts({ brand_id: mine.brand.id, session_id: theirs.id, name: "x" }, [mine.product.id])).rejects.toThrow(/campaigns_session_brand_fkey/);
   });
 
   it("renaming a session that doesn't exist is not found", async () => {
