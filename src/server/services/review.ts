@@ -1,4 +1,5 @@
 import "server-only";
+import JSZip from "jszip";
 import type { AdView, BoardView, ReviewStatus } from "@/lib/ads";
 import { PreconditionError } from "@/lib/errors";
 import { adsRepo } from "../repositories/ads";
@@ -51,4 +52,38 @@ export async function setVariantStatus(brandId: string, variantId: string, statu
   else await variantsRepo(db).update(variantId, { status });
   const publicUrl = storageClient(db).publicUrl;
   return (await variantsRepo(db).listByAds([ad.id])).map((v) => toVariantView(v, campaign.id, publicUrl));
+}
+
+function slug(text: string): string {
+  return text
+    .toLowerCase()
+    .replace(/[^a-z0-9]+/g, "-")
+    .replace(/^-|-$/g, "")
+    .slice(0, 40);
+}
+
+/**
+ * GET /api/brands/[id]/export: a zip of the approved variants (one per ad at most, by the database
+ * rule), for one campaign or all of the brand's campaigns. Null when nothing is approved yet.
+ */
+export async function exportApproved(brandId: string, campaignId: string | null, db?: Db): Promise<{ zip: Buffer; count: number } | null> {
+  const campaigns = campaignId ? [await campaignsRepo(db).getById(campaignId)] : await campaignsRepo(db).listByBrand(brandId);
+  if (campaigns.some((c) => c.brand_id !== brandId)) throw new PreconditionError("That campaign belongs to another brand");
+  const ads = (await Promise.all(campaigns.map((c) => adsRepo(db).listByCampaign(c.id)))).flat();
+  const approved = (await variantsRepo(db).listByAds(ads.map((a) => a.id))).filter((v) => v.status === "approved" && v.image_path);
+  if (approved.length === 0) return null;
+  const products = new Map((await productsRepo(db).getByIds([...new Set(ads.map((a) => a.product_id))])).map((p) => [p.id, p.title]));
+  const campaignNames = new Map(campaigns.map((c) => [c.id, c.name]));
+  const storage = storageClient(db);
+  const zip = new JSZip();
+  await Promise.all(
+    approved.map(async (v, i) => {
+      const ad = ads.find((a) => a.id === v.ad_id)!;
+      const name = [String(i + 1).padStart(2, "0"), slug(campaignNames.get(ad.campaign_id) ?? ""), slug(products.get(ad.product_id) ?? ""), slug(v.headline)]
+        .filter(Boolean)
+        .join("_");
+      zip.file(`${name}.png`, await storage.download("ads", v.image_path!));
+    }),
+  );
+  return { zip: await zip.generateAsync({ type: "nodebuffer", compression: "STORE" }), count: approved.length };
 }
