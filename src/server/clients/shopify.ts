@@ -202,6 +202,9 @@ export async function fetchCatalog(
     try {
       first = parseFeedPage(origin, await fetchPageImpl(origin, 1));
     } catch (error) {
+      // A failure that isn't one of ours may be a bug in our parsing: log it, since research will
+      // quietly fall back to product pages.
+      if (!(error instanceof ExternalServiceError)) console.error("[shopify] feed page 1 failed", origin, error);
       lastError = asFeedError(error);
       continue;
     }

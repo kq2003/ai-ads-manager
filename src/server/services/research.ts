@@ -2,7 +2,7 @@ import "server-only";
 import sharp from "sharp";
 import { z } from "zod";
 import { ExternalServiceError } from "@/lib/errors";
-import { BrandFonts, readColors } from "@/lib/brand-kit";
+import { readColors, readFonts } from "@/lib/brand-kit";
 import { decodeDataUrl, isDataUrl } from "@/lib/images";
 import { isPublicHttpUrl, normalizeStoreUrl } from "@/lib/url";
 import type { ProductView } from "@/lib/campaign";
@@ -191,26 +191,28 @@ async function runResearch(brand: BrandRow, deps: ResearchDeps): Promise<Researc
   }
 
   const typography = branding?.raw?.typography?.fontFamilies;
-  const current = BrandFonts.safeParse(brand.fonts);
-  const stored = current.success ? current.data : { heading: null, body: null };
+  // Read again: an edit saved while research ran (another tab, the agent) must not be overwritten
+  // with the values read at the start.
+  const latest = await brands.getById(brandId);
+  const stored = readFonts(latest.fonts);
   // The uploaded heading font (headingAssetId) is kept with the names (review finding F7).
   const fonts = {
     ...stored,
     heading: stored.heading ?? typography?.heading ?? branding?.fonts[0] ?? null,
     body: stored.body ?? typography?.primary ?? branding?.fonts[1] ?? branding?.fonts[0] ?? null,
   };
-  const keptColors = readColors(brand.colors).length > 0;
-  const name = brand.name ?? voice?.name ?? branding?.brandName ?? null;
+  const keptColors = readColors(latest.colors).length > 0;
+  const name = latest.name ?? voice?.name ?? branding?.brandName ?? null;
   const productCount = await productsRepo(deps.db).countByBrand(brandId);
 
   await brands.update(brandId, {
     name,
-    colors: keptColors ? brand.colors : (branding?.colors ?? []),
+    colors: keptColors ? latest.colors : (branding?.colors ?? []),
     fonts,
-    voice: brand.voice ?? voice?.voice ?? null,
-    value_prop: brand.value_prop ?? voice?.valueProp ?? null,
-    audience: brand.audience ?? voice?.audience ?? null,
-    logo_asset_id: logoAssetId,
+    voice: latest.voice ?? voice?.voice ?? null,
+    value_prop: latest.value_prop ?? voice?.valueProp ?? null,
+    audience: latest.audience ?? voice?.audience ?? null,
+    logo_asset_id: latest.logo_asset_id ?? logoAssetId,
     branding_raw: (branding?.raw ?? null) as never,
     research_status: "needs_confirmation",
   });
@@ -221,8 +223,8 @@ async function runResearch(brand: BrandRow, deps: ResearchDeps): Promise<Researc
     productSource,
     productCount,
     needsProductLinks: productCount === 0,
-    logoFound: logoAssetId !== null,
-    colors: keptColors ? readColors(brand.colors).length : (branding?.colors.length ?? 0),
+    logoFound: (latest.logo_asset_id ?? logoAssetId) !== null,
+    colors: keptColors ? readColors(latest.colors).length : (branding?.colors.length ?? 0),
     fonts: [fonts.heading, fonts.body].filter((f): f is string => !!f),
     brandingFailed: branding === null,
   };
