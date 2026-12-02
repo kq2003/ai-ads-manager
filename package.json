@@ -10,14 +10,19 @@
     "build": "next build",
     "start": "next start",
     "lint": "eslint",
-    "typecheck": "next typegen && tsc --noEmit"
+    "typecheck": "next typegen && tsc --noEmit",
+    "test": "vitest run --project unit --passWithNoTests",
+    "test:integration": "vitest run --project integration",
+    "db:types": "supabase gen types typescript --remote --schema public > src/lib/database.types.ts"
   },
   "dependencies": {
     "@mendable/firecrawl-js": "^4.57.0",
+    "@supabase/supabase-js": "^2.120.0",
     "ai": "^7.0.185",
     "next": "16.4.6",
     "react": "19.3.0",
     "react-dom": "19.3.0",
+    "server-only": "^0.0.1",
     "sharp": "^0.35.6"
   },
   "devDependencies": {
@@ -29,6 +34,7 @@
     "eslint-config-next": "16.4.6",
     "tailwindcss": "4.3.3",
     "tsx": "^4.23.15",
-    "typescript": "^5"
+    "typescript": "^5",
+    "vitest": "^5.1.2"
   }
 }
