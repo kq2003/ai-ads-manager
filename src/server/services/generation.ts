@@ -193,18 +193,17 @@ export async function produceVariant(
   return done;
 }
 
-// Runs in progress in this server process, by campaign (generateAds) or ad (regenerateVariant).
-// The realistic double start, the model calling the tool twice in one step, happens inside one
-// request, so a process-level lock covers it; the "already generating" row check covers the rest.
-const running = new Set<string>();
-
-async function exclusive<T>(key: string, busyMessage: string, run: () => Promise<T>): Promise<T> {
-  if (running.has(key)) throw new PreconditionError(busyMessage);
-  running.add(key);
+/**
+ * One run per campaign (generateAds) or ad (regenerate, retry) at a time, across server processes:
+ * the claim is a conditional update of generating_since on the row, which only one request can win
+ * (gap PR F; replaces a per-process lock). A claim older than STUCK_AFTER_MS counts as abandoned.
+ */
+async function claimed<T>(claim: () => Promise<boolean>, release: () => Promise<void>, busyMessage: string, run: () => Promise<T>): Promise<T> {
+  if (!(await claim())) throw new PreconditionError(busyMessage);
   try {
     return await run();
   } finally {
-    running.delete(key);
+    await release().catch((error) => console.error("[generation] releasing the claim failed", error));
   }
 }
 
@@ -231,7 +230,21 @@ export type GenerateAdsResult = { campaignId: string; ads: number; drafts: numbe
 
 /** generateAds (agent tool): 4 ads for a confirmed campaign. */
 export async function generateAds(brandId: string, campaignId: string, deps: GenerationDeps = defaultGenerationDeps): Promise<GenerateAdsResult> {
-  return exclusive(`campaign:${campaignId}`, "Already generating these ads", () => runGenerateAds(brandId, campaignId, deps));
+  const repo = campaignsRepo(deps.db);
+  // The services' guard order (test 22): brand kit first, then the campaign; an unknown campaign
+  // is reported as such, not as busy (a claim on a missing row also fails).
+  const brand = await brandsRepo(deps.db).getById(brandId);
+  if (brand.research_status !== "ready") throw new PreconditionError("Confirm the brand kit before generating ads");
+  await repo.getById(campaignId).catch((error) => {
+    if (error instanceof NotFoundError) throw new PreconditionError("Set up a campaign with confirmCampaign first");
+    throw error;
+  });
+  return claimed(
+    () => repo.claim(campaignId, STUCK_AFTER_MS),
+    () => repo.release(campaignId),
+    "Already generating these ads",
+    () => runGenerateAds(brandId, campaignId, deps),
+  );
 }
 
 async function runGenerateAds(brandId: string, campaignId: string, deps: GenerationDeps): Promise<GenerateAdsResult> {
@@ -341,7 +354,44 @@ export async function regenerateVariant(
   deps: GenerationDeps = defaultGenerationDeps,
 ): Promise<{ variantId: string; version: number; status: string; error: string | null }> {
   const { ad } = await loadForVariant(brandId, variantId, deps.db);
-  return exclusive(`ad:${ad.id}`, "This ad is already generating", () => runRegenerate(brandId, variantId, options, deps));
+  const repo = adsRepo(deps.db);
+  return claimed(
+    () => repo.claim(ad.id, STUCK_AFTER_MS),
+    () => repo.release(ad.id),
+    "This ad is already generating",
+    () => runRegenerate(brandId, variantId, options, deps),
+  );
+}
+
+/**
+ * Retry on a failed tile (Kai, 12-02): runs the failed variant again in place, with its stored
+ * prompt, headline and CTA (a failed variant has no image to keep), without the agent. Only a
+ * failed variant (or one stuck past STUCK_AFTER_MS) can be retried.
+ */
+export async function retryVariant(brandId: string, variantId: string, deps: GenerationDeps = defaultGenerationDeps): Promise<VariantView> {
+  const { variant, ad, campaign, brand } = await loadForVariant(brandId, variantId, deps.db);
+  const storage = storageClient(deps.db);
+  if (toVariantView(variant, campaign.id, storage.publicUrl).status !== "failed") {
+    throw new PreconditionError("Only an ad that didn't finish can be retried");
+  }
+  const [product] = await productsRepo(deps.db).getByIds([ad.product_id]);
+  if (!product) throw new PreconditionError("This ad's product is no longer in the catalog");
+  const repo = adsRepo(deps.db);
+  return claimed(
+    () => repo.claim(ad.id, STUCK_AFTER_MS),
+    () => repo.release(ad.id),
+    "This ad is already generating",
+    async () => {
+      await checkLimit(deps, 1);
+      const kit = await loadRenderKit(brand, deps);
+      const guide = await loadGuide(campaign, deps.db);
+      const prompt = variant.prompt ?? scenePrompt({ productTitle: product.title, angle: ad.angle, guide: guide?.strength ?? null });
+      // created_at restarts, so the stuck rule and the limits measure this attempt.
+      const again = await variantsRepo(deps.db).update(variant.id, { status: "generating", error: null, created_at: new Date().toISOString() });
+      const done = await produceVariant({ brand, campaign, kit, guide, deps }, ad, product, again, prompt);
+      return toVariantView(done, campaign.id, storage.publicUrl);
+    },
+  );
 }
 
 async function runRegenerate(

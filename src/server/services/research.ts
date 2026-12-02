@@ -1,7 +1,7 @@
 import "server-only";
 import sharp from "sharp";
 import { z } from "zod";
-import { ExternalServiceError } from "@/lib/errors";
+import { ExternalServiceError, PreconditionError } from "@/lib/errors";
 import { readColors, readFonts } from "@/lib/brand-kit";
 import { decodeDataUrl, isDataUrl } from "@/lib/images";
 import { isPublicHttpUrl, normalizeStoreUrl } from "@/lib/url";
@@ -123,17 +123,27 @@ export async function readProductPages(
  * no feed, product pages linked from the homepage are read instead (Ruggable, probe T5). Every
  * failure degrades: no branding → empty brand kit fields to fill in; no products → needsProductLinks.
  */
+/** A research run takes about a minute; a claim older than this counts as abandoned. */
+const RESEARCH_STUCK_AFTER_MS = 5 * 60 * 1000;
+
 export async function researchStore(brandId: string, deps: ResearchDeps = defaultResearchDeps): Promise<ResearchSummary> {
   const brands = brandsRepo(deps.db);
   const brand = await brands.getById(brandId);
-  await brands.update(brandId, { research_status: "researching" });
+  // One research per store at a time, across chats and server processes (gap PR F): a second chat
+  // opened mid-research waits for the first instead of scraping the store again.
+  if (!(await brands.claim(brandId, RESEARCH_STUCK_AFTER_MS))) {
+    throw new PreconditionError("This store is being researched in another chat; try again in a minute");
+  }
   try {
+    await brands.update(brandId, { research_status: "researching" });
     return await runResearch(brand, deps);
   } catch (error) {
     // Don't leave the brand "researching" forever: the board shows "research failed" and the agent
     // can offer to try again.
     await brands.update(brandId, { research_status: "failed" }).catch(() => undefined);
     throw error;
+  } finally {
+    await brands.release(brandId).catch((error) => console.error("[research] releasing the claim failed", error));
   }
 }
 

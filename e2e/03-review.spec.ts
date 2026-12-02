@@ -54,6 +54,27 @@ test("the board panel hides, shows, and keeps the width it was dragged to (40, p
   expect(Math.abs((await panel.boundingBox())!.width - after)).toBeLessThan(4);
 });
 
+test("a failed tile's Retry makes the ad again without a chat message (41)", async ({ page }) => {
+  await openStore(page, "https://loopycases.com");
+  const board = page.getByRole("region", { name: "Board" });
+  const last = board.getByRole("list", { name: "Ads" }).getByRole("listitem").last();
+  await expect(last).toHaveAttribute("data-status", "draft");
+  // Mark the last ad's newest variant failed, as if its image had timed out.
+  const name = (await last.getAttribute("aria-label"))!;
+  const headline = name.replace(/^Ad \d+: /, "");
+  const db = localDb();
+  const { data: rows } = await db.from("ad_variants").select("id").eq("headline", headline).order("version", { ascending: false }).limit(1);
+  await db.from("ad_variants").update({ status: "failed", error: "Image generation failed: timeout" }).eq("id", rows![0].id);
+  await page.reload();
+  const chatMessages = page.getByRole("region", { name: "Agent chat" }).locator("[class*=is-user]");
+  const before = await chatMessages.count();
+  const tile = board.getByRole("list", { name: "Ads" }).getByRole("listitem").last();
+  await expect(tile).toHaveAttribute("data-status", "failed");
+  await tile.getByRole("button", { name: /^Retry ad \d+$/ }).click();
+  await expect(tile).toHaveAttribute("data-status", "draft", { timeout: 120_000 });
+  expect(await chatMessages.count()).toBe(before);
+});
+
 test("on a phone the board starts hidden and opens over the whole chat", async ({ page }) => {
   await page.setViewportSize({ width: 390, height: 844 });
   await openStore(page, "https://loopycases.com");

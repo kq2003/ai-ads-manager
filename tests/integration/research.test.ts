@@ -8,7 +8,7 @@ import loopyHome from "../fixtures/firecrawl-loopycases-home.json";
 import ruggableHome from "../fixtures/firecrawl-ruggable-home.json";
 import ruggableProduct from "../fixtures/firecrawl-ruggable-product.json";
 import type { Db } from "@/server/db";
-import { ExternalServiceError, RateLimitError } from "@/lib/errors";
+import { ExternalServiceError, PreconditionError, RateLimitError } from "@/lib/errors";
 import { parseFeedPage } from "@/server/clients/shopify";
 import { toBrandingResult, toCatalogProductFromPage } from "@/server/clients/firecrawl";
 import { researchStore, type ResearchDeps } from "@/server/services/research";
@@ -204,6 +204,27 @@ describe("new-store limit (34)", () => {
     const again = await startBrand(`www.${new URL(first.brand.store_url).hostname}/products/x`, { db, limitPerHour: limit });
     expect(again).toMatchObject({ existed: true });
     expect(again.brand.id).toBe(first.brand.id);
+  });
+});
+
+describe("research claim (gap PR F)", () => {
+  it("a second research of the same store while one runs is refused, and the claim is released after", async () => {
+    const { brand } = await startBrand(`https://claim-${tag()}.example`, { db, limitPerHour: 10_000 });
+    created.push(brand.id);
+    let release: () => void = () => {};
+    const gate = new Promise<void>((resolve) => (release = resolve));
+    const slow = baseDeps({
+      getBranding: async () => {
+        await gate;
+        return toBrandingResult({ branding: loopyHome.branding as unknown as BrandingProfile, markdown: loopyHome.markdown });
+      },
+    });
+    const first = researchStore(brand.id, slow);
+    await new Promise((r) => setTimeout(r, 200));
+    await expect(researchStore(brand.id, baseDeps({}))).rejects.toBeInstanceOf(PreconditionError);
+    release();
+    await first;
+    await expect(researchStore(brand.id, baseDeps({}))).resolves.toMatchObject({ productSource: "shopify" });
   });
 });
 

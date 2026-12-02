@@ -11,7 +11,7 @@ import { deleteSession, recordToolOutput, renameSession, sessionOfBrand, startSe
 import type { SessionView } from "@/lib/sessions";
 import { productViews } from "@/server/services/research";
 import { REVIEW_STATUSES, VariantTextInput, type ReviewStatus, type VariantView } from "@/lib/ads";
-import { editVariantText } from "@/server/services/generation";
+import { editVariantText, retryVariant } from "@/server/services/generation";
 import { setVariantStatus } from "@/server/services/review";
 
 // Server actions: the API layer for button and form writes (Technical Design section 4).
@@ -167,6 +167,17 @@ export async function editVariantTextAction(brandId: string, variantId: string, 
     return { ok: true, data: await editVariantText(brandId, variantId, text.data) };
   } catch (error) {
     return failure("editVariantTextAction", error);
+  }
+}
+
+/** Retry on a failed tile (Kai, 12-02): runs that ad's image again right away, without the agent. */
+export async function retryVariantAction(brandId: string, variantId: string): Promise<ActionResult<VariantView>> {
+  const ids = z.tuple([BrandId, VariantId]).safeParse([brandId, variantId]);
+  if (!ids.success) return { ok: false, message: "Unknown ad" };
+  try {
+    return { ok: true, data: await retryVariant(brandId, variantId) };
+  } catch (error) {
+    return failure("retryVariantAction", error);
   }
 }
 

@@ -8,6 +8,28 @@ export type BrandRow = Tables<"brands">;
 
 export function brandsRepo(db: Db = serverDb()) {
   return {
+    /**
+     * Claims the store for one run: a single conditional update, so of two requests (two tool calls,
+     * two tabs, two servers) only one gets the row back. A claim older than `staleAfterMs` counts as
+     * abandoned (a run that died).
+     */
+    async claim(id: string, staleAfterMs: number): Promise<boolean> {
+      const staleBefore = new Date(Date.now() - staleAfterMs).toISOString();
+      const rows = unwrap(
+        await db
+          .from("brands")
+          .update({ researching_since: new Date().toISOString() })
+          .eq("id", id)
+          .or(`researching_since.is.null,researching_since.lt.${staleBefore}`)
+          .select("id"),
+      );
+      return rows.length === 1;
+    },
+
+    async release(id: string): Promise<void> {
+      unwrapMaybe(await db.from("brands").update({ researching_since: null }).eq("id", id));
+    },
+
     async getById(id: string): Promise<BrandRow> {
       const row = unwrapMaybe(await db.from("brands").select("*").eq("id", id).maybeSingle());
       if (!row) throw new NotFoundError(`Brand ${id} not found`);

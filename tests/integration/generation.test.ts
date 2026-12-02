@@ -1,13 +1,13 @@
 // Test cases 16, 17 and 18 (Technical Design section 8): generation against the local Supabase
 // (database + Storage), with the text and image models replaced by fakes.
-import { afterAll, describe, expect, it } from "vitest";
+import { afterAll, describe, expect, it, vi } from "vitest";
 import { readFileSync } from "node:fs";
 import path from "node:path";
 import sharp from "sharp";
 import type { Db } from "@/server/db";
 import { ExternalServiceError, PreconditionError, RateLimitError } from "@/lib/errors";
 import type { AdCopy, VariantDataPart } from "@/lib/ads";
-import { editVariantText, generateAds, regenerateVariant, type GenerationDeps } from "@/server/services/generation";
+import { editVariantText, generateAds, regenerateVariant, retryVariant, type GenerationDeps } from "@/server/services/generation";
 import { getBoard, setVariantStatus } from "@/server/services/review";
 import { brandsRepo } from "@/server/repositories/brands";
 import { uploadAsset } from "@/server/services/brand";
@@ -156,6 +156,57 @@ describe("generateAds", () => {
     const statuses = (await getBoard(brand.id, campaign.id, db)).ads.map((a) => a.variants[0]);
     expect(statuses.filter((v) => v.status === "failed")).toEqual([expect.objectContaining({ error: "Image generation failed: timeout" })]);
     expect(statuses.filter((v) => v.status === "draft")).toHaveLength(3);
+  });
+
+  it("two simultaneous runs for one campaign make exactly 4 ads, as from two server processes (41, claims)", async () => {
+    const { brand, campaign, products } = await setup();
+    // A second copy of the generation module, as a second server process would have: nothing in
+    // memory is shared, only the database.
+    vi.resetModules();
+    const other = await import("@/server/services/generation");
+    let copyCalls = 0;
+    const counting = () => {
+      const deps = fakeDeps(products);
+      const write = deps.writeCopy;
+      return { ...deps, writeCopy: async (args: Parameters<typeof write>[0]) => (copyCalls++, write(args)) };
+    };
+    const results = await Promise.allSettled([generateAds(brand.id, campaign.id, counting()), other.generateAds(brand.id, campaign.id, counting())]);
+    expect(results.filter((r) => r.status === "fulfilled")).toHaveLength(1);
+    // The second is refused before it pays for a model call.
+    expect(copyCalls).toBe(1);
+    expect(results.find((r) => r.status === "rejected")).toMatchObject({ reason: expect.objectContaining({ name: "PreconditionError" }) });
+    expect(await adsRepo(db).listByCampaign(campaign.id)).toHaveLength(4);
+  });
+
+  it("a run that fails releases its claim, so the next run can start", async () => {
+    const { brand, campaign, products } = await setup();
+    const broken = fakeDeps(products, {
+      writeCopy: async () => {
+        throw new ExternalServiceError("gateway", "copy_failed", "Writing the ads failed", true);
+      },
+    });
+    await expect(generateAds(brand.id, campaign.id, broken)).rejects.toBeInstanceOf(ExternalServiceError);
+    await expect(generateAds(brand.id, campaign.id, fakeDeps(products))).resolves.toMatchObject({ drafts: 4 });
+  });
+
+  it("Retry runs a failed ad again in place and refuses one that finished (41)", async () => {
+    const { brand, campaign, products } = await setup();
+    let call = 0;
+    await generateAds(
+      brand.id,
+      campaign.id,
+      fakeDeps(products, {
+        generateImage: async () => {
+          if (++call === 1) throw new ExternalServiceError("gateway", "image_failed", "Image generation failed: timeout", true);
+          return { bytes: await scene, mediaType: "image/png", model: "fake-image-model" };
+        },
+      }),
+    );
+    const board = await getBoard(brand.id, campaign.id, db);
+    const failed = board.ads.flatMap((a) => a.variants).find((v) => v.status === "failed")!;
+    const done = await retryVariant(brand.id, failed.id, fakeDeps(products));
+    expect(done).toMatchObject({ id: failed.id, status: "draft", version: 1, error: null });
+    await expect(retryVariant(brand.id, done.id, fakeDeps(products))).rejects.toBeInstanceOf(PreconditionError);
   });
 
   it("the generation limit refuses before any model call (12, service)", async () => {

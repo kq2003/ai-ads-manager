@@ -1,16 +1,20 @@
 "use client";
 
-import { AlertCircleIcon } from "lucide-react";
-import type { AdView, VariantView } from "@/lib/ads";
+import { useState, useTransition } from "react";
+import { useQueryClient } from "@tanstack/react-query";
+import { AlertCircleIcon, RotateCwIcon } from "lucide-react";
+import { retryVariantAction } from "@/app/actions";
+import { boardCache, type AdView, type VariantView } from "@/lib/ads";
 import { useBoard } from "@/hooks/use-board";
 import { Badge } from "@/components/ui/badge";
+import { Button } from "@/components/ui/button";
 import { Shimmer } from "@/components/ai-elements/shimmer";
 
 // The Ads tab (Product & UX Design, step 5): one 9:16 tile per ad, showing its newest variant.
 // Tiles appear as "generating…" and switch to the finished image as data-variant parts arrive.
 // Each tile is named by its board position ("Ad 1"), the name the agent will use too (Kai, 12-02);
 // the board is sorted by ads.position, so the list order is that position. A finished tile shows
-// "Review" on hover or keyboard focus.
+// "Review" on hover or keyboard focus; a failed one has Retry, which runs directly (Kai, 12-02).
 
 export function latestVariant(ad: AdView): VariantView | undefined {
   return ad.variants.at(-1);
@@ -28,13 +32,19 @@ export function AdsGrid({ brandId, campaignId, onOpen }: { brandId: string; camp
     );
   }
   const reviewable = ads.some((ad) => REVIEWABLE.includes(latestVariant(ad)?.status ?? ""));
+  const failed = ads.map((ad) => latestVariant(ad)).filter((v): v is VariantView => v?.status === "failed");
   return (
     <div className="@container flex w-full flex-col gap-3">
-      {reviewable && onOpen ? <p className="text-muted-foreground text-xs">Click an ad to review it: approve, reject, or ask for changes.</p> : null}
+      {(reviewable && onOpen) || failed.length > 1 ? (
+        <div className="flex min-h-8 items-center justify-between gap-2 text-muted-foreground text-xs">
+          <span>{reviewable && onOpen ? "Click an ad to review it: approve, reject, or ask for changes." : ""}</span>
+          {failed.length > 1 ? <RetryAll brandId={brandId} campaignId={campaignId} variants={failed} /> : null}
+        </div>
+      ) : null}
       {/* Columns follow the panel's width, not the window's: the panel can be dragged narrow. */}
       <ul aria-label="Ads" className="grid w-full grid-cols-2 gap-4 @2xl:grid-cols-4">
         {ads.map((ad, i) => (
-          <AdTile key={ad.id} ad={ad} position={i + 1} onOpen={onOpen} />
+          <AdTile key={ad.id} brandId={brandId} campaignId={campaignId} ad={ad} position={i + 1} onOpen={onOpen} />
         ))}
       </ul>
     </div>
@@ -43,10 +53,42 @@ export function AdsGrid({ brandId, campaignId, onOpen }: { brandId: string; camp
 
 const REVIEWABLE = ["draft", "approved", "rejected"];
 
-function AdTile({ ad, position, onOpen }: { ad: AdView; position: number; onOpen?: (adId: string) => void }) {
+/** Runs Retry for failed variants and refreshes the board when they're done. */
+function useRetry(brandId: string, campaignId: string) {
+  const queryClient = useQueryClient();
+  const [pending, startTransition] = useTransition();
+  const [error, setError] = useState<string | null>(null);
+  const retry = (variantIds: string[]) =>
+    startTransition(async () => {
+      setError(null);
+      const results = await Promise.all(
+        variantIds.map((id) => retryVariantAction(brandId, id).catch(() => ({ ok: false as const, message: "Couldn't retry. Check your connection." }))),
+      );
+      const problem = results.find((r) => !r.ok);
+      if (problem && !problem.ok) setError(problem.message);
+      await queryClient.invalidateQueries({ queryKey: boardCache.key(brandId, campaignId) });
+    });
+  return { retry, pending, error };
+}
+
+function RetryAll({ brandId, campaignId, variants }: { brandId: string; campaignId: string; variants: VariantView[] }) {
+  const { retry, pending, error } = useRetry(brandId, campaignId);
+  return (
+    <span className="flex items-center gap-2">
+      {error ? <span role="alert" className="text-destructive">{error}</span> : null}
+      <Button type="button" size="sm" variant="outline" disabled={pending} onClick={() => retry(variants.map((v) => v.id))}>
+        <RotateCwIcon className={pending ? "animate-spin" : ""} /> Retry failed ({variants.length})
+      </Button>
+    </span>
+  );
+}
+
+function AdTile({ brandId, campaignId, ad, position, onOpen }: { brandId: string; campaignId: string; ad: AdView; position: number; onOpen?: (adId: string) => void }) {
   const variant = latestVariant(ad);
-  const status = variant?.status ?? "generating";
-  const openable = !!onOpen && status !== "generating";
+  const { retry, pending, error } = useRetry(brandId, campaignId);
+  // A retry in flight shows as generating; a failed tile is retried, not opened.
+  const status = pending ? "generating" : (variant?.status ?? "generating");
+  const openable = !!onOpen && status !== "generating" && status !== "failed";
   return (
     <li aria-label={`Ad ${position}: ${variant?.headline ?? ad.headline}`} data-status={status} className="flex flex-col gap-1.5">
       <button
@@ -77,6 +119,16 @@ function AdTile({ ad, position, onOpen }: { ad: AdView; position: number; onOpen
           <img src={variant.imageUrl} alt={`Ad: ${variant.headline}`} className="size-full object-cover" />
         ) : null}
       </button>
+      {status === "failed" && variant ? (
+        <Button type="button" size="sm" variant="outline" onClick={() => retry([variant.id])} aria-label={`Retry ad ${position}`}>
+          <RotateCwIcon /> Retry
+        </Button>
+      ) : null}
+      {error ? (
+        <p role="alert" className="text-destructive text-xs">
+          {error}
+        </p>
+      ) : null}
       <div className="flex items-center justify-between gap-2 text-xs">
         <span className="line-clamp-1 text-muted-foreground">
           <span className="font-medium text-foreground">Ad {position}</span> · {ad.productTitle}
