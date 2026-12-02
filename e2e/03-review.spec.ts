@@ -18,6 +18,52 @@ async function openFirstAd(page: Page) {
   return { drawer, label };
 }
 
+test("tiles are named Ad 1–4 and show Review on hover (40, part)", async ({ page }) => {
+  await openStore(page, "https://loopycases.com");
+  const ads = page.getByRole("list", { name: "Ads" }).getByRole("listitem");
+  await expect(ads.first()).toHaveAccessibleName(/^Ad 1: /);
+  await expect(ads.nth(3)).toHaveAccessibleName(/^Ad 4: /);
+  const tile = page.locator('[data-status="draft"], [data-status="approved"]').first();
+  // The overlay is always in the page and fades in on hover, so check its opacity.
+  const review = tile.getByText("Review", { exact: true });
+  await expect(review).toHaveCSS("opacity", "0");
+  await tile.getByRole("button").hover();
+  await expect(review).toHaveCSS("opacity", "1");
+});
+
+test("the board panel hides, shows, and keeps the width it was dragged to (40, part)", async ({ page }) => {
+  await page.setViewportSize({ width: 1280, height: 800 });
+  await openStore(page, "https://loopycases.com");
+  const panel = page.getByTestId("board-panel");
+  await expect(panel).toBeVisible();
+  await page.getByRole("button", { name: "Hide board" }).click();
+  await expect(panel).toBeHidden();
+  await page.getByRole("button", { name: "Show board" }).click();
+  await expect(panel).toBeVisible();
+
+  const before = (await panel.boundingBox())!.width;
+  const handle = (await page.getByRole("separator", { name: "Resize board" }).boundingBox())!;
+  await page.mouse.move(handle.x + handle.width / 2, handle.y + handle.height / 2);
+  await page.mouse.down();
+  await page.mouse.move(handle.x - 150, handle.y + handle.height / 2, { steps: 5 });
+  await page.mouse.up();
+  const after = (await panel.boundingBox())!.width;
+  expect(after).toBeGreaterThan(before + 100);
+  await page.reload();
+  await expect(panel).toBeVisible();
+  expect(Math.abs((await panel.boundingBox())!.width - after)).toBeLessThan(4);
+});
+
+test("on a phone the board starts hidden and opens over the whole chat", async ({ page }) => {
+  await page.setViewportSize({ width: 390, height: 844 });
+  await openStore(page, "https://loopycases.com");
+  const panel = page.getByTestId("board-panel");
+  await expect(panel).toBeHidden();
+  await page.getByRole("button", { name: "Show board" }).click();
+  await expect(panel).toBeVisible();
+  expect((await panel.boundingBox())!.width).toBeGreaterThan(380);
+});
+
 test("the drawer shows the ad with safe zones, and a text edit redraws it without a new image", async ({ page }) => {
   const { drawer } = await openFirstAd(page);
   await expect(drawer.getByTestId("safe-zone-top")).toBeVisible();

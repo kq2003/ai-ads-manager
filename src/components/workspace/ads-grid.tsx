@@ -8,6 +8,9 @@ import { Shimmer } from "@/components/ai-elements/shimmer";
 
 // The Ads tab (Product & UX Design, step 5): one 9:16 tile per ad, showing its newest variant.
 // Tiles appear as "generating…" and switch to the finished image as data-variant parts arrive.
+// Each tile is named by its board position ("Ad 1"), the name the agent will use too (Kai, 12-02);
+// the board is sorted by ads.position, so the list order is that position. A finished tile shows
+// "Review" on hover or keyboard focus.
 
 export function latestVariant(ad: AdView): VariantView | undefined {
   return ad.variants.at(-1);
@@ -24,26 +27,40 @@ export function AdsGrid({ brandId, campaignId, onOpen }: { brandId: string; camp
       </div>
     );
   }
+  const reviewable = ads.some((ad) => REVIEWABLE.includes(latestVariant(ad)?.status ?? ""));
   return (
-    <ul aria-label="Ads" className="grid w-full grid-cols-2 gap-4 lg:grid-cols-4">
-      {ads.map((ad) => (
-        <AdTile key={ad.id} ad={ad} onOpen={onOpen} />
-      ))}
-    </ul>
+    <div className="@container flex w-full flex-col gap-3">
+      {reviewable && onOpen ? <p className="text-muted-foreground text-xs">Click an ad to review it: approve, reject, or ask for changes.</p> : null}
+      {/* Columns follow the panel's width, not the window's: the panel can be dragged narrow. */}
+      <ul aria-label="Ads" className="grid w-full grid-cols-2 gap-4 @2xl:grid-cols-4">
+        {ads.map((ad, i) => (
+          <AdTile key={ad.id} ad={ad} position={i + 1} onOpen={onOpen} />
+        ))}
+      </ul>
+    </div>
   );
 }
 
-function AdTile({ ad, onOpen }: { ad: AdView; onOpen?: (adId: string) => void }) {
+const REVIEWABLE = ["draft", "approved", "rejected"];
+
+function AdTile({ ad, position, onOpen }: { ad: AdView; position: number; onOpen?: (adId: string) => void }) {
   const variant = latestVariant(ad);
   const status = variant?.status ?? "generating";
+  const openable = !!onOpen && status !== "generating";
   return (
-    <li aria-label={`Ad: ${variant?.headline ?? ad.headline}`} data-status={status} className="flex flex-col gap-1.5">
+    <li aria-label={`Ad ${position}: ${variant?.headline ?? ad.headline}`} data-status={status} className="flex flex-col gap-1.5">
       <button
         type="button"
         onClick={() => onOpen?.(ad.id)}
-        disabled={!onOpen || status === "generating"}
-        className="relative aspect-[9/16] w-full overflow-hidden rounded-xl border bg-muted/40 text-left"
+        disabled={!openable}
+        aria-label={openable ? `Review ad ${position}` : `Ad ${position}`}
+        className="group relative aspect-[9/16] w-full overflow-hidden rounded-xl border bg-muted/40 text-left"
       >
+        {openable && REVIEWABLE.includes(status) ? (
+          <span className="absolute inset-0 z-10 flex items-center justify-center bg-black/40 font-medium text-sm text-white opacity-0 transition-opacity group-hover:opacity-100 group-focus-visible:opacity-100">
+            Review
+          </span>
+        ) : null}
         {status === "generating" ? (
           <div className="flex size-full flex-col items-center justify-center gap-2 p-3 text-center text-sm">
             <Shimmer>Generating…</Shimmer>
@@ -61,7 +78,9 @@ function AdTile({ ad, onOpen }: { ad: AdView; onOpen?: (adId: string) => void })
         ) : null}
       </button>
       <div className="flex items-center justify-between gap-2 text-xs">
-        <span className="line-clamp-1 text-muted-foreground">{ad.productTitle}</span>
+        <span className="line-clamp-1 text-muted-foreground">
+          <span className="font-medium text-foreground">Ad {position}</span> · {ad.productTitle}
+        </span>
         <Badge variant={status === "approved" ? "default" : "secondary"}>
           {status === "generating" ? "generating" : status}
           {variant && variant.version > 1 ? ` · v${variant.version}` : ""}

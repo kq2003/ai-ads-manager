@@ -57,6 +57,7 @@ export function ChatPanel({
   initialMessages,
   onCampaignConfirmed,
   registerAsk,
+  className = "",
 }: {
   session: WorkspaceSession;
   brand: WorkspaceBrand;
@@ -64,6 +65,7 @@ export function ChatPanel({
   onCampaignConfirmed: (campaignId: string) => void;
   /** Lets the board send a chat message (e.g. "+ New campaign"). */
   registerAsk: (ask: AskFn) => void;
+  className?: string;
 }) {
   const queryClient = useQueryClient();
   const { messages, sendMessage, addToolOutput, status, stop, error } = useChat({
@@ -121,7 +123,7 @@ export function ChatPanel({
   }, [registerAsk, sendMessage, busy, waiting]);
 
   return (
-    <section aria-label="Agent chat" className="flex min-h-0 flex-col border-r">
+    <section aria-label="Agent chat" className={`flex min-h-0 flex-col ${className}`}>
       <Conversation className="min-h-0 flex-1">
         <ConversationContent>
           {messages.map((message) => (
