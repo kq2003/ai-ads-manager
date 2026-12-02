@@ -58,6 +58,7 @@ export async function listSessions(brandId?: string, db?: Db): Promise<SessionVi
 export async function renameSession(id: string, title: string, db?: Db): Promise<SessionView> {
   const clean = title.trim().slice(0, 80);
   if (!clean) throw new ValidationError("Give the chat a name");
+  await sessionsRepo(db).getById(id); // an unknown session is a 404, not a database error
   await sessionsRepo(db).update(id, { title: clean, title_set_by: "user" });
   return getSession(id, db);
 }

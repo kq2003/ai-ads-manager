@@ -25,7 +25,7 @@ export function sessionsRepo(db: Db = serverDb()) {
     async list(opts: { brandId?: string; limit?: number } = {}): Promise<SessionListRow[]> {
       let query = db.from("sessions").select("*, brands(name, store_url)");
       if (opts.brandId) query = query.eq("brand_id", opts.brandId);
-      return unwrap(await query.order("updated_at", { ascending: false }).limit(opts.limit ?? 200)) as SessionListRow[];
+      return unwrap(await query.order("updated_at", { ascending: false }).order("id").limit(opts.limit ?? 200)) as SessionListRow[];
     },
 
     async update(id: string, values: TablesUpdate<"sessions">): Promise<SessionRow> {

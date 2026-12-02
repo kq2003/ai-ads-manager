@@ -37,3 +37,9 @@ drop index public.chat_messages_brand_id_created_at_idx;
 alter table public.chat_messages drop column brand_id;
 create index chat_messages_session_id_created_at_idx on public.chat_messages (session_id, created_at);
 create index campaigns_session_id_idx on public.campaigns (session_id);
+
+-- A campaign's store is its session's store: the database refuses one that disagrees, so the two
+-- delete cascades (store → campaigns, session → campaigns) always act on the same rows.
+alter table public.sessions add constraint sessions_id_brand_id_unique unique (id, brand_id);
+alter table public.campaigns add constraint campaigns_session_brand_fkey
+  foreign key (session_id, brand_id) references public.sessions (id, brand_id) on delete cascade;

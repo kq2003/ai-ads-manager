@@ -3,7 +3,7 @@
 import { afterAll, describe, expect, it } from "vitest";
 import type { UIMessage } from "ai";
 import type { Db } from "@/server/db";
-import { PreconditionError } from "@/lib/errors";
+import { NotFoundError, PreconditionError } from "@/lib/errors";
 import { currentSession, deleteSession, listSessions, loadHistory, renameSession, saveMessages } from "@/server/services/chat";
 import { saveCampaign } from "@/server/services/campaign";
 import { brandsRepo } from "@/server/repositories/brands";
@@ -76,6 +76,17 @@ describe("sessions", () => {
     const other = await store();
     const theirs = await currentSession(other.brand.id, db);
     await expect(saveCampaign(mine.brand.id, theirs.id, campaignInput(mine.product.id), db)).rejects.toBeInstanceOf(PreconditionError);
+  });
+
+  it("the database refuses a campaign whose store and session disagree", async () => {
+    const mine = await store();
+    const other = await store();
+    const theirs = await currentSession(other.brand.id, db);
+    await expect(campaignsRepo(db).insertWithProducts({ brand_id: mine.brand.id, session_id: theirs.id, name: "x" }, [mine.product.id])).rejects.toThrow(/Database error/);
+  });
+
+  it("renaming a session that doesn't exist is not found", async () => {
+    await expect(renameSession(crypto.randomUUID(), "x", db)).rejects.toBeInstanceOf(NotFoundError);
   });
 
   it("rename survives a reload, and the sidebar route filters by store", async () => {
