@@ -6,7 +6,7 @@ import { decodeDataUrl, isDataUrl } from "@/lib/images";
 import { isPublicHttpUrl, normalizeStoreUrl } from "@/lib/url";
 import { LIMITS } from "../limits";
 import type { Db } from "../db";
-import { fetchCatalog, probeFeed, type CatalogProduct } from "../clients/shopify";
+import { fetchCatalog, fetchCurrency, probeFeed, type CatalogProduct } from "../clients/shopify";
 import { getBranding, productLinks, readProduct, type BrandingResult } from "../clients/firecrawl";
 import { fetchBytes } from "../clients/http";
 import { generateStructured } from "../clients/gateway";
@@ -30,6 +30,7 @@ export type BrandVoice = z.infer<typeof BrandVoice>;
 export type ResearchDeps = {
   db?: Db;
   fetchCatalog: typeof fetchCatalog;
+  fetchCurrency: (storeUrl: string) => Promise<string | null>;
   getBranding: typeof getBranding;
   readProduct: typeof readProduct;
   inferVoice: (input: { storeUrl: string; markdown: string; productLines: string[]; brandName: string | null }) => Promise<BrandVoice>;
@@ -38,6 +39,7 @@ export type ResearchDeps = {
 
 export const defaultResearchDeps: ResearchDeps = {
   fetchCatalog,
+  fetchCurrency: (storeUrl) => fetchCurrency(storeUrl),
   getBranding,
   readProduct,
   fetchBytes,
@@ -125,9 +127,11 @@ export async function researchStore(brandId: string, deps: ResearchDeps = defaul
   const brand = await brands.getById(brandId);
   await brands.update(brandId, { research_status: "researching" });
 
-  const [catalogResult, brandingResult] = await Promise.allSettled([
+  const startedAt = new Date().toISOString();
+  const [catalogResult, brandingResult, currencyResult] = await Promise.allSettled([
     deps.fetchCatalog(brand.store_url),
     deps.getBranding(brand.store_url),
+    deps.fetchCurrency(brand.store_url),
   ]);
   const branding: BrandingResult | null = brandingResult.status === "fulfilled" ? brandingResult.value : null;
 
@@ -136,6 +140,8 @@ export async function researchStore(brandId: string, deps: ResearchDeps = defaul
   if (catalogResult.status === "fulfilled" && catalogResult.value.products.length) {
     catalog = catalogResult.value.products;
     await productsRepo(deps.db).upsertCatalog(brandId, catalog);
+    // Researching again: products that left the feed are archived (kept for their ads, never listed).
+    await productsRepo(deps.db).archiveNotSeenSince(brandId, "shopify", startedAt);
     productSource = "shopify";
   } else if (branding?.markdown) {
     const links = productLinks(branding.markdown, brand.store_url, LIMITS.productPagesPerResearch);
@@ -188,6 +194,9 @@ export async function researchStore(brandId: string, deps: ResearchDeps = defaul
     audience: voice?.audience ?? null,
     logo_asset_id: logoAssetId ?? brand.logo_asset_id,
     branding_raw: (branding?.raw ?? null) as never,
+    // Saved for Suggest with AI on the brand kit card, which needs the same text research read.
+    homepage_text: branding?.markdown ? branding.markdown.slice(0, LIMITS.homepageCharsForLlm) : brand.homepage_text,
+    currency: (currencyResult.status === "fulfilled" ? currencyResult.value : null) ?? brand.currency,
     research_status: "needs_confirmation",
   });
 

@@ -93,3 +93,13 @@ describe("isOnSale (5)", () => {
     expect(isOnSale(null, 49.99)).toBe(false);
   });
 });
+
+describe("fetchCurrency", () => {
+  const respond = (status: number, body = "") => Promise.resolve(new Response(body, { status }));
+  it("reads meta.json, falls back to cart.js, and returns null when neither answers", async () => {
+    const { fetchCurrency } = await import("./shopify");
+    expect(await fetchCurrency("https://mejuri.com", (url) => (url.endsWith("/meta.json") ? respond(200, '{"currency":"CAD"}') : respond(404)))).toBe("CAD");
+    expect(await fetchCurrency("https://ridge.com", (url) => (url.endsWith("/cart.js") ? respond(200, '{"token":"x","currency":"USD"}') : respond(403)))).toBe("USD");
+    expect(await fetchCurrency("https://x.example", () => respond(404))).toBeNull();
+  });
+});

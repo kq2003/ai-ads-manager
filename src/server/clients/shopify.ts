@@ -212,3 +212,26 @@ export async function probeFeed(storeUrl: string): Promise<{ store: string; orig
   }
   return { store: storeUrl, origin: null, feed: false, ...last };
 }
+
+const CURRENCY = /"currency"\s*:\s*"([A-Z]{3})"/;
+
+/**
+ * The store's currency (ISO code) from Shopify's public /meta.json, or /cart.js where meta.json is
+ * blocked (Ridge returns 403 on meta.json). Checked 12-02: Loopy, Allbirds, Death Wish, Ridge USD;
+ * Mejuri CAD. Null when neither answers; prices are then shown without a symbol.
+ */
+export async function fetchCurrency(storeUrl: string, fetchImpl: (url: string) => Promise<Response> = (url) => fetchUntrusted(url, 10_000)): Promise<string | null> {
+  for (const origin of feedOrigins(storeUrl)) {
+    for (const path of ["/meta.json", "/cart.js"]) {
+      try {
+        const response = await fetchImpl(`${origin}${path}`);
+        if (!response.ok) continue;
+        const match = (await response.text()).slice(0, 20_000).match(CURRENCY);
+        if (match) return match[1];
+      } catch {
+        // try the next address
+      }
+    }
+  }
+  return null;
+}

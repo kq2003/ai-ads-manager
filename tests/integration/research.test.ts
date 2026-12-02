@@ -30,6 +30,7 @@ const pngLogo = sharp({ create: { width: 40, height: 20, channels: 3, background
 const baseDeps = (overrides: Partial<ResearchDeps>): ResearchDeps => ({
   db,
   fetchCatalog: async (storeUrl) => ({ products: parseFeedPage(storeUrl, loopyFeed).products, pages: 1, origin: storeUrl }),
+  fetchCurrency: async () => "USD",
   getBranding: async () => toBrandingResult({ branding: loopyHome.branding as unknown as BrandingProfile, markdown: loopyHome.markdown }),
   readProduct: async () => null,
   fetchBytes: async () => ({ bytes: await pngLogo, contentType: "image/png" }),
@@ -144,5 +145,29 @@ describe("new-store limit (34)", () => {
     const again = await startBrand(`www.${new URL(first.brand.store_url).hostname}/products/x`, { db, limitPerHour: limit });
     expect(again).toMatchObject({ existed: true });
     expect(again.brand.id).toBe(first.brand.id);
+  });
+});
+
+describe("research saves what the brand kit card needs, and archives products that left the store", () => {
+  it("stores the trimmed homepage text and the currency", async () => {
+    const { brand } = await startBrand(`text-${tag()}.example`, { db, limitPerHour: 1000 });
+    created.push(brand.id);
+    await researchStore(brand.id, baseDeps({ fetchCurrency: async () => "CAD" }));
+    const saved = await brandsRepo(db).getById(brand.id);
+    expect(saved.currency).toBe("CAD");
+    expect(saved.homepage_text?.length).toBeGreaterThan(100);
+    expect(saved.homepage_text?.length).toBeLessThanOrEqual(12_000);
+  });
+
+  it("archives products that are no longer in the feed on a second research", async () => {
+    const { brand } = await startBrand(`again-${tag()}.example`, { db, limitPerHour: 1000 });
+    created.push(brand.id);
+    const all = parseFeedPage("https://x.example", loopyFeed).products;
+    await researchStore(brand.id, baseDeps({ fetchCatalog: async () => ({ products: all, pages: 1, origin: "https://x.example" }) }));
+    const fewer = all.slice(0, 10);
+    await researchStore(brand.id, baseDeps({ fetchCatalog: async () => ({ products: fewer, pages: 1, origin: "https://x.example" }) }));
+    expect(await productsRepo(db).countByBrand(brand.id)).toBe(10);
+    const { count } = await db.from("products").select("id", { count: "exact", head: true }).eq("brand_id", brand.id).not("archived_at", "is", null);
+    expect(count).toBe(all.length - 10);
   });
 });
