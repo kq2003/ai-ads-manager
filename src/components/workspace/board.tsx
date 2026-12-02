@@ -75,7 +75,7 @@ export function Board({
     <section aria-label="Board" className="flex min-h-0 flex-1 flex-col gap-4 overflow-y-auto p-6">
       <div className="flex flex-wrap items-start justify-between gap-3">
         <div className="flex flex-col gap-1">
-          <h1 className="font-semibold text-xl">{kit.name ?? host}</h1>
+          <h2 className="font-semibold text-xl">{kit.name ?? host}</h2>
           <p className="text-sm text-muted-foreground">
             {host} · {kit.productCount} products · {STATUS_LABEL[kit.researchStatus]}
           </p>

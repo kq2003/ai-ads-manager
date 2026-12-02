@@ -98,16 +98,15 @@ export function Workspace({ session, brand, initialMessages }: { session: Worksp
       last = clamp(box.right - e.clientX);
       setDragged(last);
     };
-    // A drag the browser cancels (a touch taken for scrolling) ends like a release.
+    // Losing the capture ends every drag: a release, a cancel (a touch taken for scrolling), or the
+    // handle going away mid-drag.
     const end = () => {
       handle.removeEventListener("pointermove", move);
-      handle.removeEventListener("pointerup", end);
-      handle.removeEventListener("pointercancel", end);
+      handle.removeEventListener("lostpointercapture", end);
       if (last) rememberWidth(last);
     };
     handle.addEventListener("pointermove", move);
-    handle.addEventListener("pointerup", end);
-    handle.addEventListener("pointercancel", end);
+    handle.addEventListener("lostpointercapture", end);
   };
 
   const nudge = (delta: number) => {
@@ -121,7 +120,7 @@ export function Workspace({ session, brand, initialMessages }: { session: Worksp
     <div className="flex min-h-0 flex-1 flex-col">
       <header className="flex h-12 shrink-0 items-center gap-2 border-b px-3">
         <SidebarTrigger />
-        <p className="min-w-0 flex-1 truncate font-medium text-sm">{displayTitle({ title, brandName: session.brandName })}</p>
+        <h1 className="min-w-0 flex-1 truncate font-medium text-sm">{displayTitle({ title, brandName: session.brandName })}</h1>
         <Button variant="ghost" size="sm" aria-pressed={open} onClick={() => setPanelOpen(!open)}>
           {open ? <PanelRightCloseIcon /> : <PanelRightOpenIcon />} {open ? "Hide board" : "Show board"}
         </Button>
@@ -156,10 +155,11 @@ export function Workspace({ session, brand, initialMessages }: { session: Worksp
               className="hidden w-1.5 shrink-0 cursor-col-resize touch-none bg-border transition-colors hover:bg-primary/40 focus-visible:bg-primary/60 focus-visible:outline-none md:block"
             />
             {/* On a phone the board covers the chat; from md up it sits beside it at the dragged width,
-                capped so the chat keeps MIN_CHAT pixels however the window changes. */}
+                capped by the window (on very narrow md layouts the board's own minimum wins). Until
+                the user opens it, CSS keeps it off phones, since the phone check runs after hydration. */}
             <div
               id="board-panel"
-              className="absolute inset-0 z-20 flex min-h-0 flex-col bg-background md:static md:w-[var(--board-width)] md:min-w-[var(--board-min)] md:max-w-[var(--board-max)] md:shrink-0"
+              className={`absolute inset-0 z-20 flex min-h-0 flex-col bg-background ${panelOpen === null ? "max-md:hidden" : ""} md:static md:w-[var(--board-width)] md:min-w-[var(--board-min)] md:max-w-[var(--board-max)] md:shrink-0`}
               style={
                 {
                   "--board-width": typeof width === "number" ? `${width}px` : "55%",
@@ -169,7 +169,18 @@ export function Workspace({ session, brand, initialMessages }: { session: Worksp
               }
               data-testid="board-panel"
             >
-              <Board brandId={brand.id} sessionId={session.id} campaignId={campaignId} onSelectCampaign={selectCampaign} onAsk={(text) => ask.current(text)} />
+              <Board
+                brandId={brand.id}
+                sessionId={session.id}
+                campaignId={campaignId}
+                onSelectCampaign={selectCampaign}
+                onAsk={(text) => {
+                  const result = ask.current(text);
+                  // On a phone the board covers the chat: show the chat, where the reply arrives.
+                  if (result.sent && isMobile) setPanelOpen(false);
+                  return result;
+                }}
+              />
             </div>
           </>
         ) : null}
