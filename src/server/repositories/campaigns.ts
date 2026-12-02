@@ -8,16 +8,24 @@ export type CampaignRow = Tables<"campaigns">;
 
 export function campaignsRepo(db: Db = serverDb()) {
   return {
-    /** Inserts the campaign and its campaign_products rows. */
+    /**
+     * Inserts the campaign and its campaign_products rows. supabase-js has no transactions, so if the
+     * second insert fails the campaign row is deleted again: no campaign is left without products.
+     */
     async insertWithProducts(values: TablesInsert<"campaigns">, productIds: string[]): Promise<CampaignRow> {
       const campaign = unwrap<CampaignRow>(await db.from("campaigns").insert(values).select("*").single());
       if (productIds.length) {
-        unwrap(
-          await db
-            .from("campaign_products")
-            .insert(productIds.map((product_id) => ({ campaign_id: campaign.id, product_id })))
-            .select("campaign_id"),
-        );
+        try {
+          unwrap(
+            await db
+              .from("campaign_products")
+              .insert(productIds.map((product_id) => ({ campaign_id: campaign.id, product_id })))
+              .select("campaign_id"),
+          );
+        } catch (error) {
+          await db.from("campaigns").delete().eq("id", campaign.id);
+          throw error;
+        }
       }
       return campaign;
     },
@@ -30,6 +38,43 @@ export function campaignsRepo(db: Db = serverDb()) {
 
     async listByBrand(brandId: string): Promise<CampaignRow[]> {
       return unwrap(await db.from("campaigns").select("*").eq("brand_id", brandId).order("created_at", { ascending: false }));
+    },
+
+    /** A session's campaigns, newest first (the campaign switcher). */
+    async listBySession(sessionId: string): Promise<CampaignRow[]> {
+      return unwrap(await db.from("campaigns").select("*").eq("session_id", sessionId).order("created_at", { ascending: false }));
+    },
+
+    /** Product ids for several campaigns in one query. */
+    async productIdsFor(campaignIds: string[]): Promise<Map<string, string[]>> {
+      const map = new Map<string, string[]>(campaignIds.map((id) => [id, []]));
+      if (campaignIds.length === 0) return map;
+      const rows = unwrap(await db.from("campaign_products").select("campaign_id, product_id").in("campaign_id", campaignIds));
+      for (const r of rows) map.get(r.campaign_id)?.push(r.product_id);
+      return map;
+    },
+
+    /**
+     * Claims the campaign for one generation run: a single conditional update, so of two requests
+     * (two tool calls, two tabs, two servers) only one gets the row back. A claim older than
+     * `staleAfterMs` counts as abandoned (a run that died).
+     */
+    async claimGeneration(id: string, staleAfterMs: number): Promise<boolean> {
+      const staleBefore = new Date(Date.now() - staleAfterMs).toISOString();
+      const rows = unwrap(
+        await db
+          .from("campaigns")
+          .update({ generating_since: new Date().toISOString() })
+          .eq("id", id)
+          .or(`generating_since.is.null,generating_since.lt.${staleBefore}`)
+          .select("id"),
+      );
+      return rows.length === 1;
+    },
+
+    async releaseGeneration(id: string): Promise<void> {
+      const { error } = await db.from("campaigns").update({ generating_since: null }).eq("id", id);
+      if (error) throw error;
     },
 
     async productIds(campaignId: string): Promise<string[]> {

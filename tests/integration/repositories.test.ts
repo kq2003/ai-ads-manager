@@ -7,6 +7,7 @@ import { campaignsRepo } from "@/server/repositories/campaigns";
 import { adsRepo } from "@/server/repositories/ads";
 import { variantsRepo } from "@/server/repositories/variants";
 import { chatMessagesRepo } from "@/server/repositories/chatMessages";
+import { sessionsRepo } from "@/server/repositories/sessions";
 import type { CatalogProduct } from "@/server/clients/shopify";
 import { secretClient } from "./supabase";
 
@@ -69,7 +70,8 @@ describe("campaigns, ads and variants repositories", () => {
     const brand = await newBrand();
     await products.upsertCatalog(brand.id, [product("1", "Lace Floral")]);
     const [p] = await products.listByBrand(brand.id);
-    const campaign = await campaignsRepo(db).insertWithProducts({ brand_id: brand.id, name: "Holiday gifting" }, [p.id]);
+    const session = await sessionsRepo(db).insert({ brand_id: brand.id });
+    const campaign = await campaignsRepo(db).insertWithProducts({ brand_id: brand.id, session_id: session.id, name: "Holiday gifting" }, [p.id]);
     expect(await campaignsRepo(db).productIds(campaign.id)).toEqual([p.id]);
 
     const [ad] = await adsRepo(db).insertMany([
@@ -90,11 +92,55 @@ describe("campaigns, ads and variants repositories", () => {
 describe("chat messages repository (30)", () => {
   it("saving the same message id twice leaves one row with the newer content", async () => {
     const brand = await newBrand();
+    const session = await sessionsRepo(db).insert({ brand_id: brand.id });
     const chat = chatMessagesRepo(db);
-    await chat.upsert(brand.id, [{ id: "msg_1", message: { id: "msg_1", role: "assistant", parts: [{ type: "text", text: "v1" }] } }]);
-    await chat.upsert(brand.id, [{ id: "msg_1", message: { id: "msg_1", role: "assistant", parts: [{ type: "text", text: "v2" }] } }]);
-    const rows = await chat.listByBrand(brand.id);
+    const id = `msg_${crypto.randomUUID()}`;
+    await chat.upsert(session.id, [{ id, message: { id, role: "assistant", parts: [{ type: "text", text: "v1" }] } }]);
+    await chat.upsert(session.id, [{ id, message: { id, role: "assistant", parts: [{ type: "text", text: "v2" }] } }]);
+    const rows = await chat.listBySession(session.id);
     expect(rows).toHaveLength(1);
     expect(JSON.stringify(rows[0].message)).toContain("v2");
+    expect(await chat.ownersOf([id])).toEqual([{ id, session_id: session.id }]);
+  });
+});
+
+describe("sessions repository", () => {
+  it("lists newest activity first, filters by brand, renames and deletes", async () => {
+    const [a, b] = await Promise.all([newBrand(), newBrand()]);
+    const s1 = await sessionsRepo(db).insert({ brand_id: a.id, title: "First" });
+    const s2 = await sessionsRepo(db).insert({ brand_id: b.id, title: "Second" });
+    await sessionsRepo(db).touch(s1.id);
+    const mine = (await sessionsRepo(db).list()).filter((s) => [s1.id, s2.id].includes(s.id));
+    expect(mine.map((s) => s.id)).toEqual([s1.id, s2.id]);
+    expect(mine[0].brands?.store_url).toBe(a.store_url);
+    expect((await sessionsRepo(db).list({ brandId: b.id })).map((s) => s.id)).toEqual([s2.id]);
+    expect((await sessionsRepo(db).update(s2.id, { title: "Renamed", title_set_by: "user" })).title).toBe("Renamed");
+    await sessionsRepo(db).delete(s2.id);
+    await expect(sessionsRepo(db).getById(s2.id)).rejects.toThrow(/not found/);
+  });
+});
+
+describe("generation claims", () => {
+  it("only one of two claims on a campaign or an ad wins; a released or stale claim can be taken again", async () => {
+    const brand = await newBrand();
+    const session = await sessionsRepo(db).insert({ brand_id: brand.id });
+    const campaign = await campaignsRepo(db).insertWithProducts({ brand_id: brand.id, session_id: session.id, name: "C" }, []);
+    const results = await Promise.all([campaignsRepo(db).claimGeneration(campaign.id, 60_000), campaignsRepo(db).claimGeneration(campaign.id, 60_000)]);
+    expect(results.filter(Boolean)).toHaveLength(1);
+    await campaignsRepo(db).releaseGeneration(campaign.id);
+    expect(await campaignsRepo(db).claimGeneration(campaign.id, 60_000)).toBe(true);
+    expect(await campaignsRepo(db).claimGeneration(campaign.id, 0)).toBe(true); // older than 0 ms counts as stale
+  });
+
+  it("archives products not seen in the latest research, and lists only live ones", async () => {
+    const brand = await newBrand();
+    const product = (title: string, id: string) => ({ source: "shopify" as const, external_id: id, title, description: null, url: null, price: 1, compare_at_price: null, currency: null, available: true, image_urls: ["https://cdn.example/x.jpg"] });
+    await productsRepo(db).upsertCatalog(brand.id, [product("Old", "1"), product("Kept", "2")]);
+    await new Promise((r) => setTimeout(r, 20));
+    const seenSince = new Date().toISOString();
+    await productsRepo(db).upsertCatalog(brand.id, [product("Kept", "2")]);
+    expect(await productsRepo(db).archiveNotSeenSince(brand.id, "shopify", seenSince)).toBe(1);
+    expect((await productsRepo(db).listByBrand(brand.id)).map((p) => p.title)).toEqual(["Kept"]);
+    expect(await productsRepo(db).countByBrand(brand.id)).toBe(1);
   });
 });

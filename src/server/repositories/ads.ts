@@ -18,6 +18,25 @@ export function adsRepo(db: Db = serverDb()) {
       return row;
     },
 
+    /** Claims one ad for a regenerate run, like campaignsRepo.claimGeneration. */
+    async claimGeneration(id: string, staleAfterMs: number): Promise<boolean> {
+      const staleBefore = new Date(Date.now() - staleAfterMs).toISOString();
+      const rows = unwrap(
+        await db
+          .from("ads")
+          .update({ generating_since: new Date().toISOString() })
+          .eq("id", id)
+          .or(`generating_since.is.null,generating_since.lt.${staleBefore}`)
+          .select("id"),
+      );
+      return rows.length === 1;
+    },
+
+    async releaseGeneration(id: string): Promise<void> {
+      const { error } = await db.from("ads").update({ generating_since: null }).eq("id", id);
+      if (error) throw error;
+    },
+
     async listByCampaign(campaignId: string): Promise<AdRow[]> {
       return unwrap(await db.from("ads").select("*").eq("campaign_id", campaignId).order("created_at"));
     },
