@@ -1,4 +1,6 @@
 // Test cases 13, 27 and 28 (Technical Design section 8).
+import { readdirSync, readFileSync } from "node:fs";
+import path from "node:path";
 import { afterAll, describe, expect, it } from "vitest";
 import { publishableClient, secretClient, seedAd, TABLES } from "./supabase";
 
@@ -21,6 +23,20 @@ describe("schema", () => {
     expect(error).toBeNull();
     const buckets = Object.fromEntries((data ?? []).map((b) => [b.id, b.public]));
     expect(buckets).toMatchObject({ ads: true, assets: false });
+  });
+});
+
+describe("table privileges", () => {
+  // A local `supabase start` grants service_role on every table by default, so test 13 passes even
+  // when the migration forgets the grants; the hosted project doesn't (found 12-02). Check the SQL.
+  it("the migrations grant the server's key on every table", () => {
+    const dir = path.join(process.cwd(), "supabase/migrations");
+    const sql = readdirSync(dir)
+      .filter((f) => f.endsWith(".sql"))
+      .map((f) => readFileSync(path.join(dir, f), "utf8"))
+      .join("\n");
+    expect(sql).toMatch(/grant select, insert, update, delete on all tables in schema public to service_role/i);
+    expect(sql).toMatch(/alter default privileges in schema public grant select, insert, update, delete on tables to service_role/i);
   });
 });
 
