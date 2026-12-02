@@ -153,9 +153,6 @@ export async function titleSession(
   history: UIMessage[],
   opts: { db?: Db; write?: (prompt: string) => Promise<string> } = {},
 ): Promise<string | null> {
-  const session = await sessionsRepo(opts.db).getById(sessionId);
-  if (session.title || !history.some((m) => m.role === "assistant")) return session.title;
-  const brand = await brandsRepo(opts.db).getById(session.brand_id).catch(() => null);
   const write =
     opts.write ??
     (async (prompt: string) =>
@@ -167,6 +164,9 @@ export async function titleSession(
         })
       ).title);
   try {
+    const session = await sessionsRepo(opts.db).getById(sessionId);
+    if (session.title || !history.some((m) => m.role === "assistant")) return session.title;
+    const brand = await brandsRepo(opts.db).getById(session.brand_id).catch(() => null);
     const title = (await write(`Store: ${brand?.name ?? brand?.store_url ?? ""}\n${textOf(history)}`)).trim().replace(/^["'\s]+|["'.\s]+$/g, "").slice(0, 60);
     if (!title) return null;
     // Only if still unnamed: the user may have renamed it meanwhile.

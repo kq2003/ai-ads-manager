@@ -91,7 +91,9 @@ export function ChatPanel({
     },
   });
 
-  const researched = brand.researchStatus !== "researching" || brand.productCount > 0;
+  // A store with products was researched; one without (never researched, or research found none)
+  // starts with research, which then asks for product links when it finds none.
+  const researched = brand.productCount > 0;
   const started = useRef(false);
   useEffect(() => {
     if (started.current || initialMessages.length > 0) return;

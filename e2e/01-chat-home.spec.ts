@@ -84,3 +84,11 @@ test("a site with no products doesn't dead-end: the agent asks for product links
   await expect(page.getByText(/Found no products with photos/)).toBeVisible();
   await expect(page.getByRole("region", { name: "Agent chat" }).getByText(/product (page )?links?/i).last()).toBeVisible();
 });
+
+test("a new chat for a store whose research found no products researches it again, not stuck (review finding)", async ({ page }) => {
+  await page.goto("/");
+  await page.getByLabel("Your stores").getByRole("button", { name: /example domain/i }).click();
+  await expect(page).toHaveURL(/\/sessions\//);
+  await expect(page.getByText("Research https://example.com")).toBeVisible();
+  await expect(page.getByText(/Found no products with photos/)).toBeVisible();
+});

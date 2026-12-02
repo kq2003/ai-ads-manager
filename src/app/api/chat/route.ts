@@ -9,6 +9,7 @@ import {
   validateUIMessages,
   type UIMessage,
 } from "ai";
+import { after } from "next/server";
 import { z } from "zod";
 import { AppError, httpStatusFor } from "@/lib/errors";
 import { mergeIncoming, responseMessageId } from "@/lib/chat";
@@ -51,6 +52,12 @@ export async function POST(request: Request) {
     const messages = await validateUIMessages({ messages: mergeIncoming(history, incoming), tools });
     await saveMessages(sessionId, [incoming]);
 
+    // After the first exchange, the model names the chat (Kai, 12-02). It runs once the response is
+    // sent (after), so the reply doesn't wait for a second model call.
+    let finished: (message: UIMessage) => void = () => {};
+    const ended = new Promise<UIMessage>((resolve) => (finished = resolve));
+    if (!session.title) after(async () => titleSession(sessionId, [...messages, await ended]));
+
     const response = createUIMessageStream({
       originalMessages: messages,
       execute: async ({ writer }) => {
@@ -71,8 +78,7 @@ export async function POST(request: Request) {
       },
       onEnd: async ({ responseMessage }) => {
         await saveMessages(sessionId, [responseMessage]);
-        // After the first exchange, the model names the chat (Kai, 12-02); skipped once it has a title.
-        if (!session.title) await titleSession(sessionId, [...messages, responseMessage]);
+        finished(responseMessage);
       },
       onError: (error) => {
         console.error("[chat]", error);

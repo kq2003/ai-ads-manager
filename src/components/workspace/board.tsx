@@ -64,7 +64,9 @@ export function Board({
   const selected = campaigns.find((c) => c.id === campaignId) ?? campaigns[0] ?? null;
   const [openAdId, setOpenAdId] = useState<string | null>(null);
   const [notSent, setNotSent] = useState<string | null>(null);
-  const boardCampaignId = campaignId ?? selected?.id ?? null;
+  // Only this session's campaigns (a ?campaign= from another session shows nothing of it). The
+  // campaign card refetches this list before it reports a new campaign, so it's always in it.
+  const boardCampaignId = selected?.id ?? null;
   const { data: board } = useBoard(brandId, boardCampaignId);
   const approvedCount = (board?.ads ?? []).filter((a) => a.variants.some((v) => v.status === "approved")).length;
   if (!kit) return <section aria-label="Board" className="animate-pulse bg-muted/20" />;
@@ -125,12 +127,12 @@ export function Board({
           <TabsTrigger value="products">Products ({kit.productCount})</TabsTrigger>
         </TabsList>
         <TabsContent value="ads" className="flex flex-1 items-start">
-          {campaignId ?? selected?.id ? (
+          {boardCampaignId ? (
             <>
-              <AdsGrid brandId={brandId} campaignId={(campaignId ?? selected?.id)!} onOpen={setOpenAdId} />
+              <AdsGrid brandId={brandId} campaignId={boardCampaignId} onOpen={setOpenAdId} />
               <ReviewDrawer
                 brandId={brandId}
-                campaignId={(campaignId ?? selected?.id)!}
+                campaignId={boardCampaignId}
                 adId={openAdId}
                 onClose={() => setOpenAdId(null)}
                 onAsk={onAsk}
