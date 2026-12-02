@@ -12,6 +12,7 @@ import sharp from "sharp";
 import { BrandKitInput } from "../src/lib/brand-kit";
 import { CampaignInput } from "../src/lib/campaign";
 import { getBrandKit, saveBrandKit, startBrand } from "../src/server/services/brand";
+import { startSession } from "../src/server/services/chat";
 import { listProducts, researchStore } from "../src/server/services/research";
 import { saveCampaign } from "../src/server/services/campaign";
 import { defaultGenerationDeps, generateAds, regenerateVariant } from "../src/server/services/generation";
@@ -24,6 +25,8 @@ async function runStore(store: string, outDir: string) {
   const started = Date.now();
   const result: Record<string, unknown> = { store };
   const { brand: existing, existed } = await startBrand(store, { limitPerHour: 1000 });
+  // Each run gets its own session (chat), like a user starting a new chat for the store.
+  const { session } = await startSession({ brandId: existing.id });
   if (existed) {
     await brandsRepo().update(existing.id, { research_status: "researching" });
   }
@@ -55,6 +58,7 @@ async function runStore(store: string, outDir: string) {
   const picked = (inStock.length ? inStock : withPhotos).slice(0, 3);
   const campaign = await saveCampaign(
     existing.id,
+    session.id,
     CampaignInput.parse({ name: "5-store run", goal: "show the catalog", offer: "", cta: "Shop now", productIds: picked.map((p) => p.id), styleTemplate: "lifestyle", guideAssetId: null, guideStrength: null }),
   );
   result.products = picked.map((p) => p.title);
