@@ -107,5 +107,13 @@ export const UPLOAD_TYPES: Record<UploadKind, string[]> = {
   font: ["font/woff", "font/woff2", "font/ttf", "font/otf", "application/font-woff", "application/x-font-ttf", "application/x-font-otf", "application/octet-stream"],
 };
 export const FONT_EXTENSIONS = [".woff", ".woff2", ".ttf", ".otf"];
+/** TrueType, OpenType, WOFF and WOFF2 files start with one of these 4-byte tags. */
+const FONT_SIGNATURES = ["\x00\x01\x00\x00", "true", "OTTO", "wOFF", "wOF2"];
+
+/** True when the bytes start like a font file; an HTML error page saved as .ttf doesn't (review finding F6). */
+export function hasFontSignature(bytes: Uint8Array): boolean {
+  if (bytes.length < 4) return false;
+  return FONT_SIGNATURES.includes(String.fromCharCode(...bytes.subarray(0, 4)));
+}
 /** The browser checks against 3.9 MB because multipart adds 10–20 KB to the 4 MB limit (R5 #3). */
 export const UPLOAD_BROWSER_LIMIT = 3.9 * 1024 * 1024;

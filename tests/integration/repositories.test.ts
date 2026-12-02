@@ -73,7 +73,7 @@ describe("campaigns, ads and variants repositories", () => {
     expect(await campaignsRepo(db).productIds(campaign.id)).toEqual([p.id]);
 
     const [ad] = await adsRepo(db).insertMany([
-      { campaign_id: campaign.id, product_id: p.id, angle: "gift", headline: "Cozy season", cta: "Shop now" },
+      { campaign_id: campaign.id, product_id: p.id, angle: "gift", headline: "Cozy season", cta: "Shop now", position: 1 },
     ]);
     const variants = variantsRepo(db);
     const v1 = await variants.insert({ ad_id: ad.id, version: 1, headline: "Cozy season", cta: "Shop now", status: "draft" });

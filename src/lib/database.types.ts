@@ -95,6 +95,7 @@ export type Database = {
           cta: string
           headline: string
           id: string
+          position: number
           product_id: string
           updated_at: string
         }
@@ -106,6 +107,7 @@ export type Database = {
           cta: string
           headline: string
           id?: string
+          position: number
           product_id: string
           updated_at?: string
         }
@@ -116,6 +118,7 @@ export type Database = {
           cta?: string
           headline?: string
           id?: string
+          position?: number
           product_id?: string
           updated_at?: string
         }
@@ -432,6 +435,7 @@ export type Database = {
     }
     Functions: {
       approve_variant: { Args: { p_variant_id: string }; Returns: undefined }
+      insert_ads_with_variants: { Args: { p_rows: Json }; Returns: Json }
     }
     Enums: {
       [_ in never]: never

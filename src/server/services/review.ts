@@ -76,12 +76,17 @@ export async function exportApproved(brandId: string, campaignId: string | null,
   if (approved.length === 0) return null;
   const products = new Map((await productsRepo(db).getByIds([...new Set(ads.map((a) => a.product_id))])).map((p) => [p.id, p.title]));
   const campaignNames = new Map(campaigns.map((c) => [c.id, c.name]));
+  // Campaign numbers count oldest first, so adding a campaign doesn't renumber the others.
+  const oldestFirst = [...campaigns].sort((a, b) => a.created_at.localeCompare(b.created_at));
   const storage = storageClient(db);
   const zip = new JSZip();
   await Promise.all(
-    approved.map(async (v, i) => {
+    approved.map(async (v) => {
       const ad = ads.find((a) => a.id === v.ad_id)!;
-      const name = [String(i + 1).padStart(2, "0"), slug(campaignNames.get(ad.campaign_id) ?? ""), slug(products.get(ad.product_id) ?? ""), slug(v.headline)]
+      // Numbered like the board ("Ad 3" → 03_…); with several campaigns, by campaign too ("2-03_…"),
+      // since positions repeat across campaigns and two names must never collide in the zip.
+      const number = String(ad.position).padStart(2, "0");
+      const name = [campaigns.length > 1 ? `${oldestFirst.findIndex((c) => c.id === ad.campaign_id) + 1}-${number}` : number, slug(campaignNames.get(ad.campaign_id) ?? ""), slug(products.get(ad.product_id) ?? ""), slug(v.headline)]
         .filter(Boolean)
         .join("_");
       zip.file(`${name}.png`, await storage.download("ads", v.image_path!));

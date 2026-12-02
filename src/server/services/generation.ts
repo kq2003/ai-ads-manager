@@ -178,7 +178,16 @@ export async function produceVariant(
   } catch (error) {
     console.error("[generation] variant failed", variant.id, error);
     const message = error instanceof ExternalServiceError || error instanceof ValidationError ? error.message : "Didn't finish";
-    done = await variantsRepo(deps.db).update(variant.id, { status: "failed", error: message.slice(0, 300) });
+    const failed = { status: "failed", error: message.slice(0, 300) };
+    // Never throw from here: one ad's failure mustn't reject the whole run. If saving "failed"
+    // fails too, the stream and the run's result still say failed, and the row stays "generating"
+    // until the 5-minute stuck rule shows it as failed.
+    done = await variantsRepo(deps.db)
+      .update(variant.id, failed)
+      .catch((updateError) => {
+        console.error("[generation] marking variant failed didn't save", variant.id, updateError);
+        return { ...variant, ...failed };
+      });
   }
   report(done);
   return done;
@@ -264,35 +273,32 @@ async function runGenerateAds(brandId: string, campaignId: string, deps: Generat
   const byId = new Map(products.map((p) => [p.id, p]));
   const plan = copy.ads.slice(0, LIMITS.adsPerGeneration).map((a, i) => ({ ...a, product: byId.get(a.productId) ?? products[i % products.length] }));
 
-  const ads = await adsRepo(deps.db).insertMany(
-    plan.map((a) => ({ campaign_id: campaign.id, product_id: a.product.id, angle: a.angle, headline: a.headline, cta: a.cta })),
+  // Positions continue after the campaign's earlier ads, so "Ad 5" follows "Ad 4".
+  const lastPosition = Math.max(0, ...existingAds.map((a) => a.position));
+  const prompts = plan.map((a) => scenePrompt({ productTitle: a.product.title, angle: a.angle, guide: guide?.strength ?? null }));
+  const rows = await adsRepo(deps.db).insertWithVariants(
+    plan.map((a, i) => ({
+      ad: { campaign_id: campaign.id, product_id: a.product.id, angle: a.angle, headline: a.headline, cta: a.cta, position: lastPosition + i + 1 },
+      variant: { version: 1, headline: a.headline, cta: a.cta, text_mode: "code", prompt: prompts[i], model: IMAGE_MODEL, status: "generating" },
+    })),
   );
+  const ads = rows.map((r) => r.ad);
   const ctx: RunContext = { brand, campaign, kit, guide, deps };
   const storage = storageClient(deps.db);
 
   const results = await Promise.all(
-    ads.map(async (ad, i) => {
+    rows.map(async ({ ad, variant }, i) => {
       const product = plan[i].product;
-      const prompt = scenePrompt({ productTitle: product.title, angle: ad.angle, guide: guide?.strength ?? null });
-      const variant = await variantsRepo(deps.db).insert({
-        ad_id: ad.id,
-        version: 1,
-        headline: ad.headline,
-        cta: ad.cta,
-        text_mode: "code",
-        prompt,
-        model: IMAGE_MODEL,
-        status: "generating",
-      });
       try {
         deps.onVariant?.({ ...toVariantView(variant, campaign.id, storage.publicUrl), productTitle: product.title, angle: ad.angle });
       } catch (error) {
         console.error("[generation] onVariant failed", variant.id, error);
       }
-      return produceVariant(ctx, ad, product, variant, prompt);
+      return produceVariant(ctx, ad, product, variant, prompts[i]);
     }),
   );
-  const failed = results.filter((r) => r.status === "failed");
+  // Anything that didn't end as a draft (failed, or a row whose failure couldn't be saved) counts as failed.
+  const failed = results.filter((r) => r.status !== "draft");
   return {
     campaignId: campaign.id,
     ads: ads.length,

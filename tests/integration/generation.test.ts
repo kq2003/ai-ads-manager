@@ -13,6 +13,7 @@ import { brandsRepo } from "@/server/repositories/brands";
 import { uploadAsset } from "@/server/services/brand";
 import { productsRepo } from "@/server/repositories/products";
 import { campaignsRepo } from "@/server/repositories/campaigns";
+import { adsRepo } from "@/server/repositories/ads";
 import { storageClient } from "@/server/clients/storage";
 import { secretClient } from "./supabase";
 
@@ -108,6 +109,36 @@ describe("generateAds", () => {
     const byVariant = Object.groupBy(deps.parts, (p) => p.id);
     expect(Object.keys(byVariant)).toHaveLength(4);
     for (const parts of Object.values(byVariant)) expect(parts!.map((p) => p.status)).toEqual(["generating", "draft"]);
+  });
+
+  it("numbers the ads 1–4 in the copy's order, the board returns them in that order every time, and a second run continues at 5 (F1)", async () => {
+    const { brand, campaign, products } = await setup();
+    await generateAds(brand.id, campaign.id, fakeDeps(products));
+    const headlines = ["Cozy season, in your hand", "Made to be seen", "Your summer case", "Gift it"];
+    for (let read = 0; read < 3; read++) {
+      expect((await getBoard(brand.id, campaign.id, db)).ads.map((a) => a.headline)).toEqual(headlines);
+    }
+    expect((await adsRepo(db).listByCampaign(campaign.id)).map((a) => a.position)).toEqual([1, 2, 3, 4]);
+    await generateAds(brand.id, campaign.id, fakeDeps(products));
+    expect((await adsRepo(db).listByCampaign(campaign.id)).map((a) => a.position)).toEqual([1, 2, 3, 4, 5, 6, 7, 8]);
+  });
+
+  it("writes a run's ads and first variants in one transaction: if one variant fails, no ad is left (F2)", async () => {
+    const { campaign, products } = await setup();
+    const row = (position: number, version: number) => ({
+      ad: { campaign_id: campaign.id, product_id: products[0].id, angle: "gift", headline: "Gift it", cta: "Shop now", position },
+      variant: { version, headline: "Gift it", cta: "Shop now", status: "generating" },
+    });
+    // version 0 breaks the version >= 1 check on the second row, after the first row was written.
+    await expect(adsRepo(db).insertWithVariants([row(1, 1), row(2, 0)])).rejects.toThrow(/Database error/);
+    expect(await adsRepo(db).listByCampaign(campaign.id)).toEqual([]);
+  });
+
+  it("positions another server process already took are refused as already generating, not a database error", async () => {
+    const { brand, campaign, products } = await setup();
+    await generateAds(brand.id, campaign.id, fakeDeps(products));
+    const taken = { campaign_id: campaign.id, product_id: products[0].id, angle: "gift", headline: "Gift it", cta: "Shop now", position: 4 };
+    await expect(adsRepo(db).insertWithVariants([{ ad: taken, variant: { version: 1, headline: "Gift it", cta: "Shop now" } }])).rejects.toThrow(PreconditionError);
   });
 
   it("a failed image leaves that variant failed with an error and the other 3 draft (18)", async () => {

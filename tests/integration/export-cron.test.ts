@@ -29,7 +29,7 @@ async function adWithVariants(n: number) {
   ]);
   const [product] = await productsRepo(db).listByBrand(brand.id);
   const campaign = await campaignsRepo(db).insertWithProducts({ brand_id: brand.id, name: "Holiday gifting" }, [product.id]);
-  const [ad] = await adsRepo(db).insertMany([{ campaign_id: campaign.id, product_id: product.id, angle: "gift", headline: "Gift it", cta: "Shop now" }]);
+  const [ad] = await adsRepo(db).insertMany([{ campaign_id: campaign.id, product_id: product.id, angle: "gift", headline: "Gift it", cta: "Shop now", position: 1 }]);
   const png = await sharp({ create: { width: 108, height: 192, channels: 3, background: "#8FE8B3" } }).png().toBuffer();
   const variants = [];
   for (let v = 1; v <= n; v++) {
@@ -57,6 +57,22 @@ describe("exportApproved", () => {
     expect(names).toEqual(["01_holiday-gifting_lace-floral_gift-it.png"]);
     const meta = await sharp(await zip.file(names[0])!.async("nodebuffer")).metadata();
     expect(meta.format).toBe("png");
+  });
+
+  it("exporting every campaign keeps one file per approved ad, even when two campaigns look the same", async () => {
+    const { brand, campaign, variants } = await adWithVariants(1);
+    await setVariantStatus(brand.id, variants[0].id, "approved", db);
+    // A second "Holiday gifting" campaign whose Ad 1 has the same product and headline.
+    const [product] = await productsRepo(db).listByBrand(brand.id);
+    const twin = await campaignsRepo(db).insertWithProducts({ brand_id: brand.id, name: campaign.name }, [product.id]);
+    const [ad] = await adsRepo(db).insertMany([{ campaign_id: twin.id, product_id: product.id, angle: "gift", headline: "Gift it", cta: "Shop now", position: 1 }]);
+    const path = `${brand.id}/${ad.id}/v1.png`;
+    await storageClient(db).upload("ads", path, await sharp({ create: { width: 108, height: 192, channels: 3, background: "#FDDFEA" } }).png().toBuffer(), "image/png");
+    const v = await variantsRepo(db).insert({ ad_id: ad.id, version: 1, headline: "Gift it", cta: "Shop now", text_mode: "code", status: "draft", image_path: path });
+    await setVariantStatus(brand.id, v.id, "approved", db);
+    const result = await exportApproved(brand.id, null, db);
+    expect(result?.count).toBe(2);
+    expect(Object.keys((await JSZip.loadAsync(result!.zip)).files)).toHaveLength(2);
   });
 });
 

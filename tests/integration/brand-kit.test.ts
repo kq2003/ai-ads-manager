@@ -122,6 +122,12 @@ describe("uploadAsset", () => {
     await expect(uploadAsset(brand.id, "logo", { name: "a.gif", type: "image/gif", bytes: Buffer.from("GIF") }, db)).rejects.toThrow(/PNG/);
     await expect(uploadAsset(brand.id, "font", { name: "a.exe", type: "application/octet-stream", bytes: Buffer.from("MZ") }, db)).rejects.toThrow(/WOFF/);
   });
+
+  it("refuses a .ttf that isn't a font, e.g. a saved HTML error page (review finding F6)", async () => {
+    const brand = await newBrand();
+    const html = Buffer.from("<!DOCTYPE html><html><body>Not found</body></html>");
+    await expect(uploadAsset(brand.id, "font", { name: "brand.ttf", type: "font/ttf", bytes: html }, db)).rejects.toThrow(/isn't a font file/);
+  });
 });
 
 describe("getBrandKit colors", () => {
