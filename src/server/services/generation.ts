@@ -178,14 +178,17 @@ export async function produceVariant(
   } catch (error) {
     console.error("[generation] variant failed", variant.id, error);
     const message = error instanceof ExternalServiceError || error instanceof ValidationError ? error.message : "Didn't finish";
-    try {
-      done = await variantsRepo(deps.db).update(variant.id, { status: "failed", error: message.slice(0, 300) });
-    } catch (updateError) {
-      // Never throw from here: one ad's failure mustn't reject the whole run. The row stays
-      // "generating", and is reported as it is, until the 5-minute stuck rule shows it as failed.
-      console.error("[generation] marking variant failed didn't save", variant.id, updateError);
-      done = variant;
-    }
+    const failed = { status: "failed", error: message.slice(0, 300) };
+    // Never throw from here: one ad's failure mustn't reject the whole run. If saving "failed"
+    // fails twice, the row stays "generating" until the 5-minute stuck rule shows it as failed;
+    // the stream and the run's result already say it failed.
+    done = await variantsRepo(deps.db)
+      .update(variant.id, failed)
+      .catch(() => variantsRepo(deps.db).update(variant.id, failed))
+      .catch((updateError) => {
+        console.error("[generation] marking variant failed didn't save", variant.id, updateError);
+        return { ...variant, ...failed };
+      });
   }
   report(done);
   return done;

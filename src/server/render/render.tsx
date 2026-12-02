@@ -30,10 +30,21 @@ export async function prepareScene(raw: Buffer): Promise<Buffer> {
 export function headlineFontSize(headline: string): number {
   const chars = headline.trim().length;
   const bySize = chars <= 16 ? 112 : chars <= 28 ? 96 : chars <= 40 ? 84 : 72;
-  const longestWord = Math.max(...headline.trim().split(/\s+/).map((w) => w.length), 1);
-  // A bold sans averages about 0.62 em per character.
-  const byWord = Math.floor((TEXT_AREA.right - TEXT_AREA.left) / (longestWord * 0.62));
-  return Math.max(48, Math.min(bySize, byWord));
+  return Math.max(48, Math.min(bySize, fitLongestWord(headline)));
+}
+
+/**
+ * The largest font size at which the text's longest word fits the text area (satori can't break a
+ * word). `emPerChar`: a bold sans averages about 0.62 em per character; all-caps codes run wider.
+ */
+function fitLongestWord(text: string, emPerChar = 0.62): number {
+  const longestWord = Math.max(...text.trim().split(/\s+/).map((w) => w.length), 1);
+  return Math.floor((TEXT_AREA.right - TEXT_AREA.left) / (longestWord * emPerChar));
+}
+
+/** Offer size: 44 px, smaller when one long word, often an all-caps discount code, wouldn't fit. */
+export function offerFontSize(offer: string): number {
+  return Math.max(24, Math.min(44, fitLongestWord(offer, 0.75)));
 }
 
 function luminance(hex: string): number {
@@ -129,7 +140,7 @@ export async function textLayerSvg(input: RenderInput, opts: { fades?: boolean }
         {input.offer ? (
           <div
             data-role="offer"
-            style={{ width, display: "flex", justifyContent: "center", color: "#FFFFFF", fontFamily: input.fonts.text.name, fontWeight: 700, fontSize: 44, lineHeight: 1.15, textAlign: "center" }}
+            style={{ width, display: "flex", justifyContent: "center", color: "#FFFFFF", fontFamily: input.fonts.text.name, fontWeight: 700, fontSize: offerFontSize(input.offer), lineHeight: 1.15, textAlign: "center" }}
           >
             {input.offer}
           </div>

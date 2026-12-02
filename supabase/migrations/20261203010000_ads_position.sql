@@ -6,8 +6,8 @@ alter table public.ads add column position smallint;
 update public.ads a
    set position = n.position
   from (
-    -- Within one run the ads share created_at, but their v1 variants were inserted one by one in
-    -- the copy's order, so the first variant's created_at recovers that order.
+    -- Within one run the ads share created_at; their v1 variants were inserted right after, in
+    -- parallel, so the first variant's created_at recovers the copy's order on a best-effort basis.
     select a.id,
            row_number() over (
              partition by a.campaign_id

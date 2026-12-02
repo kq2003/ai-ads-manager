@@ -19,7 +19,11 @@ export function adsRepo(db: Db = serverDb()) {
      * "Generating…" forever (review finding F2).
      */
     async insertWithVariants(
-      rows: { ad: TablesInsert<"ads">; variant: Omit<TablesInsert<"ad_variants">, "ad_id"> }[],
+      rows: {
+        // Only the fields insert_ads_with_variants reads.
+        ad: Pick<TablesInsert<"ads">, "campaign_id" | "product_id" | "angle" | "headline" | "cta" | "position">;
+        variant: Pick<TablesInsert<"ad_variants">, "version" | "headline" | "cta" | "text_mode" | "prompt" | "model" | "status">;
+      }[],
     ): Promise<{ ad: AdRow; variant: VariantRow }[]> {
       const { data, error } = await db.rpc("insert_ads_with_variants", { p_rows: rows as unknown as Json });
       if (error) {

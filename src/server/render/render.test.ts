@@ -63,6 +63,12 @@ describe("render layout (9)", () => {
     expect(box.bottom - bottomBlock.top).toBeGreaterThanOrEqual(120 + 20 + 3.5 * 44 * 1.15);
   });
 
+  it("keeps an offer with one long discount code inside the text area", async () => {
+    const svg = await textLayerSvg(input({ offer: "Use code SUMMERSALE2026FREESHIPPINGFORALL at checkout" }), { fades: false });
+    const box = await paintedBox(svg, { fromY: 900 });
+    expect(box.right).toBeLessThanOrEqual(AD_WIDTH - SAFE_ZONES.tiktok.right);
+  });
+
   it("produces exactly 1080×1920 from a scene of another size", async () => {
     const scene = await sharp({ create: { width: 768, height: 1376, channels: 3, background: "#d9c6b0" } }).png().toBuffer();
     const png = await renderVariant(scene, input());
