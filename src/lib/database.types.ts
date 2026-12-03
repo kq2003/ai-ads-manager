@@ -93,6 +93,7 @@ export type Database = {
           campaign_id: string
           created_at: string
           cta: string
+          generating_since: string | null
           headline: string
           id: string
           position: number
@@ -105,6 +106,7 @@ export type Database = {
           campaign_id: string
           created_at?: string
           cta: string
+          generating_since?: string | null
           headline: string
           id?: string
           position: number
@@ -116,6 +118,7 @@ export type Database = {
           campaign_id?: string
           created_at?: string
           cta?: string
+          generating_since?: string | null
           headline?: string
           id?: string
           position?: number
@@ -192,6 +195,7 @@ export type Database = {
           logo_asset_id: string | null
           name: string | null
           research_status: string
+          researching_since: string | null
           store_url: string
           updated_at: string
           value_prop: string | null
@@ -208,6 +212,7 @@ export type Database = {
           logo_asset_id?: string | null
           name?: string | null
           research_status?: string
+          researching_since?: string | null
           store_url: string
           updated_at?: string
           value_prop?: string | null
@@ -223,6 +228,7 @@ export type Database = {
           logo_asset_id?: string | null
           name?: string | null
           research_status?: string
+          researching_since?: string | null
           store_url?: string
           updated_at?: string
           value_prop?: string | null
@@ -280,6 +286,7 @@ export type Database = {
           brand_id: string
           created_at: string
           cta: string
+          generating_since: string | null
           goal: string | null
           guide_asset_id: string | null
           guide_strength: string | null
@@ -295,6 +302,7 @@ export type Database = {
           brand_id: string
           created_at?: string
           cta?: string
+          generating_since?: string | null
           goal?: string | null
           guide_asset_id?: string | null
           guide_strength?: string | null
@@ -309,6 +317,7 @@ export type Database = {
           brand_id?: string
           created_at?: string
           cta?: string
+          generating_since?: string | null
           goal?: string | null
           guide_asset_id?: string | null
           guide_strength?: string | null

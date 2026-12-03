@@ -11,7 +11,7 @@ import { deleteSession, recordToolOutput, renameSession, sessionOfBrand, startSe
 import type { SessionView } from "@/lib/sessions";
 import { productViews } from "@/server/services/research";
 import { REVIEW_STATUSES, VariantTextInput, type ReviewStatus, type VariantView } from "@/lib/ads";
-import { editVariantText } from "@/server/services/generation";
+import { editVariantText, retryVariants } from "@/server/services/generation";
 import { setVariantStatus } from "@/server/services/review";
 
 // Server actions: the API layer for button and form writes (Technical Design section 4).
@@ -167,6 +167,22 @@ export async function editVariantTextAction(brandId: string, variantId: string, 
     return { ok: true, data: await editVariantText(brandId, variantId, text.data) };
   } catch (error) {
     return failure("editVariantTextAction", error);
+  }
+}
+
+/**
+ * Retry on a failed tile, or "Retry failed (n)" (Kai, 12-02): runs those ads' images again right
+ * away, without the agent, in parallel inside this one action.
+ */
+export async function retryVariantsAction(brandId: string, variantIds: string[]): Promise<ActionResult<{ retried: number; errors: string[] }>> {
+  const id = BrandId.safeParse(brandId);
+  // At most the hourly generation limit at once.
+  const ids = z.array(VariantId).min(1).max(40).safeParse(variantIds);
+  if (!id.success || !ids.success) return { ok: false, message: "Unknown ad" };
+  try {
+    return { ok: true, data: await retryVariants(id.data, ids.data) };
+  } catch (error) {
+    return failure("retryVariantsAction", error);
   }
 }
 

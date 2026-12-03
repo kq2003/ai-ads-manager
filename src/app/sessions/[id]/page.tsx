@@ -13,6 +13,9 @@ import { SidebarTrigger } from "@/components/ui/sidebar";
 // board on the right. Reading params and the database is request-time work, so it all sits inside
 // <Suspense> (R4 #6).
 
+// Server actions on this page run image generation (Retry, text edits): same limit as the chat route.
+export const maxDuration = 300;
+
 export default function SessionPage({ params }: PageProps<"/sessions/[id]">) {
   return (
     <div className="flex h-full min-h-0 flex-col">

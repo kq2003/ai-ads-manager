@@ -129,7 +129,7 @@ export function Board({
         <TabsContent value="ads" className="flex flex-1 items-start">
           {boardCampaignId ? (
             <>
-              <AdsGrid brandId={brandId} campaignId={boardCampaignId} onOpen={setOpenAdId} />
+              <AdsGrid key={boardCampaignId} brandId={brandId} campaignId={boardCampaignId} onOpen={setOpenAdId} />
               <ReviewDrawer
                 brandId={brandId}
                 campaignId={boardCampaignId}

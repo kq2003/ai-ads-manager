@@ -39,6 +39,30 @@ export function campaignsRepo(db: Db = serverDb()) {
       return map;
     },
 
+    /**
+     * Claims the campaign for one run: a single conditional update, so of two requests (two tool calls,
+     * two tabs, two servers) only one gets the row back. A claim older than `staleAfterMs` counts as
+     * abandoned (a run that died).
+     */
+    async claim(id: string, staleAfterMs: number): Promise<string | null> {
+      const staleBefore = new Date(Date.now() - staleAfterMs).toISOString();
+      const token = new Date().toISOString();
+      const rows = unwrap(
+        await db
+          .from("campaigns")
+          .update({ generating_since: token })
+          .eq("id", id)
+          .or(`generating_since.is.null,generating_since.lt.${staleBefore}`)
+          .select("id"),
+      );
+      return rows.length === 1 ? token : null;
+    },
+
+    /** Clears this run's claim only: one taken over after it went stale stays with the new run. */
+    async release(id: string, token: string): Promise<void> {
+      unwrapMaybe(await db.from("campaigns").update({ generating_since: null }).eq("id", id).eq("generating_since", token));
+    },
+
     async getById(id: string): Promise<CampaignRow> {
       const row = unwrapMaybe(await db.from("campaigns").select("*").eq("id", id).maybeSingle());
       if (!row) throw new NotFoundError(`Campaign ${id} not found`);
