@@ -176,7 +176,8 @@ export async function editVariantTextAction(brandId: string, variantId: string, 
  */
 export async function retryVariantsAction(brandId: string, variantIds: string[]): Promise<ActionResult<{ retried: number; errors: string[] }>> {
   const id = BrandId.safeParse(brandId);
-  const ids = z.array(VariantId).min(1).max(12).safeParse(variantIds);
+  // At most the hourly generation limit at once.
+  const ids = z.array(VariantId).min(1).max(40).safeParse(variantIds);
   if (!id.success || !ids.success) return { ok: false, message: "Unknown ad" };
   try {
     return { ok: true, data: await retryVariants(id.data, ids.data) };

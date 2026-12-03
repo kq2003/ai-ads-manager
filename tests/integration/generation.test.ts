@@ -7,7 +7,7 @@ import sharp from "sharp";
 import type { Db } from "@/server/db";
 import { ExternalServiceError, PreconditionError, RateLimitError } from "@/lib/errors";
 import type { AdCopy, VariantDataPart } from "@/lib/ads";
-import { editVariantText, generateAds, regenerateVariant, retryVariant, type GenerationDeps } from "@/server/services/generation";
+import { editVariantText, generateAds, regenerateVariant, retryVariant, retryVariants, type GenerationDeps } from "@/server/services/generation";
 import { getBoard, setVariantStatus } from "@/server/services/review";
 import { brandsRepo } from "@/server/repositories/brands";
 import { uploadAsset } from "@/server/services/brand";
@@ -221,6 +221,16 @@ describe("generateAds", () => {
     expect(await repo.claim(campaign.id, 60_000)).toBeNull(); // still held by the newer run
     await repo.release(campaign.id, taken!);
     expect(await repo.claim(campaign.id, 60_000)).not.toBeNull();
+  });
+
+  it("Retry failed (n) counts the whole batch against the limit before running any", async () => {
+    const { brand, campaign, products } = await setup();
+    await generateAds(brand.id, campaign.id, fakeDeps(products));
+    const ids = (await getBoard(brand.id, campaign.id, db)).ads.map((a) => a.variants[0].id);
+    await db.from("ad_variants").update({ status: "failed" }).in("id", ids);
+    // Room for 1 more in the hour; the batch of 4 must be refused, not run 4 at once.
+    const { count } = await db.from("ad_variants").select("id", { count: "exact", head: true }).gte("created_at", new Date(Date.now() - 3_600_000).toISOString());
+    await expect(retryVariants(brand.id, ids, fakeDeps(products, { limits: { perHour: count! + 1, perDay: 100_000 } }))).rejects.toBeInstanceOf(RateLimitError);
   });
 
   it("Retry refuses a failed version that isn't the ad's newest", async () => {

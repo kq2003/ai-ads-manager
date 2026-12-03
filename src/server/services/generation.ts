@@ -1,7 +1,7 @@
 import "server-only";
 import sharp from "sharp";
 import { z } from "zod";
-import { ExternalServiceError, NotFoundError, PreconditionError, RateLimitError, ValidationError } from "@/lib/errors";
+import { AppError, ExternalServiceError, NotFoundError, PreconditionError, RateLimitError, ValidationError } from "@/lib/errors";
 import { AdCopy, AdCopyDraft, headlineFits, MAX_HEADLINE_CHARS, MAX_HEADLINE_WORDS, type VariantDataPart, type VariantStatus, type VariantView } from "@/lib/ads";
 import { BrandFonts, readColors } from "@/lib/brand-kit";
 import type { GuideStrength } from "@/lib/campaign";
@@ -373,6 +373,7 @@ export async function regenerateVariant(
  * Retry on a failed tile (Kai, 12-02): runs the failed variant again in place, with its stored
  * prompt, headline and CTA (a failed variant has no image to keep), without the agent. Only the
  * ad's newest variant, and only if it failed (or is stuck past STUCK_AFTER_MS), can be retried.
+ * Called through retryVariants, which checks the generation limit for the batch.
  */
 export async function retryVariant(brandId: string, variantId: string, deps: GenerationDeps = defaultGenerationDeps): Promise<VariantView> {
   const { ad, campaign, brand } = await loadForVariant(brandId, variantId, deps.db);
@@ -388,12 +389,12 @@ export async function retryVariant(brandId: string, variantId: string, deps: Gen
     async () => {
       // Checked inside the claim: another Retry may have finished this variant meanwhile.
       const siblings = await variantsRepo(deps.db).listByAds([ad.id]);
-      const variant = siblings.find((v) => v.id === variantId)!;
+      const variant = siblings.find((v) => v.id === variantId);
+      if (!variant) throw new NotFoundError(`Variant ${variantId} not found`);
       if (siblings.at(-1)?.id !== variantId) throw new PreconditionError("Only the ad's newest version can be retried");
       if (toVariantView(variant, campaign.id, storage.publicUrl).status !== "failed") {
         throw new PreconditionError("Only an ad that didn't finish can be retried");
       }
-      await checkLimit(deps, 1);
       const kit = await loadRenderKit(brand, deps);
       const guide = await loadGuide(campaign, deps.db);
       const prompt = variant.prompt ?? scenePrompt({ productTitle: product.title, angle: ad.angle, guide: guide?.strength ?? null });
@@ -407,8 +408,16 @@ export async function retryVariant(brandId: string, variantId: string, deps: Gen
 
 /** "Retry failed (n)": the retries run in parallel here, since the browser sends server actions one at a time. */
 export async function retryVariants(brandId: string, variantIds: string[], deps: GenerationDeps = defaultGenerationDeps): Promise<{ retried: number; errors: string[] }> {
+  // One limit check for the whole batch: parallel checks would each see the same count.
+  await checkLimit(deps, variantIds.length);
   const results = await Promise.allSettled(variantIds.map((id) => retryVariant(brandId, id, deps)));
-  const errors = results.flatMap((r) => (r.status === "rejected" ? [r.reason instanceof Error ? r.reason.message : "Retry failed"] : []));
+  const errors = results.flatMap((r) => {
+    if (r.status === "fulfilled") return [];
+    // Only our own errors carry a message meant for users; anything else is logged.
+    if (r.reason instanceof AppError) return [r.reason.message];
+    console.error("[retryVariants]", r.reason);
+    return ["Something went wrong on our side. Try again."];
+  });
   return { retried: results.length - errors.length, errors };
 }
 
