@@ -2,7 +2,7 @@
 
 import { useEffect, useState } from "react";
 import { CheckIcon, ChevronsUpDownIcon } from "lucide-react";
-import { FONT_LIST, previewStylesheet, sameFont } from "@/lib/fonts";
+import { FONT_LIST, previewStylesheets, sameFont } from "@/lib/fonts";
 import { Button } from "@/components/ui/button";
 import { Command, CommandEmpty, CommandGroup, CommandInput, CommandItem, CommandList } from "@/components/ui/command";
 import { Popover, PopoverContent, PopoverTrigger } from "@/components/ui/popover";
@@ -11,15 +11,18 @@ import { Popover, PopoverContent, PopoverTrigger } from "@/components/ui/popover
 // sees what each one looks like. The store's researched fonts come first. The previews load from
 // Google Fonts once, when the dropdown first opens.
 
-let stylesheetLoaded = false;
+const loaded = new Set<string>();
 
 function loadPreviews(storeFonts: string[]) {
-  if (stylesheetLoaded || typeof document === "undefined") return;
-  stylesheetLoaded = true;
-  const link = document.createElement("link");
-  link.rel = "stylesheet";
-  link.href = previewStylesheet(storeFonts.map((f) => FONT_LIST.find((l) => sameFont(l, f)) ?? f));
-  document.head.appendChild(link);
+  if (typeof document === "undefined") return;
+  for (const href of previewStylesheets(storeFonts)) {
+    if (loaded.has(href)) continue;
+    loaded.add(href);
+    const link = document.createElement("link");
+    link.rel = "stylesheet";
+    link.href = href;
+    document.head.appendChild(link);
+  }
 }
 
 export function FontPicker({

@@ -46,9 +46,15 @@ export function sameFont(a: string, b: string): boolean {
   return norm(a) === norm(b);
 }
 
-/** One Google Fonts stylesheet that loads every listed font (and the store's own) for the previews. */
-export function previewStylesheet(extra: string[] = []): string {
-  const families = [...new Set([...extra.filter(Boolean), ...FONT_LIST])];
-  const params = families.map((f) => `family=${encodeURIComponent(f).replace(/%20/g, "+")}:wght@400;700`).join("&");
-  return `https://fonts.googleapis.com/css2?${params}&display=swap`;
+const stylesheet = (families: readonly string[]) =>
+  `https://fonts.googleapis.com/css2?${families.map((f) => `family=${encodeURIComponent(f).replace(/%20/g, "+")}:wght@400;700`).join("&")}&display=swap`;
+
+/**
+ * The Google Fonts stylesheets for the previews: one for the whole list, then one per store font
+ * that isn't in it. Google answers 400 for a whole stylesheet if any family is unknown (e.g.
+ * "Helvetica Neue"), so a store font gets its own and can only fail alone (PR I review #1).
+ */
+export function previewStylesheets(storeFonts: string[] = []): string[] {
+  const extra = [...new Set(storeFonts.filter((f) => f && !FONT_LIST.some((l) => sameFont(l, f))))];
+  return [stylesheet(FONT_LIST), ...extra.map((f) => stylesheet([f]))];
 }
