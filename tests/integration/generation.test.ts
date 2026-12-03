@@ -421,6 +421,14 @@ describe("the agent's ad tools by board position (test 42, service; Gap PR J)", 
     expect(deps.parts.at(-1)).toMatchObject({ position: 2, headline: "Made for gifting" });
   });
 
+  it("two edits of the same ad in one call keep both changes (PR J review #3)", async () => {
+    const { brand, campaign, products } = await generated();
+    const { results } = await editAds(brand.id, campaign.id, [{ position: 2, headline: "Summer glow" }, { position: 2, cta: "Get yours" }], fakeDeps(products));
+    expect(results).toEqual([expect.objectContaining({ position: 2, ok: true })]);
+    const ad2 = (await newestOf(brand.id, campaign.id)).find((a) => a.position === 2)!;
+    expect(ad2.newest).toMatchObject({ headline: "Summer glow", cta: "Get yours" });
+  });
+
   it("reviewAds approves ad 1's newest version and reports every variant of the ad", async () => {
     const { brand, campaign, products } = await generated();
     await regenerateAds(brand.id, campaign.id, [1], {}, fakeDeps(products));

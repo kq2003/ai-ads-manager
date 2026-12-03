@@ -606,9 +606,13 @@ export async function editAds(
   edits: { position: number; headline?: string; cta?: string }[],
   deps: Pick<GenerationDeps, "db" | "loadFonts" | "onVariant"> = defaultGenerationDeps,
 ): Promise<{ results: PositionResult[] }> {
-  const picked = await pickPositions(brandId, campaignId, edits.map((e) => e.position), deps.db);
+  // Two edits of one ad (headline in one, CTA in the other) are one change; run separately, the
+  // second would write back the headline the first replaced (PR J review #3).
+  const merged = [...new Map(edits.map((e) => [e.position, { position: e.position } as (typeof edits)[number]])).values()];
+  for (const e of edits) Object.assign(merged.find((m) => m.position === e.position)!, Object.fromEntries(Object.entries(e).filter(([, v]) => v !== undefined)));
+  const picked = await pickPositions(brandId, campaignId, merged.map((e) => e.position), deps.db);
   const results: PositionResult[] = [];
-  for (const edit of edits) {
+  for (const edit of merged) {
     const at = picked.find((p) => p.ad.position === edit.position)!;
     try {
       if (!at.newest) throw new PreconditionError("This ad has no version yet");
