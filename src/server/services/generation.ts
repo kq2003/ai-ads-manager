@@ -2,7 +2,7 @@ import "server-only";
 import sharp from "sharp";
 import { z } from "zod";
 import { AppError, ExternalServiceError, NotFoundError, PreconditionError, RateLimitError, ValidationError } from "@/lib/errors";
-import { AdCopy, AdCopyDraft, headlineFits, MAX_HEADLINE_CHARS, MAX_HEADLINE_WORDS, type VariantDataPart, type VariantStatus, type VariantView } from "@/lib/ads";
+import { AdCopy, AdCopyDraft, headlineFits, MAX_HEADLINE_CHARS, MAX_HEADLINE_WORDS, VariantTextInput, type VariantDataPart, type VariantStatus, type VariantView } from "@/lib/ads";
 import { readColors, readFonts } from "@/lib/brand-kit";
 import type { GuideStrength } from "@/lib/campaign";
 import { generationLimitMessage, LIMITS } from "../limits";
@@ -161,7 +161,7 @@ export async function produceVariant(
   // into a failed row.
   const report = (row: VariantRow) => {
     try {
-      deps.onVariant?.({ ...toVariantView(row, ctx.campaign.id, storage.publicUrl), productTitle: product.title, angle: ad.angle });
+      deps.onVariant?.({ ...toVariantView(row, ctx.campaign.id, storage.publicUrl), productTitle: product.title, angle: ad.angle, position: ad.position });
     } catch (error) {
       console.error("[generation] onVariant failed", row.id, error);
     }
@@ -310,7 +310,7 @@ async function runGenerateAds(brandId: string, campaignId: string, deps: Generat
     rows.map(async ({ ad, variant }, i) => {
       const product = plan[i].product;
       try {
-        deps.onVariant?.({ ...toVariantView(variant, campaign.id, storage.publicUrl), productTitle: product.title, angle: ad.angle });
+        deps.onVariant?.({ ...toVariantView(variant, campaign.id, storage.publicUrl), productTitle: product.title, angle: ad.angle, position: ad.position });
       } catch (error) {
         console.error("[generation] onVariant failed", variant.id, error);
       }
@@ -479,7 +479,7 @@ async function runRegenerate(
   });
   const storage = storageClient(deps.db);
   try {
-    deps.onVariant?.({ ...toVariantView(next, campaign.id, storage.publicUrl), productTitle: product.title, angle: ad.angle });
+    deps.onVariant?.({ ...toVariantView(next, campaign.id, storage.publicUrl), productTitle: product.title, angle: ad.angle, position: ad.position });
   } catch (error) {
     console.error("[generation] onVariant failed", next.id, error);
   }
@@ -512,4 +512,114 @@ export async function editVariantText(
     await storage.remove("ads", [variant.image_path]).catch(() => undefined);
   }
   return toVariantView(updated, campaign.id, storage.publicUrl);
+}
+
+// The agent's tools by board position (Technical Design section 3; Kai, 12-02): "ad 2" is the tile
+// the user sees (ads.position), so the model never handles ad or variant ids.
+
+export type AdAtPosition = { ad: AdRow; newest: VariantRow | undefined; productTitle: string };
+
+/** A campaign's ads in board order, each with its newest variant (the one its tile shows). */
+export async function adsByPosition(brandId: string, campaignId: string, db?: Db): Promise<AdAtPosition[]> {
+  const campaign = await campaignsRepo(db).getById(campaignId);
+  if (campaign.brand_id !== brandId) throw new PreconditionError("That campaign belongs to another brand");
+  const ads = await adsRepo(db).listByCampaign(campaignId);
+  const variants = await variantsRepo(db).listByAds(ads.map((a) => a.id));
+  const titles = new Map((await productsRepo(db).getByIds([...new Set(ads.map((a) => a.product_id))])).map((p) => [p.id, p.title]));
+  return ads.map((ad) => ({
+    ad,
+    newest: variants.filter((v) => v.ad_id === ad.id).sort((x, y) => x.version - y.version).at(-1),
+    productTitle: titles.get(ad.product_id) ?? "(no longer in the catalog)",
+  }));
+}
+
+/** The ads at these positions ("all" = every ad); an unknown position is refused, naming the real ones. */
+export async function pickPositions(brandId: string, campaignId: string, positions: "all" | number[], db?: Db): Promise<AdAtPosition[]> {
+  const all = await adsByPosition(brandId, campaignId, db);
+  if (all.length === 0) throw new PreconditionError("This campaign has no ads yet");
+  if (positions === "all") return all;
+  const wanted = [...new Set(positions)];
+  const missing = wanted.filter((p) => !all.some((a) => a.ad.position === p));
+  if (missing.length) {
+    throw new ValidationError(`No ad ${missing.join(", ")} on the board; it has ads ${all.map((a) => a.ad.position).join(", ")}`);
+  }
+  return all.filter((a) => wanted.includes(a.ad.position));
+}
+
+/** listAds (agent tool): what each tile shows, by position. */
+export async function listAds(brandId: string, campaignId: string, db?: Db) {
+  const publicUrl = storageClient(db).publicUrl;
+  return (await adsByPosition(brandId, campaignId, db)).map(({ ad, newest, productTitle }) => {
+    const view = newest ? toVariantView(newest, campaignId, publicUrl) : null;
+    return {
+      position: ad.position,
+      product: productTitle,
+      angle: ad.angle,
+      headline: view?.headline ?? ad.headline,
+      cta: view?.cta ?? ad.cta,
+      status: view?.status ?? "generating",
+      version: view?.version ?? 1,
+    };
+  });
+}
+
+export type PositionResult = { position: number; ok: boolean; version?: number; status?: string; error?: string };
+
+function failedAt(position: number, reason: unknown): PositionResult {
+  if (reason instanceof AppError) return { position, ok: false, error: reason.message };
+  console.error("[generation] by position", position, reason);
+  return { position, ok: false, error: "Something went wrong on our side." };
+}
+
+/**
+ * regenerateAds (agent tool): a new version of each picked ad from its newest one, in parallel, with
+ * the feedback (and an optional guide image). One limit check for the batch, like retryVariants.
+ */
+export async function regenerateAds(
+  brandId: string,
+  campaignId: string,
+  positions: "all" | number[],
+  options: RegenerateOptions = {},
+  deps: GenerationDeps = defaultGenerationDeps,
+): Promise<{ results: PositionResult[] }> {
+  const picked = await pickPositions(brandId, campaignId, positions, deps.db);
+  await checkLimit(deps, picked.length);
+  const settled = await Promise.allSettled(
+    picked.map(async ({ newest }) => {
+      if (!newest) throw new PreconditionError("This ad has no version yet");
+      return regenerateVariant(brandId, newest.id, options, deps);
+    }),
+  );
+  return {
+    results: settled.map((r, i) =>
+      r.status === "fulfilled"
+        ? { position: picked[i].ad.position, ok: r.value.status !== "failed", version: r.value.version, status: r.value.status, error: r.value.error ?? undefined }
+        : failedAt(picked[i].ad.position, r.reason),
+    ),
+  };
+}
+
+/** editAds (agent tool): new headline and/or CTA on each ad's newest version, redrawn over its scene (no new image). */
+export async function editAds(
+  brandId: string,
+  campaignId: string,
+  edits: { position: number; headline?: string; cta?: string }[],
+  deps: Pick<GenerationDeps, "db" | "loadFonts" | "onVariant"> = defaultGenerationDeps,
+): Promise<{ results: PositionResult[] }> {
+  const picked = await pickPositions(brandId, campaignId, edits.map((e) => e.position), deps.db);
+  const results: PositionResult[] = [];
+  for (const edit of edits) {
+    const at = picked.find((p) => p.ad.position === edit.position)!;
+    try {
+      if (!at.newest) throw new PreconditionError("This ad has no version yet");
+      const text = VariantTextInput.safeParse({ headline: edit.headline ?? at.newest.headline, cta: edit.cta ?? at.newest.cta });
+      if (!text.success) throw new ValidationError(text.error.issues[0].message);
+      const view = await editVariantText(brandId, at.newest.id, text.data, deps);
+      deps.onVariant?.({ ...view, productTitle: at.productTitle, angle: at.ad.angle, position: at.ad.position });
+      results.push({ position: edit.position, ok: true, version: view.version, status: view.status });
+    } catch (error) {
+      results.push(failedAt(edit.position, error));
+    }
+  }
+  return { results };
 }

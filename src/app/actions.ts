@@ -135,7 +135,7 @@ export async function saveCampaignAction(brandId: string, sessionId: string, too
   if (!values.success) return { ok: false, message: firstIssue(values.error) };
   let campaign: CampaignView;
   try {
-    campaign = await saveCampaign(id.data, session.data, values.data);
+    campaign = await saveCampaign(id.data, session.data, values.data, undefined, call.data);
   } catch (error) {
     return failure("saveCampaignAction", error);
   }

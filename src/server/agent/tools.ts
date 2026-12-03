@@ -5,17 +5,52 @@ import { LIMITS } from "../limits";
 import { BrandKitPatch } from "@/lib/brand-kit";
 import { listProducts, readProductPages, researchStore, toProductView } from "../services/research";
 import { updateBrandKit } from "../services/brand";
-import { defaultGenerationDeps, generateAds, regenerateVariant } from "../services/generation";
+import { defaultGenerationDeps, editAds, generateAds, listAds, regenerateAds, regenerateVariant } from "../services/generation";
+import { campaignOfSession, variantOfSession } from "../services/campaign";
+import { reviewAds } from "../services/review";
+import { NotFoundError, PreconditionError } from "@/lib/errors";
 import type { VariantDataPart } from "@/lib/ads";
 import { runTool } from "./result";
 
 // Agent tools: thin wrappers that validate input (zod) and call one service each (Technical Design
-// section 3). The brand id comes from the route, never from the model.
+// section 3). The brand and session ids come from the route, never from the model. Ads are named by
+// board position ("ad 2"), never by id (Kai, 12-02).
 
 /** Sends a data-variant part into the chat stream; the route connects it to the stream writer. */
 export type VariantEmitter = { emit: (part: VariantDataPart) => void };
 
-export function buildTools({ brandId, stream = { emit: () => {} } }: { brandId: string; stream?: VariantEmitter }) {
+const Positions = z
+  .union([z.literal("all"), z.array(z.number().int().min(1).max(99)).min(1).max(40)])
+  .describe('"all" for every ad listAds returns, or board positions like [2] or [1, 3]');
+const CampaignArg = z
+  .string()
+  .uuid()
+  .optional()
+  .describe("Only the campaignId confirmCampaign returned in this conversation, when it differs from the campaign on the board");
+
+export function buildTools({
+  brandId,
+  sessionId,
+  campaignId: selected = null,
+  stream = { emit: () => {} },
+}: {
+  brandId: string;
+  sessionId: string;
+  /** The campaign the board shows (the chat request's campaignId). */
+  campaignId?: string | null;
+  stream?: VariantEmitter;
+}) {
+  const emit = (data: VariantDataPart["data"]) => stream.emit({ type: "data-variant", id: data.id, data });
+  /** The campaign a tool acts on: the one named, else the one on the board; always this chat's. */
+  const campaignFor = async (named?: string) => {
+    const id = named ?? selected;
+    if (!id) throw new PreconditionError("No campaign is open on the board; ask the user to pick one or set one up");
+    // An unknown id is left to the service, so its own guard order stays (test 22).
+    await campaignOfSession(id, sessionId).catch((error) => {
+      if (!(error instanceof NotFoundError)) throw error;
+    });
+    return id;
+  };
   return {
     researchStore: tool({
       description:
@@ -80,12 +115,7 @@ export function buildTools({ brandId, stream = { emit: () => {} } }: { brandId: 
         "Generate 4 ads for a confirmed campaign: writes each ad's copy, then makes the 4 images in parallel. The board shows each ad as it finishes. Call once per confirmed campaign, with the campaignId confirmCampaign returned.",
       inputSchema: z.object({ campaignId: z.string().uuid() }),
       execute: ({ campaignId }) =>
-        runTool("generateAds", () =>
-          generateAds(brandId, campaignId, {
-            ...defaultGenerationDeps,
-            onVariant: (data) => stream.emit({ type: "data-variant", id: data.id, data }),
-          }),
-        ),
+        runTool("generateAds", async () => generateAds(brandId, await campaignFor(campaignId), { ...defaultGenerationDeps, onVariant: emit })),
     }),
 
     regenerateVariant: tool({
@@ -98,14 +128,54 @@ export function buildTools({ brandId, stream = { emit: () => {} } }: { brandId: 
         guideStrength: z.enum(["loose", "balanced", "close"]).optional(),
       }),
       execute: ({ variantId, feedback, guideAssetId, guideStrength }) =>
-        runTool("regenerateVariant", () =>
-          regenerateVariant(
-            brandId,
-            variantId,
-            { feedback, guideAssetId, guideStrength },
-            { ...defaultGenerationDeps, onVariant: (data) => stream.emit({ type: "data-variant", id: data.id, data }) },
-          ),
+        runTool("regenerateVariant", async () => {
+          await variantOfSession(variantId, sessionId);
+          return regenerateVariant(brandId, variantId, { feedback, guideAssetId, guideStrength }, { ...defaultGenerationDeps, onVariant: emit });
+        }),
+    }),
+
+    listAds: tool({
+      description:
+        "List the campaign's ads in board order: position (ad 1 is the first tile), product, angle, headline, CTA, status and version. Call it before acting on specific ads, so 'ad 2' means the tile the user sees.",
+      inputSchema: z.object({ campaignId: CampaignArg }),
+      execute: ({ campaignId }) => runTool("listAds", async () => ({ ads: await listAds(brandId, await campaignFor(campaignId)) })),
+    }),
+
+    regenerateAds: tool({
+      description:
+        "Make a new version of ads by board position from the user's feedback, all at once in parallel. Each new version is linked to the ad's newest one; the old ones are kept. Use for chat requests like 'regenerate all four, darker' or 'redo ad 3'.",
+      inputSchema: z.object({
+        positions: Positions,
+        feedback: z.string().max(LIMITS.feedbackChars).optional().describe("The user's words about what to change, as they wrote them"),
+        guideAssetId: z.string().uuid().optional().describe("Only if the user's message names a guide image id"),
+        guideStrength: z.enum(["loose", "balanced", "close"]).optional(),
+        campaignId: CampaignArg,
+      }),
+      execute: ({ positions, feedback, guideAssetId, guideStrength, campaignId }) =>
+        runTool("regenerateAds", async () =>
+          regenerateAds(brandId, await campaignFor(campaignId), positions, { feedback, guideAssetId, guideStrength }, { ...defaultGenerationDeps, onVariant: emit }),
         ),
+    }),
+
+    editAds: tool({
+      description:
+        "Change the headline and/or CTA button text of ads by board position. Redraws the text over the same image (no new image, no new version). Headlines: 6 words or fewer.",
+      inputSchema: z.object({
+        edits: z
+          .array(z.object({ position: z.number().int().min(1).max(99), headline: z.string().max(80).optional(), cta: z.string().max(40).optional() }))
+          .min(1)
+          .max(40),
+        campaignId: CampaignArg,
+      }),
+      execute: ({ edits, campaignId }) =>
+        runTool("editAds", async () => editAds(brandId, await campaignFor(campaignId), edits, { ...defaultGenerationDeps, onVariant: emit })),
+    }),
+
+    reviewAds: tool({
+      description: "Approve or reject ads by board position (the version each tile shows). One approved version per ad; approving replaces an earlier approval.",
+      inputSchema: z.object({ positions: Positions, status: z.enum(["approved", "rejected"]), campaignId: CampaignArg }),
+      execute: ({ positions, status, campaignId }) =>
+        runTool("reviewAds", async () => reviewAds(brandId, await campaignFor(campaignId), positions, status, { onVariant: emit })),
     }),
 
     updateBrandKit: tool({

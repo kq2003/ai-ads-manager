@@ -69,6 +69,11 @@ export function campaignsRepo(db: Db = serverDb()) {
       return row;
     },
 
+    /** The campaign a card's tool call already saved, if any (campaigns_session_tool_call_key). */
+    async findByToolCall(sessionId: string, toolCallId: string): Promise<CampaignRow | null> {
+      return unwrapMaybe(await db.from("campaigns").select("*").eq("session_id", sessionId).eq("tool_call_id", toolCallId).maybeSingle());
+    },
+
     async listBySession(sessionId: string): Promise<CampaignRow[]> {
       return unwrap(await db.from("campaigns").select("*").eq("session_id", sessionId).order("created_at", { ascending: false }));
     },

@@ -64,6 +64,20 @@ describe("saveCampaign (32)", () => {
     expect((await listCampaigns(brand.id, session.id, db)).map((c) => c.id)).toEqual([campaign.id]);
   });
 
+  it("the same card saved twice (one after the other, or at once) gives one campaign (PR B review #4)", async () => {
+    const { brand, productIds } = await brandWithProducts();
+    const session = await currentSession(brand.id, db);
+    const first = await saveCampaign(brand.id, session.id, input(productIds.slice(0, 2)), db, "call-card-1");
+    const again = await saveCampaign(brand.id, session.id, input(productIds.slice(0, 2)), db, "call-card-1");
+    expect(again.id).toBe(first.id);
+    const [a, b] = await Promise.all([
+      saveCampaign(brand.id, session.id, input(productIds.slice(0, 1)), db, "call-card-2"),
+      saveCampaign(brand.id, session.id, input(productIds.slice(0, 1)), db, "call-card-2"),
+    ]);
+    expect(a.id).toBe(b.id);
+    expect(await listCampaigns(brand.id, session.id, db)).toHaveLength(2);
+  });
+
   it("refuses 0 or more than 6 products (zod at the API layer)", async () => {
     const { productIds } = await brandWithProducts();
     expect(CampaignInput.safeParse({ ...input(productIds.slice(0, 1)), productIds: [] }).success).toBe(false);

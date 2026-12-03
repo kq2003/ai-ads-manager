@@ -87,6 +87,8 @@ export type VariantView = {
 export type AdView = {
   id: string;
   campaignId: string;
+  /** The ad's place on the board (ads.position): "Ad 2" in the UI and in the chat. */
+  position: number;
   productId: string;
   productTitle: string;
   angle: string;
@@ -98,7 +100,7 @@ export type AdView = {
 export type BoardView = { campaignId: string; ads: AdView[] };
 
 /** The chat stream part the generation service sends per variant change (Technical Design section 6). */
-export type VariantDataPart = { type: "data-variant"; id: string; data: VariantView & { productTitle: string; angle: string } };
+export type VariantDataPart = { type: "data-variant"; id: string; data: VariantView & { productTitle: string; angle: string; position: number } };
 
 export const boardCache = {
   key: (brandId: string, campaignId: string) => ["board", brandId, campaignId] as const,
@@ -121,10 +123,11 @@ export const boardCache = {
 export function applyVariant(board: BoardView | undefined, part: VariantDataPart["data"]): BoardView {
   const ads = board?.ads ?? [];
   const existing = ads.find((a) => a.id === part.adId);
-  const { productTitle, angle, ...variant } = part;
+  const { productTitle, angle, position, ...variant } = part;
   if (!existing) {
-    const ad: AdView = { id: part.adId, campaignId: part.campaignId, productId: "", productTitle, angle, headline: part.headline, cta: part.cta, variants: [variant] };
-    return { campaignId: part.campaignId, ads: [...ads, ad] };
+    const ad: AdView = { id: part.adId, campaignId: part.campaignId, position, productId: "", productTitle, angle, headline: part.headline, cta: part.cta, variants: [variant] };
+    // Ads finish in any order; the board stays in position order (PR E review #7).
+    return { campaignId: part.campaignId, ads: [...ads, ad].sort((a, b) => a.position - b.position) };
   }
   const variants = existing.variants.some((v) => v.id === variant.id)
     ? existing.variants.map((v) => (v.id === variant.id ? variant : v))

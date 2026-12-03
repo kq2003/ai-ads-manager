@@ -196,7 +196,7 @@ export function AdDetailWindow({
         data-testid="ad-window-title-bar"
       >
         <h2 id={titleId} className="min-w-0 flex-1 truncate font-medium text-sm">
-          Ad {index + 1} of {ads.length} · {ad.productTitle}
+          Ad {ad.position} of {ads.length} · {ad.productTitle}
         </h2>
         <Button type="button" variant="ghost" size="icon-sm" aria-label="Previous ad" disabled={index === 0} onClick={() => onOpen(ads[index - 1].id)}>
           <ChevronLeftIcon />

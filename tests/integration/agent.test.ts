@@ -35,7 +35,7 @@ describe("agent guard order (22)", () => {
       },
     });
 
-    const result = await generateText({ model, tools: buildTools({ brandId: brand.id }), prompt: "Make my ads", stopWhen: isStepCount(5) });
+    const result = await generateText({ model, tools: buildTools({ brandId: brand.id, sessionId: crypto.randomUUID() }), prompt: "Make my ads", stopWhen: isStepCount(5) });
 
     const first = result.steps[0].toolResults[0];
     expect(first.toolName).toBe("generateAds");
