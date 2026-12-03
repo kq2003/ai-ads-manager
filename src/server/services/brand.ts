@@ -20,6 +20,7 @@ import { brandsRepo, type BrandRow } from "../repositories/brands";
 import { assetsRepo, type AssetRow } from "../repositories/assets";
 import { productsRepo } from "../repositories/products";
 import { storageClient } from "../clients/storage";
+import { isVariableFont } from "../render/fonts";
 import type { Db } from "../db";
 
 // Brand service (Technical Design section 1.4): brands rows, the brand kit, research_status, uploads.
@@ -172,6 +173,10 @@ export async function uploadAsset(brandId: string, kind: UploadKind, file: Uploa
   if (!typeOk) {
     throw new ValidationError(kind === "font" ? "That isn't a font file: use WOFF, WOFF2, TTF or OTF" : "Images must be PNG, JPG, WebP or SVG");
   }
+  // satori draws a variable font at its default (regular) weight only (PR A review 2).
+  if (kind === "font" && isVariableFont(file.bytes)) {
+    throw new ValidationError("This is a variable font, which headlines can only draw at regular weight. Upload the static Bold file (e.g. …-Bold.ttf).");
+  }
   await brandsRepo(db).getById(brandId);
 
   let bytes = file.bytes;
@@ -195,6 +200,34 @@ export async function uploadAsset(brandId: string, kind: UploadKind, file: Uploa
   const asset = await assetsRepo(db).insert({ brand_id: brandId, kind, storage_path: path, mime_type: mimeType });
   const url = kind === "font" ? null : await storageClient(db).signedUrl(path);
   return { id: asset.id, kind, url, fileName: file.name };
+}
+
+/**
+ * "Add color" suggestions (Kai, 12-02): the logo's most common colors, found by shrinking it and
+ * counting pixels by 5-bit color. Skips transparent pixels and near-duplicates.
+ */
+export async function logoColors(brandId: string, logoAssetId: string | null, db?: Db): Promise<string[]> {
+  const brand = await brandsRepo(db).getById(brandId);
+  const assetId = logoAssetId ?? brand.logo_asset_id;
+  if (!assetId) return [];
+  const asset = await assetsRepo(db).getById(assetId);
+  if (asset.brand_id !== brandId || asset.kind !== "logo") throw new ValidationError("That logo belongs to another brand");
+  const png = await storageClient(db).download("assets", asset.storage_path);
+  const { data, info } = await sharp(png).resize(48, 48, { fit: "inside" }).ensureAlpha().raw().toBuffer({ resolveWithObject: true });
+  const counts = new Map<string, number>();
+  for (let i = 0; i < info.width * info.height; i++) {
+    if (data[i * 4 + 3] < 128) continue;
+    const key = [0, 1, 2].map((c) => data[i * 4 + c] >> 3).join(",");
+    counts.set(key, (counts.get(key) ?? 0) + 1);
+  }
+  const picked: number[][] = [];
+  for (const [key] of [...counts.entries()].sort((a, b) => b[1] - a[1])) {
+    const rgb = key.split(",").map((v) => Number(v) * 8 + 4);
+    if (picked.some((p) => Math.hypot(p[0] - rgb[0], p[1] - rgb[1], p[2] - rgb[2]) < 48)) continue;
+    picked.push(rgb);
+    if (picked.length === 6) break;
+  }
+  return picked.map((rgb) => `#${rgb.map((v) => Math.min(255, v).toString(16).padStart(2, "0")).join("")}`.toUpperCase());
 }
 
 /** GET /api/cron/keepalive: one cheap query a day so the free Supabase project doesn't pause. */

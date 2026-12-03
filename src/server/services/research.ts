@@ -2,7 +2,7 @@ import "server-only";
 import sharp from "sharp";
 import { z } from "zod";
 import { ExternalServiceError, PreconditionError } from "@/lib/errors";
-import { readColors, readFonts } from "@/lib/brand-kit";
+import { readColors, readFontName, readFonts } from "@/lib/brand-kit";
 import { decodeDataUrl, isDataUrl } from "@/lib/images";
 import { isPublicHttpUrl, normalizeStoreUrl } from "@/lib/url";
 import type { ProductView } from "@/lib/campaign";
@@ -209,8 +209,9 @@ async function runResearch(brand: BrandRow, deps: ResearchDeps): Promise<Researc
   // The uploaded heading font (headingAssetId) is kept with the names (review finding F7).
   const fonts = {
     ...stored,
-    heading: stored.heading ?? typography?.heading ?? branding?.fonts[0] ?? null,
-    body: stored.body ?? typography?.primary ?? branding?.fonts[1] ?? branding?.fonts[0] ?? null,
+    // One family name, not Firecrawl's raw CSS stack (PR B review 2 #5).
+    heading: stored.heading ?? readFontName(typography?.heading ?? branding?.fonts[0]),
+    body: stored.body ?? readFontName(typography?.primary ?? branding?.fonts[1] ?? branding?.fonts[0]),
   };
   const keptColors = readColors(latest.colors).length > 0;
   const name = latest.name ?? voice?.name ?? branding?.brandName ?? null;

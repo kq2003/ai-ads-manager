@@ -1,7 +1,7 @@
 // The API layer (server actions and route handlers) against the local Supabase, where the layer
 // itself, not only its service, decides what the browser sees.
 import { afterAll, describe, expect, it, vi } from "vitest";
-import { saveCampaignAction } from "@/app/actions";
+import { saveBrandKitAction, saveCampaignAction } from "@/app/actions";
 import { GET as getBoardRoute } from "@/app/api/brands/[id]/board/route";
 import { brandsRepo } from "@/server/repositories/brands";
 import { productsRepo } from "@/server/repositories/products";
@@ -27,6 +27,25 @@ const db = secretClient();
 const created: string[] = [];
 afterAll(async () => {
   if (created.length) await db.from("brands").delete().in("id", created);
+});
+
+describe("saveBrandKitAction", () => {
+  it("still reports success once the brand kit is saved (PR B review #6)", async () => {
+    const brand = await brandsRepo().insert({ store_url: `https://act-${crypto.randomUUID().slice(0, 8)}.example`, research_status: "needs_confirmation" });
+    created.push(brand.id);
+    const session = await sessionsRepo().insert({ brand_id: brand.id });
+    const result = await saveBrandKitAction(brand.id, session.id, "call-1", {
+      name: "Loopy Cases",
+      logoAssetId: null,
+      colors: ["#8FE8B3"],
+      fonts: { heading: "Exo 2", body: "Roboto" },
+      voice: "playful",
+      valueProp: "",
+      audience: "",
+    });
+    expect(result.ok).toBe(true);
+    expect((await brandsRepo().getById(brand.id)).research_status).toBe("ready");
+  });
 });
 
 describe("saveCampaignAction", () => {

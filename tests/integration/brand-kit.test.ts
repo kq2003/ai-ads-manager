@@ -5,7 +5,8 @@ import sharp from "sharp";
 import type { Db } from "@/server/db";
 import { ValidationError } from "@/lib/errors";
 import { BrandKitInput, type BrandKitInput as BrandKitInputType } from "@/lib/brand-kit";
-import { getBrandKit, saveBrandKit, updateBrandKit, uploadAsset } from "@/server/services/brand";
+import { getBrandKit, logoColors, saveBrandKit, updateBrandKit, uploadAsset } from "@/server/services/brand";
+import { loadRenderKit } from "@/server/services/generation";
 import { brandsRepo } from "@/server/repositories/brands";
 import { storageClient } from "@/server/clients/storage";
 import { secretClient } from "./supabase";
@@ -127,6 +128,61 @@ describe("uploadAsset", () => {
     const brand = await newBrand();
     const html = Buffer.from("<!DOCTYPE html><html><body>Not found</body></html>");
     await expect(uploadAsset(brand.id, "font", { name: "brand.ttf", type: "font/ttf", bytes: html }, db)).rejects.toThrow(/isn't a font file/);
+  });
+});
+
+/** A minimal TrueType header whose table directory lists these tags (isFontFile reads only the start). */
+function ttf(tags: string[]): Buffer {
+  const head = Buffer.alloc(12 + 16 * tags.length);
+  head.writeUInt32BE(0x00010000, 0);
+  head.writeUInt16BE(tags.length, 4);
+  tags.forEach((tag, i) => head.write(tag, 12 + 16 * i, "latin1"));
+  return head;
+}
+
+describe("uploadAsset: variable fonts (PR A review 2)", () => {
+  it("refuses a variable TTF, which headlines would draw at regular weight, and accepts a static one", async () => {
+    const brand = await newBrand();
+    await expect(uploadAsset(brand.id, "font", { name: "Brand-VF.ttf", type: "font/ttf", bytes: ttf(["cmap", "fvar", "glyf"]) }, db)).rejects.toThrow(/variable font/);
+    const ok = await uploadAsset(brand.id, "font", { name: "Brand-Bold.ttf", type: "font/ttf", bytes: ttf(["cmap", "glyf"]) }, db);
+    expect(ok.kind).toBe("font");
+  });
+});
+
+describe("logoColors (Add color)", () => {
+  it("returns the logo's main colors, most common first, and refuses another brand's logo", async () => {
+    const brand = await newBrand();
+    // Three quarters mint, one quarter black.
+    const logo = await sharp({ create: { width: 40, height: 40, channels: 3, background: "#8FE8B3" } })
+      .composite([{ input: await sharp({ create: { width: 20, height: 20, channels: 3, background: "#000000" } }).png().toBuffer(), left: 0, top: 0 }])
+      .png()
+      .toBuffer();
+    const uploaded = await uploadAsset(brand.id, "logo", { name: "logo.png", type: "image/png", bytes: logo }, db);
+    const colors = await logoColors(brand.id, uploaded.id, db);
+    // Mint first, then black; shrinking blends the edge between them into a few in-between colors after.
+    const distance = (hex: string, to: number[]) => Math.hypot(...[1, 3, 5].map((i, c) => parseInt(hex.slice(i, i + 2), 16) - to[c]));
+    expect(distance(colors[0], [0x8f, 0xe8, 0xb3])).toBeLessThan(16);
+    expect(distance(colors[1], [0, 0, 0])).toBeLessThan(16);
+    expect(colors.length).toBeLessThanOrEqual(6);
+
+    const other = await newBrand();
+    await expect(logoColors(other.id, uploaded.id, db)).rejects.toThrow(/another brand/);
+  });
+});
+
+describe("loadRenderKit fonts (PR B review 2 #4)", () => {
+  it("keeps the text font when the stored heading is too long to be valid", async () => {
+    const brand = await newBrand();
+    await brandsRepo(db).update(brand.id, { fonts: { heading: "x".repeat(200), body: "Roboto" } });
+    let passed: { heading: string | null; body: string | null } | null = null;
+    await loadRenderKit(await brandsRepo(db).getById(brand.id), {
+      db,
+      loadFonts: async (fonts) => {
+        passed = fonts;
+        return {} as never;
+      },
+    });
+    expect(passed).toMatchObject({ body: "Roboto" });
   });
 });
 
