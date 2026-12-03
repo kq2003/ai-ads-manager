@@ -103,6 +103,14 @@ describe("researchStore with a Shopify feed (14)", () => {
     expect(saved.fonts).toMatchObject({ heading: "My Font", body: "-apple-system", headingAssetId: fontId });
   });
 
+  it("saves one font name from Firecrawl's CSS stacks, not the whole stack (PR B review 2 #5)", async () => {
+    const { brand } = await startBrand(`https://stack-${tag()}.example`, { db, limitPerHour: 10_000 });
+    created.push(brand.id);
+    const branding = { ...loopyHome.branding, typography: { fontFamilies: { heading: '"Helvetica Neue", Helvetica, Arial, sans-serif', primary: "Roboto, Arial, sans-serif" } } };
+    await researchStore(brand.id, baseDeps({ getBranding: async () => toBrandingResult({ branding: branding as unknown as BrandingProfile, markdown: loopyHome.markdown }) }));
+    expect((await brandsRepo(db).getById(brand.id)).fonts).toMatchObject({ heading: "Helvetica Neue", body: "Roboto" });
+  });
+
   it("a logo removed while research runs stays removed", async () => {
     const { brand } = await startBrand(`https://nologo-${tag()}.example`, { db, limitPerHour: 10_000 });
     created.push(brand.id);

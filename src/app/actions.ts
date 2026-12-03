@@ -4,7 +4,7 @@ import { redirect } from "next/navigation";
 import { z } from "zod";
 import { AppError } from "@/lib/errors";
 import { BrandKitInput as BrandKitInputSchema, UPLOAD_KINDS, type AssetView, type BrandKit, type BrandKitInput } from "@/lib/brand-kit";
-import { saveBrandKit, uploadAsset } from "@/server/services/brand";
+import { logoColors, saveBrandKit, uploadAsset } from "@/server/services/brand";
 import { CampaignInput as CampaignInputSchema, type CampaignInput, type CampaignView } from "@/lib/campaign";
 import { saveCampaign } from "@/server/services/campaign";
 import { deleteSession, recordToolOutput, renameSession, sessionOfBrand, startSession } from "@/server/services/chat";
@@ -75,13 +75,34 @@ export async function saveBrandKitAction(brandId: string, sessionId: string, too
   const values = BrandKitInputSchema.safeParse(input);
   if (!id.success || !session.success || !call.success) return { ok: false, message: "Unknown brand" };
   if (!values.success) return { ok: false, message: firstIssue(values.error) };
+  let kit: BrandKit;
   try {
     await sessionOfBrand(session.data, id.data);
-    const kit = await saveBrandKit(id.data, values.data);
-    await recordToolOutput(session.data, call.data, { confirmed: true });
-    return { ok: true, data: kit };
+    kit = await saveBrandKit(id.data, values.data);
   } catch (error) {
     return failure("saveBrandKitAction", error);
+  }
+  // Like saveCampaignAction: the kit is saved by now, so a failure to record the card's result
+  // mustn't report the save as failed (PR B review #6); the browser still sends the result.
+  try {
+    await recordToolOutput(session.data, call.data, { confirmed: true });
+  } catch (error) {
+    console.error("[saveBrandKitAction] recording the card's result failed", error);
+  }
+  return { ok: true, data: kit };
+}
+
+const AssetId = z.string().uuid();
+
+/** "Add color" on the brand kit card: the logo's most common colors. */
+export async function logoColorsAction(brandId: string, logoAssetId: string | null): Promise<ActionResult<string[]>> {
+  const id = BrandId.safeParse(brandId);
+  const logo = AssetId.nullable().safeParse(logoAssetId);
+  if (!id.success || !logo.success) return { ok: false, message: "Unknown brand" };
+  try {
+    return { ok: true, data: await logoColors(id.data, logo.data) };
+  } catch (error) {
+    return failure("logoColorsAction", error);
   }
 }
 

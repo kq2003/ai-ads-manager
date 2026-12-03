@@ -2,7 +2,7 @@
 
 import { useRef, useState, useTransition } from "react";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
-import { CheckIcon, PlusIcon, UploadIcon, XIcon } from "lucide-react";
+import { CheckIcon, UploadIcon, XIcon } from "lucide-react";
 import { saveBrandKitAction, uploadAssetAction } from "@/app/actions";
 import { brandKitCache, UPLOAD_BROWSER_LIMIT, type BrandKit, type UploadKind } from "@/lib/brand-kit";
 import { downscaleImage } from "@/lib/downscale";
@@ -10,6 +10,8 @@ import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Textarea } from "@/components/ui/textarea";
+import { AddColor } from "./color-picker";
+import { FontPicker } from "./font-picker";
 
 // Stop card 1, "Is this your brand?" (Product & UX Design, step 3). Rendered from the agent's
 // confirmBrandKit tool call. "Looks right" saves the edits with saveBrandKit, then onConfirmed sends
@@ -26,6 +28,10 @@ type Draft = {
   valueProp: string;
   audience: string;
 };
+
+// Source notes (Kai, 12-03): where each value came from, until the user changes that field.
+const FOUND = "Found on your site";
+const WRITTEN = "Written by AI from your homepage";
 
 function toDraft(kit: BrandKit): Draft {
   return {
@@ -89,7 +95,17 @@ function BrandKitForm({
   const [draft, setDraft] = useState<Draft>(() => toDraft(kit));
   const [error, setError] = useState<string | null>(null);
   const [saving, startSaving] = useTransition();
-  const set = <K extends keyof Draft>(key: K, value: Draft[K]) => setDraft((d) => ({ ...d, [key]: value }));
+  // Fields the user has changed: their source note goes, even if the old value is typed back.
+  const [touched, setTouched] = useState<ReadonlySet<keyof Draft>>(() => new Set());
+  const set = <K extends keyof Draft>(key: K, value: Draft[K]) => {
+    setDraft((d) => ({ ...d, [key]: value }));
+    setTouched((t) => (t.has(key) ? t : new Set(t).add(key)));
+  };
+  // Notes show only on the card research just filled; once confirmed, the values are the user's.
+  const fromResearch = kit.researchStatus === "needs_confirmation";
+  const source = (keys: (keyof Draft)[], text: string) =>
+    fromResearch && keys.some((k) => !touched.has(k)) && keys.some((k) => !isEmpty(draft[k])) ? text : null;
+  const storeFonts = [kit.fonts.heading, kit.fonts.body].filter((f): f is string => !!f);
 
   const save = () =>
     startSaving(async () => {
@@ -113,14 +129,15 @@ function BrandKitForm({
     <section aria-label="Brand kit card" className="flex flex-col gap-4 rounded-xl border bg-card p-4 text-sm shadow-xs">
       <div>
         <h3 className="font-semibold text-base">Is this your brand?</h3>
-        <p className="text-muted-foreground">{note ?? "Fix anything that's wrong; every ad is built from this."}</p>
+        <p className="text-muted-foreground">{fromResearch ? "Filled in from your site — change anything that's off" : "Fix anything that's wrong; every ad is built from this."}</p>
+        {note ? <p className="text-muted-foreground">{note}</p> : null}
       </div>
 
       <Field label="Brand name" htmlFor="kit-name">
         <Input id="kit-name" value={draft.name} onChange={(e) => set("name", e.target.value)} maxLength={80} />
       </Field>
 
-      <Field label="Logo">
+      <Field label="Logo" source={source(["logoAssetId"], FOUND)}>
         <div className="flex flex-wrap items-center gap-2">
           {kit.logos.map((logo) => (
             <button
@@ -147,7 +164,7 @@ function BrandKitForm({
         </div>
       </Field>
 
-      <Field label="Colors">
+      <Field label="Colors" source={source(["colors"], FOUND)}>
         <div className="flex flex-wrap items-center gap-2">
           {draft.colors.map((color, index) => (
             <div key={index} className="flex items-center gap-1 rounded-md border py-0.5 pr-1 pl-0.5">
@@ -170,19 +187,17 @@ function BrandKitForm({
             </div>
           ))}
           {draft.colors.length < 8 ? (
-            <Button type="button" variant="outline" size="sm" onClick={() => set("colors", [...draft.colors, "#000000"])}>
-              <PlusIcon /> Add color
-            </Button>
+            <AddColor brandId={kit.id} logoAssetId={draft.logoAssetId} existing={draft.colors} onAdd={(hex) => set("colors", [...draft.colors, hex])} />
           ) : null}
         </div>
       </Field>
 
       <div className="grid grid-cols-2 gap-3">
-        <Field label="Headings font" htmlFor="kit-heading">
-          <Input id="kit-heading" maxLength={60} value={draft.heading} onChange={(e) => set("heading", e.target.value)} placeholder="e.g. Exo2" />
+        <Field label="Headings font" htmlFor="kit-heading" source={source(["heading"], FOUND)}>
+          <FontPicker id="kit-heading" label="Headings font" value={draft.heading} storeFonts={storeFonts} onChange={(f) => set("heading", f)} />
         </Field>
-        <Field label="Text font" htmlFor="kit-body">
-          <Input id="kit-body" maxLength={60} value={draft.body} onChange={(e) => set("body", e.target.value)} placeholder="e.g. Roboto" />
+        <Field label="Text font" htmlFor="kit-body" source={source(["body"], FOUND)}>
+          <FontPicker id="kit-body" label="Text font" value={draft.body} storeFonts={storeFonts} onChange={(f) => set("body", f)} />
         </Field>
       </div>
       <div className="flex flex-wrap items-center gap-2 text-muted-foreground">
@@ -207,14 +222,14 @@ function BrandKitForm({
         />
       </div>
 
-      <Field label="Voice" htmlFor="kit-voice">
-        <Input id="kit-voice" value={draft.voice} onChange={(e) => set("voice", e.target.value)} maxLength={120} placeholder="e.g. playful, giftable" />
+      <Field label="Voice" htmlFor="kit-voice" source={source(["voice"], WRITTEN)}>
+        <GrowingText id="kit-voice" value={draft.voice} onChange={(v) => set("voice", v)} maxLength={120} placeholder="e.g. playful, giftable" />
       </Field>
-      <Field label="Value proposition" htmlFor="kit-value">
-        <Input id="kit-value" value={draft.valueProp} onChange={(e) => set("valueProp", e.target.value)} maxLength={200} />
+      <Field label="Value proposition" htmlFor="kit-value" source={source(["valueProp"], WRITTEN)}>
+        <GrowingText id="kit-value" value={draft.valueProp} onChange={(v) => set("valueProp", v)} maxLength={200} />
       </Field>
-      <Field label="Audience" htmlFor="kit-audience">
-        <Textarea id="kit-audience" value={draft.audience} onChange={(e) => set("audience", e.target.value)} maxLength={200} rows={2} />
+      <Field label="Audience" htmlFor="kit-audience" source={source(["audience"], WRITTEN)}>
+        <GrowingText id="kit-audience" value={draft.audience} onChange={(v) => set("audience", v)} maxLength={200} />
       </Field>
 
       {error ? (
@@ -231,12 +246,32 @@ function BrandKitForm({
   );
 }
 
-function Field({ label, htmlFor, children }: { label: string; htmlFor?: string; children: React.ReactNode }) {
+function isEmpty(value: Draft[keyof Draft]): boolean {
+  return value === null || (Array.isArray(value) ? value.length === 0 : String(value).trim() === "");
+}
+
+function Field({ label, htmlFor, source, children }: { label: string; htmlFor?: string; source?: string | null; children: React.ReactNode }) {
   return (
     <div className="flex flex-col gap-1.5">
       <Label htmlFor={htmlFor}>{label}</Label>
       {children}
+      {source ? <span className="text-muted-foreground text-xs">{source}</span> : null}
     </div>
+  );
+}
+
+/** Voice, value proposition and audience: grows with its text up to a few lines, then scrolls. */
+function GrowingText({ id, value, onChange, maxLength, placeholder }: { id: string; value: string; onChange: (value: string) => void; maxLength: number; placeholder?: string }) {
+  return (
+    <Textarea
+      id={id}
+      value={value}
+      onChange={(e) => onChange(e.target.value)}
+      maxLength={maxLength}
+      placeholder={placeholder}
+      rows={1}
+      className="field-sizing-content max-h-40 min-h-9 resize-y overflow-y-auto"
+    />
   );
 }
 

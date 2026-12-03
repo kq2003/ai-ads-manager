@@ -3,7 +3,7 @@ import sharp from "sharp";
 import { z } from "zod";
 import { AppError, ExternalServiceError, NotFoundError, PreconditionError, RateLimitError, ValidationError } from "@/lib/errors";
 import { AdCopy, AdCopyDraft, headlineFits, MAX_HEADLINE_CHARS, MAX_HEADLINE_WORDS, type VariantDataPart, type VariantStatus, type VariantView } from "@/lib/ads";
-import { BrandFonts, readColors } from "@/lib/brand-kit";
+import { readColors, readFonts } from "@/lib/brand-kit";
 import type { GuideStrength } from "@/lib/campaign";
 import { generationLimitMessage, LIMITS } from "../limits";
 import { brandsRepo, type BrandRow } from "../repositories/brands";
@@ -111,7 +111,8 @@ export type RenderKit = Omit<RenderInput, "headline" | "cta" | "offer">;
 export async function loadRenderKit(brand: BrandRow, deps: Pick<GenerationDeps, "db" | "loadFonts">): Promise<RenderKit> {
   const storage = storageClient(deps.db);
   const assets = assetsRepo(deps.db);
-  const fonts = BrandFonts.safeParse(brand.fonts).success ? BrandFonts.parse(brand.fonts) : { heading: null, body: null };
+  // Each field on its own, so one odd value doesn't drop both fonts (PR B review 2 #4).
+  const fonts = readFonts(brand.fonts);
   const logoPng = brand.logo_asset_id
     ? await assets
         .getById(brand.logo_asset_id)
