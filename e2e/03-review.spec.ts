@@ -105,7 +105,6 @@ test("the ad detail is a movable window: everything reachable at 1280×800, reme
   const next = again.getByRole("button", { name: "Next ad" });
   await ((await next.isEnabled()) ? next : again.getByRole("button", { name: "Previous ad" })).click();
   await expect(again).not.toHaveAttribute("aria-labelledby", before!);
-  await again.getByRole("button", { name: "Previous ad" }).focus();
   await page.keyboard.press("Escape");
   await expect(again).toBeHidden();
 });

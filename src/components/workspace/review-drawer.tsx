@@ -34,7 +34,11 @@ let frameCache: { raw: string | null; value: Frame | null } = { raw: null, value
 function readFrame(): Frame | null {
   try {
     const raw = window.localStorage.getItem(FRAME_KEY);
-    if (raw !== frameCache.raw) frameCache = { raw, value: raw ? (JSON.parse(raw) as Frame) : null };
+    if (raw !== frameCache.raw) {
+      const parsed = raw ? (JSON.parse(raw) as Partial<Frame>) : null;
+      const valid = parsed && [parsed.x, parsed.y, parsed.w, parsed.h].every((n) => typeof n === "number" && Number.isFinite(n));
+      frameCache = { raw, value: valid ? (parsed as Frame) : null };
+    }
     return frameCache.value;
   } catch {
     return null;
@@ -47,7 +51,17 @@ function saveFrame(frame: Frame) {
     // storage unavailable: the window just opens at its default place
   }
 }
-const noSubscribe = () => () => {};
+// Re-read (and fit again) when the browser window changes size.
+function onWindowResize(onChange: () => void) {
+  window.addEventListener("resize", onChange);
+  return () => window.removeEventListener("resize", onChange);
+}
+let viewportCache = { w: 0, h: 0, key: "" };
+function viewport() {
+  const key = `${window.innerWidth}x${window.innerHeight}`;
+  if (key !== viewportCache.key) viewportCache = { w: window.innerWidth, h: window.innerHeight, key };
+  return viewportCache.key;
+}
 
 /** Keeps the window on screen: at least its title bar stays reachable. */
 function fit(frame: Frame): Frame {
@@ -87,10 +101,28 @@ export function AdDetailWindow({
   const index = ads.findIndex((a) => a.id === adId);
   const ad = index >= 0 ? ads[index] : null;
   const isMobile = useIsMobile();
-  const saved = useSyncExternalStore(noSubscribe, readFrame, () => null);
+  const saved = useSyncExternalStore(onWindowResize, readFrame, () => null);
+  useSyncExternalStore(onWindowResize, viewport, () => ""); // re-render on window resize, so fit() runs again
   const [moved, setMoved] = useState<Frame | null>(null);
   const box = useRef<HTMLDivElement>(null);
   const frame = moved ?? saved;
+
+  // Focus moves into the window when it opens (or shows another ad), so keyboard users land there;
+  // Esc closes it from anywhere on the page, as the old drawer did.
+  // onClose is a new function on every board render; read it through a ref so the window only takes
+  // focus when it opens or shows another ad, never while the user types in the chat.
+  const close = useRef(onClose);
+  useEffect(() => {
+    close.current = onClose;
+  }, [onClose]);
+  const openId = ad?.id;
+  useEffect(() => {
+    if (!openId) return;
+    box.current?.focus();
+    const onKey = (e: KeyboardEvent) => e.key === "Escape" && close.current();
+    document.addEventListener("keydown", onKey);
+    return () => document.removeEventListener("keydown", onKey);
+  }, [openId]);
 
   // A corner resize changes the element's size; keep it with the position.
   useEffect(() => {
@@ -128,6 +160,8 @@ export function AdDetailWindow({
       handle.removeEventListener("pointermove", move);
       handle.removeEventListener("lostpointercapture", end);
       if (last) saveFrame(last);
+      // The saved frame is the one source from here on, so a later corner resize isn't undone.
+      setMoved(null);
     };
     handle.addEventListener("pointermove", move);
     handle.addEventListener("lostpointercapture", end);
@@ -141,8 +175,8 @@ export function AdDetailWindow({
       role="dialog"
       aria-modal="false"
       aria-labelledby={titleId}
-      onKeyDown={(e) => e.key === "Escape" && onClose()}
-      className={`fixed z-50 flex flex-col overflow-hidden border bg-background shadow-2xl ${
+      tabIndex={-1}
+      className={`fixed z-50 flex flex-col overflow-hidden border bg-background shadow-2xl outline-none ${
         shown ? "resize rounded-xl" : "inset-0"
       }`}
       style={shown ? { left: shown.x, top: shown.y, width: shown.w, height: shown.h, minWidth: MIN_W, minHeight: MIN_H, maxWidth: "100vw", maxHeight: "100dvh" } : undefined}
@@ -214,8 +248,10 @@ function DrawerBody({ brandId, campaignId, ad, onAsk }: { brandId: string; campa
         <div className="flex flex-col gap-5">
           {variant.status === "generating" ? (
             <p className="text-sm text-muted-foreground">This version is still generating…</p>
+          ) : variant.status === "failed" && variant.id === ad.variants.at(-1)?.id ? (
+            <FailedActions brandId={brandId} campaignId={campaignId} adId={ad.id} variant={variant} />
           ) : variant.status === "failed" ? (
-            <FailedActions brandId={brandId} campaignId={campaignId} variant={variant} />
+            <p className="text-sm text-destructive">This version didn&apos;t finish. Ask for changes below to make a new one.</p>
           ) : (
             <>
               <TextEditor key={variant.id} brandId={brandId} campaignId={campaignId} variant={variant} />
@@ -370,7 +406,7 @@ function mergeStatuses(board: BoardView | undefined, adId: string, from: Variant
   };
 }
 
-function FailedActions({ brandId, campaignId, variant }: { brandId: string; campaignId: string; variant: VariantView }) {
+function FailedActions({ brandId, campaignId, adId, variant }: { brandId: string; campaignId: string; adId: string; variant: VariantView }) {
   const queryClient = useQueryClient();
   const [error, setError] = useState<string | null>(null);
   const [pending, startTransition] = useTransition();
@@ -378,6 +414,13 @@ function FailedActions({ brandId, campaignId, variant }: { brandId: string; camp
   const retry = () =>
     startTransition(async () => {
       setError(null);
+      // Shown as generating everywhere at once (the tile, Retry failed, Regenerate), so nothing else
+      // starts a second run while this one waits.
+      queryClient.setQueryData<BoardView>(boardCache.key(brandId, campaignId), (board) =>
+        board
+          ? { ...board, ads: board.ads.map((a) => (a.id !== adId ? a : { ...a, variants: a.variants.map((v) => (v.id === variant.id ? { ...v, status: "generating" as const, error: null } : v)) })) }
+          : board,
+      );
       const result = await retryVariantsAction(brandId, [variant.id]).catch(() => ({ ok: false as const, message: "Couldn't retry. Check your connection." }));
       if (!result.ok) setError(result.message);
       else if (result.data.errors.length) setError(result.data.errors[0]);
