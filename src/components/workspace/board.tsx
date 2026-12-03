@@ -13,7 +13,7 @@ import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import type { BrandKit } from "@/lib/brand-kit";
 import { AdsGrid } from "./ads-grid";
-import { ReviewDrawer } from "./review-drawer";
+import { AdDetailWindow } from "./review-drawer";
 import { useDebounced } from "./campaign-card";
 import type { AskFn } from "./workspace";
 
@@ -130,10 +130,11 @@ export function Board({
           {boardCampaignId ? (
             <>
               <AdsGrid key={boardCampaignId} brandId={brandId} campaignId={boardCampaignId} onOpen={setOpenAdId} />
-              <ReviewDrawer
+              <AdDetailWindow
                 brandId={brandId}
                 campaignId={boardCampaignId}
                 adId={openAdId}
+                onOpen={setOpenAdId}
                 onClose={() => setOpenAdId(null)}
                 onAsk={onAsk}
               />

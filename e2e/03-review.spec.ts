@@ -75,6 +75,40 @@ test("a failed tile's Retry makes the ad again without a chat message (41)", asy
   expect(await chatMessages.count()).toBe(before);
 });
 
+test("the ad detail is a movable window: everything reachable at 1280×800, remembered, ‹ › and Esc (40)", async ({ page }) => {
+  await page.setViewportSize({ width: 1280, height: 800 });
+  const { drawer: detail } = await openFirstAd(page);
+  await expect(detail).toHaveAccessibleName(/^Ad \d+ of \d+/);
+  // The whole detail is reachable by scrolling inside the window; the page never scrolls sideways.
+  const regenerate = detail.getByRole("button", { name: /Regenerate|Generating/ });
+  await regenerate.scrollIntoViewIfNeeded();
+  await expect(regenerate).toBeInViewport();
+  await expect(detail.getByLabel("Headline")).toBeAttached();
+  expect(await page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth)).toBe(true);
+
+  // Drag the title bar; the window moves and opens there again after a reload.
+  const bar = (await detail.getByTestId("ad-window-title-bar").boundingBox())!;
+  await page.mouse.move(bar.x + 40, bar.y + bar.height / 2);
+  await page.mouse.down();
+  await page.mouse.move(bar.x - 160, bar.y + 60, { steps: 5 });
+  await page.mouse.up();
+  const moved = (await detail.boundingBox())!;
+  expect(moved.x).toBeLessThan(bar.x - 100);
+  await page.reload();
+  const { drawer: again } = await openFirstAd(page);
+  expect(Math.abs((await again.boundingBox())!.x - moved.x)).toBeLessThan(4);
+
+  // The chat stays usable while it's open (not modal).
+  await expect(page.getByRole("region", { name: "Agent chat" }).getByRole("textbox")).toBeEditable();
+
+  const before = await again.getAttribute("aria-labelledby");
+  const next = again.getByRole("button", { name: "Next ad" });
+  await ((await next.isEnabled()) ? next : again.getByRole("button", { name: "Previous ad" })).click();
+  await expect(again).not.toHaveAttribute("aria-labelledby", before!);
+  await page.keyboard.press("Escape");
+  await expect(again).toBeHidden();
+});
+
 test("on a phone the board starts hidden and opens over the whole chat", async ({ page }) => {
   await page.setViewportSize({ width: 390, height: 844 });
   await openStore(page, "https://loopycases.com");
