@@ -6,6 +6,8 @@ import { campaignsRepo, type CampaignRow } from "../repositories/campaigns";
 import { sessionsRepo } from "../repositories/sessions";
 import { productsRepo } from "../repositories/products";
 import { assetsRepo } from "../repositories/assets";
+import { adsRepo } from "../repositories/ads";
+import { variantsRepo } from "../repositories/variants";
 import type { Db } from "../db";
 
 // Campaign service (Technical Design section 1.4): campaigns and campaign_products.
@@ -67,6 +69,20 @@ export async function saveCampaign(brandId: string, sessionId: string, values: C
     productIds,
   );
   return toView(row, productIds);
+}
+
+/** The agent's ad tools act only on campaigns of the chat they run in (PR C review #5). */
+export async function campaignOfSession(campaignId: string, sessionId: string, db?: Db): Promise<CampaignRow> {
+  const campaign = await campaignsRepo(db).getById(campaignId);
+  if (campaign.session_id !== sessionId) throw new PreconditionError("That campaign is in another chat");
+  return campaign;
+}
+
+/** The same check for a variant id (the ad window's "Regenerate variant <id>" message). */
+export async function variantOfSession(variantId: string, sessionId: string, db?: Db): Promise<void> {
+  const variant = await variantsRepo(db).getById(variantId);
+  const ad = await adsRepo(db).getById(variant.ad_id);
+  await campaignOfSession(ad.campaign_id, sessionId, db);
 }
 
 /** The campaign switcher's list: this session's campaigns, newest first (Kai, 12-02). */

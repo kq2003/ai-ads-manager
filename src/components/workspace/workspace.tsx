@@ -131,6 +131,7 @@ export function Workspace({ session, brand, initialMessages }: { session: Worksp
             session={session}
             brand={brand}
             initialMessages={initialMessages}
+            campaignId={campaignId}
             onCampaignConfirmed={selectCampaign}
             registerAsk={registerAsk}
             className={open ? "w-full" : "w-full max-w-3xl"}

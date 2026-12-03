@@ -55,6 +55,7 @@ export function ChatPanel({
   session,
   brand,
   initialMessages,
+  campaignId,
   onCampaignConfirmed,
   registerAsk,
   className = "",
@@ -62,18 +63,28 @@ export function ChatPanel({
   session: WorkspaceSession;
   brand: WorkspaceBrand;
   initialMessages: UIMessage[];
+  /** The campaign the board shows (?campaign=); sent with each message so "ad 2" means its tile. */
+  campaignId: string | null;
   onCampaignConfirmed: (campaignId: string) => void;
   /** Lets the board send a chat message (e.g. "+ New campaign"). */
   registerAsk: (ask: AskFn) => void;
   className?: string;
 }) {
   const queryClient = useQueryClient();
+  // A ref, read when a request is sent: the card's campaign is set below before its result is sent,
+  // and before the URL (?campaign=) catches up.
+  const selectedCampaign = useRef(campaignId);
+  useEffect(() => {
+    selectedCampaign.current = campaignId;
+  }, [campaignId]);
   const { messages, sendMessage, addToolOutput, status, stop, error } = useChat({
     id: session.id,
     messages: initialMessages,
+    // The ref is read when a message is sent, not during render.
+    // eslint-disable-next-line react-hooks/refs
     transport: new DefaultChatTransport({
       api: "/api/chat",
-      prepareSendMessagesRequest: ({ messages }) => ({ body: { sessionId: session.id, message: messages.at(-1) } }),
+      prepareSendMessagesRequest: ({ messages }) => ({ body: { sessionId: session.id, campaignId: selectedCampaign.current, message: messages.at(-1) } }),
     }),
     // Continue automatically only after a stop card's result. Server tools already ran inside the
     // request; resending for them (e.g. when the step limit ends on a tool step) would loop.
@@ -164,6 +175,7 @@ export function ChatPanel({
                         toolCallId={call.toolCallId}
                         suggestion={call.input ?? {}}
                         onConfirmed={(campaignId, productTitles) => {
+                          selectedCampaign.current = campaignId;
                           onCampaignConfirmed(campaignId);
                           addToolOutput({ tool: "confirmCampaign", toolCallId: call.toolCallId, output: { confirmed: true, campaignId, productTitles } });
                         }}

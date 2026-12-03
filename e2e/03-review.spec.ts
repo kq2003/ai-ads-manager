@@ -171,6 +171,51 @@ test("feedback + Regenerate makes v2 next to v1, labelled with the feedback; v1 
   expect([v2.version, parent?.version]).toEqual([2, 1]);
 });
 
+/** Each ad of Loopy's newest campaign, by position, with its versions oldest first. */
+async function adsInDb() {
+  const db = localDb();
+  const { data: brand } = await db.from("brands").select("id").eq("store_url", "https://loopycases.com").single();
+  const { data: campaign } = await db.from("campaigns").select("id").eq("brand_id", brand!.id).order("created_at", { ascending: false }).limit(1).single();
+  const { data: ads } = await db.from("ads").select("id, position, ad_variants(id, version, status, headline, feedback)").eq("campaign_id", campaign!.id).order("position");
+  return ads!.map((ad) => ({ position: ad.position, variants: [...ad.ad_variants].sort((x, y) => x.version - y.version) }));
+}
+
+/** Sends a chat message and waits for the agent's reply to finish (the box is disabled while it works). */
+async function tellAgent(page: Page, text: string) {
+  const box = page.getByRole("region", { name: "Agent chat" }).getByPlaceholder("Tell the agent what to change…");
+  await expect(box).toBeEnabled();
+  await box.fill(text);
+  await box.press("Enter");
+  await expect(box).toBeDisabled();
+  await expect(box).toBeEnabled({ timeout: 240_000 });
+}
+
+test("from the chat, by position: edit ad 2's headline, approve ad 1, regenerate all four (42)", async ({ page }) => {
+  test.setTimeout(360_000);
+  await openStore(page, "https://loopycases.com");
+  const before = await adsInDb();
+
+  // A text change redraws ad 2 over the same image: no new version.
+  await tellAgent(page, 'Change ad 2\'s headline to "Made for gifting"');
+  const afterEdit = await adsInDb();
+  const ad2 = afterEdit.find((a) => a.position === 2)!;
+  expect(ad2.variants).toHaveLength(before.find((a) => a.position === 2)!.variants.length);
+  expect(ad2.variants.at(-1)!.headline).toBe("Made for gifting");
+  await expect(page.getByRole("list", { name: "Ads" }).getByRole("listitem", { name: "Ad 2: Made for gifting" })).toBeVisible();
+
+  // Ad 1's newest version is approved, and stays approved after a reload.
+  await tellAgent(page, "Approve ad 1");
+  await page.reload();
+  await expect(page.getByRole("list", { name: "Ads" }).getByRole("listitem").first()).toHaveAttribute("data-status", "approved");
+  expect((await adsInDb())[0].variants.at(-1)!.status).toBe("approved");
+
+  // "All four" makes exactly one new version per ad, each with the feedback.
+  await tellAgent(page, "Regenerate all four, darker");
+  const after = await adsInDb();
+  expect(after.map((a) => a.variants.length)).toEqual(afterEdit.map((a) => a.variants.length + 1));
+  for (const ad of after) expect(ad.variants.at(-1)!.feedback ?? "").toMatch(/dark/i);
+});
+
 // Last, because it leaves a campaign card waiting in the chat.
 test("New campaign asks the agent for another campaign card", async ({ page }) => {
   await openStore(page, "https://loopycases.com");

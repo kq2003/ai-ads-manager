@@ -36,6 +36,7 @@ const part = (overrides: Partial<VariantDataPart["data"]>): VariantDataPart["dat
   createdAt: "2026-12-01T00:00:00Z",
   productTitle: "Lace Floral",
   angle: "a gift for her",
+  position: 1,
   ...overrides,
 });
 
@@ -47,6 +48,12 @@ describe("applyVariant (data-variant parts into the board cache)", () => {
     board = applyVariant(board, part({ status: "draft", imageUrl: "https://x/ad.png" }));
     expect(board.ads).toHaveLength(1);
     expect(board.ads[0].variants).toEqual([expect.objectContaining({ id: "v1", status: "draft", imageUrl: "https://x/ad.png" })]);
+  });
+
+  it("keeps streamed ads in position order when a later ad arrives first (PR E review #7)", () => {
+    let board = applyVariant(undefined, part({ id: "v3", adId: "ad3", position: 3 }));
+    board = applyVariant(board, part({ id: "v2", adId: "ad2", position: 2 }));
+    expect(board.ads.map((a) => a.position)).toEqual([2, 3]);
   });
 
   it("adds v2 next to v1 in version order", () => {

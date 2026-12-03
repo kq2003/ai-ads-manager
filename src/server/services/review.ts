@@ -1,14 +1,14 @@
 import "server-only";
 import JSZip from "jszip";
-import type { AdView, BoardView, ReviewStatus } from "@/lib/ads";
-import { PreconditionError } from "@/lib/errors";
+import type { AdView, BoardView, ReviewStatus, VariantDataPart } from "@/lib/ads";
+import { AppError, PreconditionError } from "@/lib/errors";
 import { adsRepo } from "../repositories/ads";
 import { brandsRepo } from "../repositories/brands";
 import { variantsRepo } from "../repositories/variants";
 import { campaignsRepo } from "../repositories/campaigns";
 import { productsRepo } from "../repositories/products";
 import { storageClient } from "../clients/storage";
-import { toVariantView } from "./generation";
+import { pickPositions, toVariantView, type PositionResult } from "./generation";
 import type { Db } from "../db";
 
 // Review service (Technical Design section 1.4): variant status and what leaves the app.
@@ -27,6 +27,7 @@ export async function getBoard(brandId: string, campaignId: string, db?: Db, now
   const views: AdView[] = ads.map((ad) => ({
     id: ad.id,
     campaignId,
+    position: ad.position,
     productId: ad.product_id,
     productTitle: titles.get(ad.product_id) ?? "",
     angle: ad.angle,
@@ -53,6 +54,33 @@ export async function setVariantStatus(brandId: string, variantId: string, statu
   else await variantsRepo(db).update(variantId, { status });
   const publicUrl = storageClient(db).publicUrl;
   return (await variantsRepo(db).listByAds([ad.id])).map((v) => toVariantView(v, campaign.id, publicUrl));
+}
+
+/**
+ * reviewAds (agent tool): approve or reject each picked ad's newest version (the one its tile
+ * shows). Every variant of a changed ad is reported, since approving un-approves the old winner.
+ */
+export async function reviewAds(
+  brandId: string,
+  campaignId: string,
+  positions: "all" | number[],
+  status: "approved" | "rejected",
+  opts: { db?: Db; onVariant?: (part: VariantDataPart["data"]) => void } = {},
+): Promise<{ results: PositionResult[] }> {
+  const picked = await pickPositions(brandId, campaignId, positions, opts.db);
+  const results: PositionResult[] = [];
+  for (const { ad, newest, productTitle } of picked) {
+    try {
+      if (!newest) throw new PreconditionError("This ad has no version yet");
+      const variants = await setVariantStatus(brandId, newest.id, status, opts.db);
+      for (const v of variants) opts.onVariant?.({ ...v, productTitle, angle: ad.angle, position: ad.position });
+      results.push({ position: ad.position, ok: true, version: newest.version, status });
+    } catch (error) {
+      if (!(error instanceof AppError)) console.error("[reviewAds]", ad.position, error);
+      results.push({ position: ad.position, ok: false, error: error instanceof AppError ? error.message : "Something went wrong on our side." });
+    }
+  }
+  return { results };
 }
 
 function slug(text: string): string {

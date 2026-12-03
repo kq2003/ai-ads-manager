@@ -13,7 +13,7 @@ import { Shimmer } from "@/components/ai-elements/shimmer";
 // The Ads tab (Product & UX Design, step 5): one 9:16 tile per ad, showing its newest variant.
 // Tiles appear as "generating…" and switch to the finished image as data-variant parts arrive.
 // Each tile is named by its board position ("Ad 1"), the name the agent will use too (Kai, 12-02);
-// the board is sorted by ads.position, so the list order is that position. A finished tile shows
+// the number is the stored ads.position, not the list index. A finished tile shows
 // "Review" on hover or keyboard focus; a failed one has Retry, which runs directly (Kai, 12-02).
 
 export function latestVariant(ad: AdView): VariantView | undefined {
@@ -53,8 +53,8 @@ export function AdsGrid({ brandId, campaignId, onOpen }: { brandId: string; camp
       ) : null}
       {/* Columns follow the panel's width, not the window's: the panel can be dragged narrow. */}
       <ul aria-label="Ads" className="grid w-full grid-cols-2 gap-4 @2xl:grid-cols-4">
-        {ads.map((ad, i) => (
-          <AdTile key={ad.id} ad={ad} position={i + 1} onOpen={onOpen} retrying={retries.retrying} onRetry={(id) => retries.retry([id])} />
+        {ads.map((ad) => (
+          <AdTile key={ad.id} ad={ad} position={ad.position} onOpen={onOpen} retrying={retries.retrying} onRetry={(id) => retries.retry([id])} />
         ))}
       </ul>
     </div>

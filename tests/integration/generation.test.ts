@@ -7,8 +7,10 @@ import sharp from "sharp";
 import type { Db } from "@/server/db";
 import { ExternalServiceError, PreconditionError, RateLimitError } from "@/lib/errors";
 import type { AdCopy, VariantDataPart } from "@/lib/ads";
-import { editVariantText, generateAds, regenerateVariant, retryVariant, retryVariants, type GenerationDeps } from "@/server/services/generation";
-import { getBoard, setVariantStatus } from "@/server/services/review";
+import { editAds, editVariantText, generateAds, listAds, regenerateAds, regenerateVariant, retryVariant, retryVariants, type GenerationDeps } from "@/server/services/generation";
+import { getBoard, reviewAds, setVariantStatus } from "@/server/services/review";
+import { buildTools } from "@/server/agent/tools";
+import { variantsRepo } from "@/server/repositories/variants";
 import { brandsRepo } from "@/server/repositories/brands";
 import { uploadAsset } from "@/server/services/brand";
 import { productsRepo } from "@/server/repositories/products";
@@ -358,5 +360,110 @@ describe("regenerateVariant, editVariantText and setVariantStatus", () => {
     const other = await generated();
     await expect(setVariantStatus(mine.brand.id, other.board.ads[0].variants[0].id, "approved", db)).rejects.toBeInstanceOf(PreconditionError);
     await expect(regenerateVariant(mine.brand.id, mine.board.ads[0].variants[0].id, { feedback: "x".repeat(501) }, fakeDeps(mine.products))).rejects.toThrow(/500/);
+  });
+});
+
+describe("the agent's ad tools by board position (test 42, service; Gap PR J)", () => {
+  async function generated() {
+    const { brand, campaign, products } = await setup();
+    await generateAds(brand.id, campaign.id, fakeDeps(products));
+    return { brand, campaign, products };
+  }
+  const newestOf = async (brandId: string, campaignId: string) =>
+    (await getBoard(brandId, campaignId, db)).ads.map((a) => ({ position: a.position, newest: a.variants.at(-1)!, count: a.variants.length }));
+
+  it("listAds and the board use ads.position, not the list index (PR E review #7)", async () => {
+    const { brand, campaign } = await generated();
+    const [first] = await adsRepo(db).listByCampaign(campaign.id);
+    await db.from("ads").update({ position: 9 }).eq("id", first.id);
+    expect((await listAds(brand.id, campaign.id, db)).map((a) => a.position)).toEqual([2, 3, 4, 9]);
+    expect((await getBoard(brand.id, campaign.id, db)).ads.map((a) => a.position)).toEqual([2, 3, 4, 9]);
+  });
+
+  it("regenerateAds('all') makes one new version per ad from its newest, with the feedback, in one call", async () => {
+    const { brand, campaign, products } = await generated();
+    const before = await newestOf(brand.id, campaign.id);
+    const deps = fakeDeps(products);
+    const { results } = await regenerateAds(brand.id, campaign.id, "all", { feedback: "darker" }, deps);
+    expect(results.map((r) => [r.position, r.ok, r.version])).toEqual([[1, true, 2], [2, true, 2], [3, true, 2], [4, true, 2]]);
+    const after = await newestOf(brand.id, campaign.id);
+    for (const [i, ad] of after.entries()) {
+      expect(ad.count).toBe(before[i].count + 1);
+      expect(ad.newest).toMatchObject({ parentVariantId: before[i].newest.id, feedback: "darker" });
+    }
+    // Each new version streamed to the board with its position.
+    expect(new Set(deps.parts.map((p) => p.position))).toEqual(new Set([1, 2, 3, 4]));
+  });
+
+  it("an unknown position is refused, naming the ads the board has", async () => {
+    const { brand, campaign, products } = await generated();
+    await expect(regenerateAds(brand.id, campaign.id, [5], {}, fakeDeps(products))).rejects.toThrow("No ad 5 on the board; it has ads 1, 2, 3, 4");
+  });
+
+  it("regenerateAds checks the generation limit for the whole batch before any image call", async () => {
+    const { brand, campaign, products } = await generated();
+    const generateImage = vi.fn();
+    const recent = await variantsRepo(db).countCreatedSince(new Date(Date.now() - 60 * 60 * 1000));
+    const deps = fakeDeps(products, { generateImage, limits: { perHour: recent + 2, perDay: 100_000 } });
+    await expect(regenerateAds(brand.id, campaign.id, "all", {}, deps)).rejects.toBeInstanceOf(RateLimitError);
+    expect(generateImage).not.toHaveBeenCalled();
+  });
+
+  it("editAds changes ad 2's headline with no new version and no image call", async () => {
+    const { brand, campaign, products } = await generated();
+    const generateImage = vi.fn();
+    const deps = fakeDeps(products, { generateImage });
+    const { results } = await editAds(brand.id, campaign.id, [{ position: 2, headline: "Made for gifting" }], deps);
+    expect(results).toEqual([expect.objectContaining({ position: 2, ok: true })]);
+    const ad2 = (await newestOf(brand.id, campaign.id)).find((a) => a.position === 2)!;
+    expect(ad2).toMatchObject({ count: 1, newest: { headline: "Made for gifting", cta: "Shop now" } });
+    expect(generateImage).not.toHaveBeenCalled();
+    expect(deps.parts.at(-1)).toMatchObject({ position: 2, headline: "Made for gifting" });
+  });
+
+  it("two edits of the same ad in one call keep both changes (PR J review #3)", async () => {
+    const { brand, campaign, products } = await generated();
+    const { results } = await editAds(brand.id, campaign.id, [{ position: 2, headline: "Summer glow" }, { position: 2, cta: "Get yours" }], fakeDeps(products));
+    expect(results).toEqual([expect.objectContaining({ position: 2, ok: true })]);
+    const ad2 = (await newestOf(brand.id, campaign.id)).find((a) => a.position === 2)!;
+    expect(ad2.newest).toMatchObject({ headline: "Summer glow", cta: "Get yours" });
+  });
+
+  it("reviewAds approves ad 1's newest version and reports every variant of the ad", async () => {
+    const { brand, campaign, products } = await generated();
+    await regenerateAds(brand.id, campaign.id, [1], {}, fakeDeps(products));
+    const parts: VariantDataPart["data"][] = [];
+    const { results } = await reviewAds(brand.id, campaign.id, [1], "approved", { db, onVariant: (p) => parts.push(p) });
+    expect(results).toEqual([expect.objectContaining({ position: 1, ok: true, version: 2 })]);
+    const ad1 = (await getBoard(brand.id, campaign.id, db)).ads.find((a) => a.position === 1)!;
+    expect(ad1.variants.map((v) => v.status)).toEqual(["draft", "approved"]);
+    expect(parts.map((p) => p.version)).toEqual([1, 2]);
+  });
+
+  it("edit and approve refuse an ad whose newest version didn't finish, per position", async () => {
+    const { brand, campaign, products } = await generated();
+    const ad3 = (await newestOf(brand.id, campaign.id)).find((a) => a.position === 3)!;
+    // As a timed-out image leaves it: failed, no scene, no image.
+    await variantsRepo(db).update(ad3.newest.id, { status: "failed", error: "timeout", scene_path: null, image_path: null });
+    const reviewed = await reviewAds(brand.id, campaign.id, [1, 3], "approved", { db });
+    expect(reviewed.results.map((r) => [r.position, r.ok])).toEqual([[1, true], [3, false]]);
+    expect(reviewed.results[1].error).toBe("Only a finished image can be approved or rejected");
+    const edited = await editAds(brand.id, campaign.id, [{ position: 3, cta: "Get yours" }], fakeDeps(products));
+    expect(edited.results[0]).toMatchObject({ ok: false });
+  });
+
+  it("the tools refuse a campaign from another chat: generateAds, regenerateVariant and listAds (PR C review #5)", async () => {
+    const { brand, campaign } = await generated();
+    const other = crypto.randomUUID();
+    const tools = buildTools({ brandId: brand.id, sessionId: other, campaignId: campaign.id });
+    const opts = { toolCallId: "t", messages: [], context: {} } as never;
+    const variantId = (await newestOf(brand.id, campaign.id))[0].newest.id;
+    for (const output of [
+      await tools.listAds.execute!({}, opts),
+      await tools.generateAds.execute!({ campaignId: campaign.id }, opts),
+      await tools.regenerateVariant.execute!({ variantId }, opts),
+    ]) {
+      expect(output).toMatchObject({ ok: false, message: "That campaign is in another chat" });
+    }
   });
 });

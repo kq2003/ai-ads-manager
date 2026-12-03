@@ -26,6 +26,8 @@ export const maxDuration = 300; // Vercel Hobby maximum; image generation runs i
 
 const RequestBody = z.object({
   sessionId: z.string().uuid(),
+  /** The campaign the board shows; the agent's ad tools act on it by position (Technical Design §3). */
+  campaignId: z.string().uuid().nullish(),
   message: z.object({ id: z.string().min(1), role: z.enum(["user", "assistant"]) }).passthrough(),
 });
 
@@ -37,6 +39,7 @@ export async function POST(request: Request) {
     return Response.json({ error: "ValidationError", message: "Expected { sessionId, message }" }, { status: 422 });
   }
   const { sessionId } = parsed.data;
+  const campaignId = parsed.data.campaignId ?? null;
   const incoming = parsed.data.message as unknown as UIMessage;
 
   try {
@@ -45,7 +48,7 @@ export async function POST(request: Request) {
     const brand = await getBrand(brandId);
     // generateAds reports each variant as a data-variant part; connected to the writer in execute.
     const stream: VariantEmitter = { emit: () => {} };
-    const tools = buildTools({ brandId, stream });
+    const tools = buildTools({ brandId, sessionId, campaignId, stream });
     const history = await loadHistory(sessionId);
     await checkIncoming(sessionId, incoming, history);
     // After a stop card, the incoming assistant message replaces its stored copy (R5 #7).
@@ -70,7 +73,7 @@ export async function POST(request: Request) {
         stream.emit = (part) => writer.write(part);
         const result = streamText({
           model: TEXT_MODEL,
-          system: systemPrompt(brand),
+          system: systemPrompt(brand, campaignId),
           // A tool call left without a result (e.g. a response cut off mid-step) is dropped instead
           // of failing every later request for this brand.
           messages: await convertToModelMessages(messages, { ignoreIncompleteToolCalls: true }),
