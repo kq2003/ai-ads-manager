@@ -32,15 +32,11 @@ function toView(row: CampaignRow, productIds: string[]): CampaignView {
  * row per product (test 32). Refuses before the brand kit is confirmed, and a session, products or a
  * guide image from another brand.
  */
-export async function saveCampaign(brandId: string, sessionId: string, values: CampaignValues, db?: Db, toolCallId: string | null = null): Promise<CampaignView> {
+export async function saveCampaign(brandId: string, sessionId: string, values: CampaignValues, db?: Db): Promise<CampaignView> {
   const brand = await brandsRepo(db).getById(brandId);
   if (brand.research_status !== "ready") throw new PreconditionError("Confirm the brand kit before setting up a campaign");
   const session = await sessionsRepo(db).getById(sessionId);
   if (session.brand_id !== brandId) throw new PreconditionError("That chat belongs to another store");
-  // One campaign per card (PR B review #4): saving the same card again returns the one it saved.
-  const repo = campaignsRepo(db);
-  const saved = toolCallId ? await repo.findByToolCall(sessionId, toolCallId) : null;
-  if (saved) return toView(saved, await repo.productIds(saved.id));
   const productIds = [...new Set(values.productIds)];
   if (productIds.length < 1 || productIds.length > 6) throw new ValidationError("Pick 1 to 6 products");
   const products = await productsRepo(db).getByIds(productIds);
@@ -58,29 +54,21 @@ export async function saveCampaign(brandId: string, sessionId: string, values: C
     if (guide.brand_id !== brandId) throw new ValidationError("That guide image belongs to another brand");
     if (guide.kind !== "guide_image") throw new ValidationError("That file isn't a guide image");
   }
-  const insert = () =>
-    repo.insertWithProducts(
-      {
-        brand_id: brandId,
-        session_id: sessionId,
-        tool_call_id: toolCallId,
-        name: values.name,
-        goal: values.goal,
-        offer: values.offer,
-        cta: values.cta,
-        style_template: values.styleTemplate,
-        guide_asset_id: values.guideAssetId,
-        guide_strength: values.guideAssetId ? (values.guideStrength ?? "balanced") : null,
-      },
-      productIds,
-    );
-  const row = await insert().catch(async (error: { code?: string }) => {
-    // Two saves of the same card at once: the second insert hits the unique key; return the first.
-    const first = error?.code === "23505" && toolCallId ? await repo.findByToolCall(sessionId, toolCallId) : null;
-    if (first) return first;
-    throw error;
-  });
-  return toView(row, await repo.productIds(row.id));
+  const row = await campaignsRepo(db).insertWithProducts(
+    {
+      brand_id: brandId,
+      session_id: sessionId,
+      name: values.name,
+      goal: values.goal,
+      offer: values.offer,
+      cta: values.cta,
+      style_template: values.styleTemplate,
+      guide_asset_id: values.guideAssetId,
+      guide_strength: values.guideAssetId ? (values.guideStrength ?? "balanced") : null,
+    },
+    productIds,
+  );
+  return toView(row, productIds);
 }
 
 /** The agent's ad tools act only on campaigns of the chat they run in (PR C review #5). */

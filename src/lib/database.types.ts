@@ -295,7 +295,6 @@ export type Database = {
           offer: string | null
           session_id: string
           style_template: string
-          tool_call_id: string | null
           updated_at: string
         }
         ComputedFields: never
@@ -312,7 +311,6 @@ export type Database = {
           offer?: string | null
           session_id: string
           style_template?: string
-          tool_call_id?: string | null
           updated_at?: string
         }
         Update: {
@@ -328,7 +326,6 @@ export type Database = {
           offer?: string | null
           session_id?: string
           style_template?: string
-          tool_call_id?: string | null
           updated_at?: string
         }
         Relationships: [
