@@ -44,11 +44,12 @@ function readFrame(): Frame | null {
     return null;
   }
 }
-function saveFrame(frame: Frame) {
+function saveFrame(frame: Frame): boolean {
   try {
     window.localStorage.setItem(FRAME_KEY, JSON.stringify(frame));
+    return true;
   } catch {
-    // storage unavailable: the window just opens at its default place
+    return false; // storage unavailable: the window keeps its place until the page reloads
   }
 }
 // Re-read (and fit again) when the browser window changes size.
@@ -115,14 +116,22 @@ export function AdDetailWindow({
   useEffect(() => {
     close.current = onClose;
   }, [onClose]);
-  const openId = ad?.id;
+  const isOpen = !!ad;
   useEffect(() => {
-    if (!openId) return;
+    if (!isOpen) return;
+    // Focus once when the window opens; ‹ › keep focus on their button.
     box.current?.focus();
-    const onKey = (e: KeyboardEvent) => e.key === "Escape" && close.current();
+    const onKey = (e: KeyboardEvent) => {
+      if (e.key !== "Escape" || e.defaultPrevented || e.isComposing) return;
+      // Esc meant for another open menu, list or dialog stays with it.
+      const target = e.target instanceof Element ? e.target : null;
+      const other = target?.closest('[role="menu"], [role="listbox"], [role="dialog"]');
+      if (other && other !== box.current) return;
+      close.current();
+    };
     document.addEventListener("keydown", onKey);
     return () => document.removeEventListener("keydown", onKey);
-  }, [openId]);
+  }, [isOpen]);
 
   // A corner resize changes the element's size; keep it with the position.
   useEffect(() => {
@@ -131,8 +140,9 @@ export function AdDetailWindow({
     const observer = new ResizeObserver(() => {
       const rect = el.getBoundingClientRect();
       const next = { x: rect.left, y: rect.top, w: rect.width, h: rect.height };
-      const current = readFrame();
-      if (!current || Math.abs(current.w - next.w) > 1 || Math.abs(current.h - next.h) > 1) saveFrame(next);
+      // Only a corner resize is saved: a size forced by a smaller browser window (fit) isn't.
+      const expected = fit(readFrame() ?? defaultFrame());
+      if (Math.abs(expected.w - next.w) > 1 || Math.abs(expected.h - next.h) > 1) saveFrame(next);
     });
     observer.observe(el);
     return () => observer.disconnect();
@@ -159,9 +169,8 @@ export function AdDetailWindow({
     const end = () => {
       handle.removeEventListener("pointermove", move);
       handle.removeEventListener("lostpointercapture", end);
-      if (last) saveFrame(last);
-      // The saved frame is the one source from here on, so a later corner resize isn't undone.
-      setMoved(null);
+      // Once saved, the saved frame is the one source, so a later corner resize isn't undone.
+      if (last && saveFrame(last)) setMoved(null);
     };
     handle.addEventListener("pointermove", move);
     handle.addEventListener("lostpointercapture", end);
@@ -211,10 +220,16 @@ function DrawerBody({ brandId, campaignId, ad, onAsk }: { brandId: string; campa
   const [selectedId, setSelectedId] = useState<string | null>(null);
   const variant = ad.variants.find((v) => v.id === selectedId) ?? ad.variants.at(-1)!;
   const [safeZones, setSafeZones] = useState<"off" | "instagram" | "tiktok">("instagram");
+  const [retryError, setRetryError] = useState<string | null>(null);
 
   return (
     <div className="@container">
       <p className="px-4 pt-3 pb-2 text-muted-foreground text-sm">Angle: {ad.angle}</p>
+      {retryError ? (
+        <p role="alert" className="px-4 pb-2 text-destructive text-sm">
+          {retryError}
+        </p>
+      ) : null}
       <div className="grid gap-6 px-4 pb-6 @2xl:grid-cols-[300px_1fr]">
         <div className="flex flex-col gap-3">
           <Preview variant={variant} safeZones={safeZones} />
@@ -249,7 +264,7 @@ function DrawerBody({ brandId, campaignId, ad, onAsk }: { brandId: string; campa
           {variant.status === "generating" ? (
             <p className="text-sm text-muted-foreground">This version is still generating…</p>
           ) : variant.status === "failed" && variant.id === ad.variants.at(-1)?.id ? (
-            <FailedActions brandId={brandId} campaignId={campaignId} adId={ad.id} variant={variant} />
+            <FailedActions brandId={brandId} campaignId={campaignId} adId={ad.id} variant={variant} onError={setRetryError} />
           ) : variant.status === "failed" ? (
             <p className="text-sm text-destructive">This version didn&apos;t finish. Ask for changes below to make a new one.</p>
           ) : (
@@ -406,24 +421,41 @@ function mergeStatuses(board: BoardView | undefined, adId: string, from: Variant
   };
 }
 
-function FailedActions({ brandId, campaignId, adId, variant }: { brandId: string; campaignId: string; adId: string; variant: VariantView }) {
+function FailedActions({
+  brandId,
+  campaignId,
+  adId,
+  variant,
+  onError,
+}: {
+  brandId: string;
+  campaignId: string;
+  adId: string;
+  variant: VariantView;
+  /** Held by the window: this block unmounts while the version shows as generating. */
+  onError: (message: string | null) => void;
+}) {
   const queryClient = useQueryClient();
-  const [error, setError] = useState<string | null>(null);
   const [pending, startTransition] = useTransition();
+  const setStatus = (status: VariantView["status"], error: string | null) =>
+    queryClient.setQueryData<BoardView>(boardCache.key(brandId, campaignId), (board) =>
+      board
+        ? { ...board, ads: board.ads.map((a) => (a.id !== adId ? a : { ...a, variants: a.variants.map((v) => (v.id === variant.id ? { ...v, status, error } : v)) })) }
+        : board,
+    );
   // Retry runs the version again right away, without the agent (gap PR F), like the tile's Retry.
+  // It shows as generating everywhere at once (the tile, Retry failed, Regenerate), so nothing else
+  // starts a second run while this one waits; a refused retry puts it back to failed.
   const retry = () =>
     startTransition(async () => {
-      setError(null);
-      // Shown as generating everywhere at once (the tile, Retry failed, Regenerate), so nothing else
-      // starts a second run while this one waits.
-      queryClient.setQueryData<BoardView>(boardCache.key(brandId, campaignId), (board) =>
-        board
-          ? { ...board, ads: board.ads.map((a) => (a.id !== adId ? a : { ...a, variants: a.variants.map((v) => (v.id === variant.id ? { ...v, status: "generating" as const, error: null } : v)) })) }
-          : board,
-      );
+      onError(null);
+      setStatus("generating", null);
       const result = await retryVariantsAction(brandId, [variant.id]).catch(() => ({ ok: false as const, message: "Couldn't retry. Check your connection." }));
-      if (!result.ok) setError(result.message);
-      else if (result.data.errors.length) setError(result.data.errors[0]);
+      const message = !result.ok ? result.message : (result.data.errors[0] ?? null);
+      if (message) {
+        setStatus("failed", variant.error);
+        onError(message);
+      }
       await queryClient.invalidateQueries({ queryKey: boardCache.key(brandId, campaignId) });
     });
   return (
@@ -434,7 +466,6 @@ function FailedActions({ brandId, campaignId, adId, variant }: { brandId: string
           {pending ? "Retrying…" : "Retry"}
         </Button>
       </div>
-      {error ? <p role="alert">{error}</p> : null}
     </div>
   );
 }
