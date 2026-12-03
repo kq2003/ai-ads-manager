@@ -1,56 +1,175 @@
 "use client";
 
-import { useState, useTransition } from "react";
+import { useEffect, useRef, useState, useSyncExternalStore, useTransition } from "react";
+import { ChevronLeftIcon, ChevronRightIcon, XIcon } from "lucide-react";
 import { useMutation, useQueryClient } from "@tanstack/react-query";
-import { editVariantTextAction, setVariantStatusAction } from "@/app/actions";
+import { editVariantTextAction, retryVariantsAction, setVariantStatusAction } from "@/app/actions";
 import { boardCache, type AdView, type BoardView, type ReviewStatus, type VariantView } from "@/lib/ads";
 import { AD_HEIGHT, AD_WIDTH, SAFE_ZONES } from "@/lib/safe-zones";
 import { useBoard } from "@/hooks/use-board";
+import { useIsMobile } from "@/hooks/use-mobile";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
-import { Sheet, SheetContent, SheetDescription, SheetHeader, SheetTitle } from "@/components/ui/sheet";
 import { Textarea } from "@/components/ui/textarea";
 import type { AskFn } from "./workspace";
 import { GuideUpload } from "./campaign-card";
 import { GUIDE_STRENGTHS, type GuideStrength } from "@/lib/campaign";
 
-// The review drawer (Product & UX Design, steps 6–8): one ad up close. Text edits re-render over the
+// An ad's detail (Product & UX Design, steps 6–8): one ad up close, in a floating window. Text edits re-render over the
 // stored scene (editVariantText); Regenerate sends a chat message so the agent calls
 // regenerateVariant and the history stays in the chat; Approve/Reject go through setVariantStatus.
 
 const QUICK_FEEDBACK = ["Bigger product", "Brighter", "Warmer light", "Simpler background"];
 const FEEDBACK_MAX = 500;
 
-export function ReviewDrawer({
+// The window's place and size, remembered in this browser; the server and first paint use null.
+type Frame = { x: number; y: number; w: number; h: number };
+const FRAME_KEY = "ad-window-frame";
+const MIN_W = 360;
+const MIN_H = 320;
+
+let frameCache: { raw: string | null; value: Frame | null } = { raw: null, value: null };
+function readFrame(): Frame | null {
+  try {
+    const raw = window.localStorage.getItem(FRAME_KEY);
+    if (raw !== frameCache.raw) frameCache = { raw, value: raw ? (JSON.parse(raw) as Frame) : null };
+    return frameCache.value;
+  } catch {
+    return null;
+  }
+}
+function saveFrame(frame: Frame) {
+  try {
+    window.localStorage.setItem(FRAME_KEY, JSON.stringify(frame));
+  } catch {
+    // storage unavailable: the window just opens at its default place
+  }
+}
+const noSubscribe = () => () => {};
+
+/** Keeps the window on screen: at least its title bar stays reachable. */
+function fit(frame: Frame): Frame {
+  const w = Math.min(Math.max(frame.w, MIN_W), window.innerWidth);
+  const h = Math.min(Math.max(frame.h, MIN_H), window.innerHeight);
+  return { w, h, x: Math.min(Math.max(frame.x, 0), window.innerWidth - w), y: Math.min(Math.max(frame.y, 0), window.innerHeight - 48) };
+}
+function defaultFrame(): Frame {
+  const w = Math.min(760, window.innerWidth - 48);
+  const h = Math.min(720, window.innerHeight - 96);
+  return { w, h, x: window.innerWidth - w - 24, y: 72 };
+}
+
+/**
+ * An ad's detail (Product & UX Design, step 6; Kai, 12-03): a floating window over the page, moved
+ * by its title bar and resized from its corner, remembered in this browser. Not modal: no overlay
+ * and no focus trap, so the chat stays usable and shows the agent picking up a Regenerate. On a
+ * phone it fills the screen.
+ */
+export function AdDetailWindow({
   brandId,
   campaignId,
   adId,
+  onOpen,
   onClose,
   onAsk,
 }: {
   brandId: string;
   campaignId: string;
   adId: string | null;
+  onOpen: (adId: string) => void;
   onClose: () => void;
   onAsk: AskFn;
 }) {
   const { data: board } = useBoard(brandId, campaignId);
-  const ad = board?.ads.find((a) => a.id === adId) ?? null;
+  const ads = board?.ads ?? [];
+  const index = ads.findIndex((a) => a.id === adId);
+  const ad = index >= 0 ? ads[index] : null;
+  const isMobile = useIsMobile();
+  const saved = useSyncExternalStore(noSubscribe, readFrame, () => null);
+  const [moved, setMoved] = useState<Frame | null>(null);
+  const box = useRef<HTMLDivElement>(null);
+  const frame = moved ?? saved;
+
+  // A corner resize changes the element's size; keep it with the position.
+  useEffect(() => {
+    const el = box.current;
+    if (!el || isMobile || !ad) return;
+    const observer = new ResizeObserver(() => {
+      const rect = el.getBoundingClientRect();
+      const next = { x: rect.left, y: rect.top, w: rect.width, h: rect.height };
+      const current = readFrame();
+      if (!current || Math.abs(current.w - next.w) > 1 || Math.abs(current.h - next.h) > 1) saveFrame(next);
+    });
+    observer.observe(el);
+    return () => observer.disconnect();
+  }, [isMobile, ad]);
+
+  if (!ad) return null;
+
+  const startMove = (event: React.PointerEvent<HTMLDivElement>) => {
+    if ((event.target as HTMLElement).closest("button")) return;
+    const el = box.current;
+    if (!el) return;
+    event.preventDefault();
+    const handle = event.currentTarget;
+    handle.setPointerCapture(event.pointerId);
+    const rect = el.getBoundingClientRect();
+    const dx = event.clientX - rect.left;
+    const dy = event.clientY - rect.top;
+    let last: Frame | null = null;
+    const move = (e: PointerEvent) => {
+      last = fit({ x: e.clientX - dx, y: e.clientY - dy, w: rect.width, h: rect.height });
+      setMoved(last);
+    };
+    // Losing the capture ends every drag: a release, a cancel, or the window closing mid-drag.
+    const end = () => {
+      handle.removeEventListener("pointermove", move);
+      handle.removeEventListener("lostpointercapture", end);
+      if (last) saveFrame(last);
+    };
+    handle.addEventListener("pointermove", move);
+    handle.addEventListener("lostpointercapture", end);
+  };
+
+  const shown = isMobile ? null : fit(frame ?? defaultFrame());
+  const titleId = `ad-window-title-${ad.id}`;
   return (
-    // Not modal: the chat stays visible and readable while the drawer is open, so the user sees the
-    // agent pick up a Regenerate (walkthrough step 6 shows chat, board and drawer side by side).
-    <Sheet modal={false} open={!!ad} onOpenChange={(open) => !open && onClose()}>
-      <SheetContent
-        side="right"
-        className="w-full overflow-y-auto sm:max-w-3xl"
-        aria-label="Review drawer"
-        onInteractOutside={(event) => event.preventDefault()}
+    <div
+      ref={box}
+      role="dialog"
+      aria-modal="false"
+      aria-labelledby={titleId}
+      onKeyDown={(e) => e.key === "Escape" && onClose()}
+      className={`fixed z-50 flex flex-col overflow-hidden border bg-background shadow-2xl ${
+        shown ? "resize rounded-xl" : "inset-0"
+      }`}
+      style={shown ? { left: shown.x, top: shown.y, width: shown.w, height: shown.h, minWidth: MIN_W, minHeight: MIN_H, maxWidth: "100vw", maxHeight: "100dvh" } : undefined}
+    >
+      <div
+        onPointerDown={isMobile ? undefined : startMove}
+        className={`flex h-11 shrink-0 items-center gap-2 border-b px-3 ${isMobile ? "" : "cursor-move touch-none select-none"}`}
+        data-testid="ad-window-title-bar"
       >
-        {ad ? <DrawerBody key={ad.id} brandId={brandId} campaignId={campaignId} ad={ad} onAsk={onAsk} /> : null}
-      </SheetContent>
-    </Sheet>
+        <h2 id={titleId} className="min-w-0 flex-1 truncate font-medium text-sm">
+          Ad {index + 1} of {ads.length} · {ad.productTitle}
+        </h2>
+        <Button type="button" variant="ghost" size="icon-sm" aria-label="Previous ad" disabled={index === 0} onClick={() => onOpen(ads[index - 1].id)}>
+          <ChevronLeftIcon />
+        </Button>
+        <Button type="button" variant="ghost" size="icon-sm" aria-label="Next ad" disabled={index === ads.length - 1} onClick={() => onOpen(ads[index + 1].id)}>
+          <ChevronRightIcon />
+        </Button>
+        <Button type="button" variant="ghost" size="icon-sm" aria-label="Close" onClick={onClose}>
+          <XIcon />
+        </Button>
+      </div>
+      {/* Everything in the detail scrolls inside the window, at any size. */}
+      <div className="min-h-0 flex-1 overflow-y-auto" data-testid="ad-window-body">
+        <DrawerBody key={ad.id} brandId={brandId} campaignId={campaignId} ad={ad} onAsk={onAsk} />
+      </div>
+    </div>
   );
 }
 
@@ -60,12 +179,9 @@ function DrawerBody({ brandId, campaignId, ad, onAsk }: { brandId: string; campa
   const [safeZones, setSafeZones] = useState<"off" | "instagram" | "tiktok">("instagram");
 
   return (
-    <>
-      <SheetHeader>
-        <SheetTitle>{ad.productTitle}</SheetTitle>
-        <SheetDescription>Angle: {ad.angle}</SheetDescription>
-      </SheetHeader>
-      <div className="grid gap-6 px-4 pb-6 md:grid-cols-[300px_1fr]">
+    <div className="@container">
+      <p className="px-4 pt-3 pb-2 text-muted-foreground text-sm">Angle: {ad.angle}</p>
+      <div className="grid gap-6 px-4 pb-6 @2xl:grid-cols-[300px_1fr]">
         <div className="flex flex-col gap-3">
           <Preview variant={variant} safeZones={safeZones} />
           <div role="radiogroup" aria-label="Safe zones" className="flex items-center gap-3 text-sm">
@@ -99,7 +215,7 @@ function DrawerBody({ brandId, campaignId, ad, onAsk }: { brandId: string; campa
           {variant.status === "generating" ? (
             <p className="text-sm text-muted-foreground">This version is still generating…</p>
           ) : variant.status === "failed" ? (
-            <FailedActions variant={variant} onAsk={onAsk} />
+            <FailedActions brandId={brandId} campaignId={campaignId} variant={variant} />
           ) : (
             <>
               <TextEditor key={variant.id} brandId={brandId} campaignId={campaignId} variant={variant} />
@@ -109,7 +225,7 @@ function DrawerBody({ brandId, campaignId, ad, onAsk }: { brandId: string; campa
           <FeedbackBox brandId={brandId} variant={variant} onAsk={onAsk} busy={ad.variants.some((v) => v.status === "generating")} />
         </div>
       </div>
-    </>
+    </div>
   );
 }
 
@@ -254,24 +370,28 @@ function mergeStatuses(board: BoardView | undefined, adId: string, from: Variant
   };
 }
 
-function FailedActions({ variant, onAsk }: { variant: VariantView; onAsk: AskFn }) {
-  const [notSent, setNotSent] = useState<string | null>(null);
+function FailedActions({ brandId, campaignId, variant }: { brandId: string; campaignId: string; variant: VariantView }) {
+  const queryClient = useQueryClient();
+  const [error, setError] = useState<string | null>(null);
+  const [pending, startTransition] = useTransition();
+  // Retry runs the version again right away, without the agent (gap PR F), like the tile's Retry.
+  const retry = () =>
+    startTransition(async () => {
+      setError(null);
+      const result = await retryVariantsAction(brandId, [variant.id]).catch(() => ({ ok: false as const, message: "Couldn't retry. Check your connection." }));
+      if (!result.ok) setError(result.message);
+      else if (result.data.errors.length) setError(result.data.errors[0]);
+      await queryClient.invalidateQueries({ queryKey: boardCache.key(brandId, campaignId) });
+    });
   return (
     <div className="flex flex-col gap-2 text-sm">
       <p className="text-destructive">This version didn&apos;t finish{variant.error ? `: ${variant.error}` : "."}</p>
       <div>
-        <Button
-          type="button"
-          size="sm"
-          onClick={() => {
-            const result = onAsk(`Retry variant ${variant.id}`);
-            setNotSent(result.sent ? null : result.reason);
-          }}
-        >
-          Retry
+        <Button type="button" size="sm" disabled={pending} onClick={retry}>
+          {pending ? "Retrying…" : "Retry"}
         </Button>
       </div>
-      {notSent ? <p role="alert">{notSent}</p> : null}
+      {error ? <p role="alert">{error}</p> : null}
     </div>
   );
 }
