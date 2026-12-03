@@ -59,7 +59,7 @@ test("brand kit card: source notes, font dropdown, Add color, long fields (39)",
 
   // The font dropdown filters, and each option is drawn in its own font.
   await card.getByRole("combobox", { name: "Headings font" }).click();
-  await page.getByLabel("Search headings font").fill("playf");
+  await page.getByRole("combobox", { name: "Search headings font" }).fill("playf");
   const option = page.getByRole("option", { name: "Playfair Display" });
   await expect(option).toBeVisible();
   await expect(page.getByRole("option", { name: "Roboto" })).toHaveCount(0);
