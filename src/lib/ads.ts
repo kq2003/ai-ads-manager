@@ -29,7 +29,9 @@ export function readScene(value: unknown): SceneId | null {
 
 const adDraft = z.object({
   productId: z.string().describe("The id of one of the campaign's products, exactly as given"),
-  scene: z.enum(SCENE_IDS).describe("The scene recipe for this ad's picture: one id from the scene list"),
+  // Any text, or none, is accepted and narrowed by readScene: one unknown id must not throw away all 4
+  // ads (Q2 review #1); an unknown or missing recipe gets the generic Lifestyle scene line.
+  scene: z.string().max(40).optional().describe(`The scene recipe for this ad's picture: one of ${SCENE_IDS.join(", ")}`),
   angle: z.string().min(3).max(80).describe("The idea behind this ad, e.g. 'a gift for her'"),
   headline: z.string().min(2).max(120).describe(`At most ${MAX_HEADLINE_WORDS} words and ${MAX_HEADLINE_CHARS} characters, no hashtags or emoji`),
   cta: z.string().min(2).max(24).describe("Button text; use the campaign's CTA unless it clearly doesn't fit"),
@@ -48,8 +50,8 @@ export const AdCopy = z.object({
     .array(
       z.object({
         productId: z.string().describe("The id of one of the campaign's products, exactly as given"),
-        // Optional here (required in the draft): a copy without it gets the generic Lifestyle scene.
-        scene: z.enum(SCENE_IDS).optional(),
+        // Narrowed with readScene where it's used; an unknown id gets the generic Lifestyle scene.
+        scene: z.string().max(40).optional(),
         angle: z.string().min(3).max(80).describe("The idea behind this ad, e.g. 'a gift for her'"),
         headline: z
           .string()

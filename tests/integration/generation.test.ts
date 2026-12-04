@@ -474,7 +474,7 @@ describe("scene recipes (ad quality Q2)", () => {
     prompts.push(prompt);
     return { bytes: await scene, mediaType: "image/png", model: "fake-image-model" };
   };
-  const withScenes = (products: { id: string }[], scenes: AdCopy["ads"][number]["scene"][]): Partial<GenerationDeps> => ({
+  const withScenes = (products: { id: string }[], scenes: string[]): Partial<GenerationDeps> => ({
     writeCopy: async () => ({
       ads: scenes.map((s, i) => ({ productId: products[i % products.length].id, scene: s, angle: `angle ${i}`, headline: "Gift it", cta: "Shop now" })),
     }),
@@ -492,6 +492,16 @@ describe("scene recipes (ad quality Q2)", () => {
       expect(stored).toContain(SCENES[a.scene as SceneId].scene(a.angle));
     }
     expect(prompts).toHaveLength(4);
+  });
+
+  it("an unknown recipe id from the model is stored as none and gets the Lifestyle scene line (Q2 review #1)", async () => {
+    const { brand, campaign, products } = await setup();
+    const prompts: string[] = [];
+    await generateAds(brand.id, campaign.id, fakeDeps(products, { ...withScenes(products, ["beach-party", "in-hand", "in-hand", "in-hand"]), generateImage: capture(prompts) }));
+    const ads = await adsRepo(db).listByCampaign(campaign.id);
+    expect(ads.map((a) => a.scene)).toEqual([null, "in-hand", "in-hand", "in-hand"]);
+    const variants = await variantsRepo(db).listByAds([ads[0].id]);
+    expect(variants[0].prompt).toContain(`Scene: the product in use in a real-life setting that fits this idea: ${ads[0].angle}.`);
   });
 
   it("regenerate keeps the ad's recipe, and an ad made before Q2 (no recipe) gets the Lifestyle scene line", async () => {

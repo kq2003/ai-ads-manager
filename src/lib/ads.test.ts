@@ -66,10 +66,12 @@ describe("applyVariant (data-variant parts into the board cache)", () => {
 describe("scene recipes in the ad copy schema (ad quality Q2)", () => {
   const draft = (scene: unknown) => ({ ads: [0, 1, 2, 3].map(() => ({ ...ad("Gift it"), scene })) });
 
-  it("the draft the model returns must name a known recipe", () => {
+  // One unknown or missing id must not throw away all 4 ads: readScene narrows it later (Q2 review #1).
+  it("the draft the model returns is accepted with an unknown or missing recipe", () => {
     expect(AdCopyDraft.safeParse(draft("in-hand")).success).toBe(true);
-    expect(AdCopyDraft.safeParse(draft("beach-party")).success).toBe(false);
-    expect(AdCopyDraft.safeParse({ ads: [0, 1, 2, 3].map(() => ad("Gift it")) }).success).toBe(false);
+    expect(AdCopyDraft.safeParse(draft("beach-party")).success).toBe(true);
+    expect(AdCopyDraft.safeParse({ ads: [0, 1, 2, 3].map(() => ad("Gift it")) }).success).toBe(true);
+    expect(AdCopy.safeParse(draft("beach-party")).success).toBe(true);
   });
 
   it("the checked copy keeps the recipe, and still accepts copy without one", () => {

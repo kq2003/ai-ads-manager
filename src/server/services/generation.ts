@@ -291,14 +291,14 @@ async function runGenerateAds(brandId: string, campaignId: string, deps: Generat
   });
   // The model must only use the campaign's products; anything else falls back to them in order.
   const byId = new Map(products.map((p) => [p.id, p]));
-  const plan = copy.ads.slice(0, LIMITS.adsPerGeneration).map((a, i) => ({ ...a, product: byId.get(a.productId) ?? products[i % products.length] }));
+  const plan = copy.ads.slice(0, LIMITS.adsPerGeneration).map((a, i) => ({ ...a, scene: readScene(a.scene), product: byId.get(a.productId) ?? products[i % products.length] }));
 
   // Positions continue after the campaign's earlier ads, so "Ad 5" follows "Ad 4".
   const lastPosition = Math.max(0, ...existingAds.map((a) => a.position));
-  const prompts = plan.map((a) => scenePrompt({ productTitle: a.product.title, angle: a.angle, guide: guide?.strength ?? null, scene: a.scene ?? null }));
+  const prompts = plan.map((a) => scenePrompt({ productTitle: a.product.title, angle: a.angle, guide: guide?.strength ?? null, scene: a.scene }));
   const rows = await adsRepo(deps.db).insertWithVariants(
     plan.map((a, i) => ({
-      ad: { campaign_id: campaign.id, product_id: a.product.id, angle: a.angle, headline: a.headline, cta: a.cta, position: lastPosition + i + 1, scene: a.scene ?? null },
+      ad: { campaign_id: campaign.id, product_id: a.product.id, angle: a.angle, headline: a.headline, cta: a.cta, position: lastPosition + i + 1, scene: a.scene },
       variant: { version: 1, headline: a.headline, cta: a.cta, text_mode: "code", prompt: prompts[i], model: IMAGE_MODEL, status: "generating" },
     })),
   );
