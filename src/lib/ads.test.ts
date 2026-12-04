@@ -1,6 +1,6 @@
 // Test case 7 (ad copy schema) and the board's stream update.
 import { describe, expect, it } from "vitest";
-import { AdCopy, applyVariant, type BoardView, type VariantDataPart } from "./ads";
+import { AdCopy, AdCopyDraft, applyVariant, readScene, type BoardView, type VariantDataPart } from "./ads";
 
 const ad = (headline: string) => ({ productId: "p1", angle: "a gift for her", headline, cta: "Shop now" });
 
@@ -60,5 +60,27 @@ describe("applyVariant (data-variant parts into the board cache)", () => {
     let board = applyVariant(undefined, part({ status: "draft" }));
     board = applyVariant(board, part({ id: "v2", version: 2, parentVariantId: "v1" }));
     expect(board.ads[0].variants.map((v) => v.id)).toEqual(["v1", "v2"]);
+  });
+});
+
+describe("scene recipes in the ad copy schema (ad quality Q2)", () => {
+  const draft = (scene: unknown) => ({ ads: [0, 1, 2, 3].map(() => ({ ...ad("Gift it"), scene })) });
+
+  it("the draft the model returns must name a known recipe", () => {
+    expect(AdCopyDraft.safeParse(draft("in-hand")).success).toBe(true);
+    expect(AdCopyDraft.safeParse(draft("beach-party")).success).toBe(false);
+    expect(AdCopyDraft.safeParse({ ads: [0, 1, 2, 3].map(() => ad("Gift it")) }).success).toBe(false);
+  });
+
+  it("the checked copy keeps the recipe, and still accepts copy without one", () => {
+    expect(AdCopy.parse(draft("flat-lay")).ads[0].scene).toBe("flat-lay");
+    expect(AdCopy.safeParse({ ads: [0, 1, 2, 3].map(() => ad("Gift it")) }).success).toBe(true);
+  });
+
+  it("readScene keeps known ids only", () => {
+    expect(readScene("worn-close-up")).toBe("worn-close-up");
+    expect(readScene("beach-party")).toBeNull();
+    expect(readScene(null)).toBeNull();
+    expect(readScene(undefined)).toBeNull();
   });
 });

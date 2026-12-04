@@ -2,7 +2,7 @@ import "server-only";
 import sharp from "sharp";
 import { z } from "zod";
 import { AppError, ExternalServiceError, NotFoundError, PreconditionError, RateLimitError, ValidationError } from "@/lib/errors";
-import { AdCopy, AdCopyDraft, headlineFits, MAX_HEADLINE_CHARS, MAX_HEADLINE_WORDS, VariantTextInput, type VariantDataPart, type VariantStatus, type VariantView } from "@/lib/ads";
+import { AdCopy, AdCopyDraft, headlineFits, MAX_HEADLINE_CHARS, MAX_HEADLINE_WORDS, readScene, VariantTextInput, type VariantDataPart, type VariantStatus, type VariantView } from "@/lib/ads";
 import { readColors, readFonts } from "@/lib/brand-kit";
 import type { GuideStrength } from "@/lib/campaign";
 import { generationLimitMessage, LIMITS } from "../limits";
@@ -295,10 +295,10 @@ async function runGenerateAds(brandId: string, campaignId: string, deps: Generat
 
   // Positions continue after the campaign's earlier ads, so "Ad 5" follows "Ad 4".
   const lastPosition = Math.max(0, ...existingAds.map((a) => a.position));
-  const prompts = plan.map((a) => scenePrompt({ productTitle: a.product.title, angle: a.angle, guide: guide?.strength ?? null }));
+  const prompts = plan.map((a) => scenePrompt({ productTitle: a.product.title, angle: a.angle, guide: guide?.strength ?? null, scene: a.scene ?? null }));
   const rows = await adsRepo(deps.db).insertWithVariants(
     plan.map((a, i) => ({
-      ad: { campaign_id: campaign.id, product_id: a.product.id, angle: a.angle, headline: a.headline, cta: a.cta, position: lastPosition + i + 1 },
+      ad: { campaign_id: campaign.id, product_id: a.product.id, angle: a.angle, headline: a.headline, cta: a.cta, position: lastPosition + i + 1, scene: a.scene ?? null },
       variant: { version: 1, headline: a.headline, cta: a.cta, text_mode: "code", prompt: prompts[i], model: IMAGE_MODEL, status: "generating" },
     })),
   );
@@ -398,7 +398,7 @@ export async function retryVariant(brandId: string, variantId: string, deps: Gen
       }
       const kit = await loadRenderKit(brand, deps);
       const guide = await loadGuide(campaign, deps.db);
-      const prompt = variant.prompt ?? scenePrompt({ productTitle: product.title, angle: ad.angle, guide: guide?.strength ?? null });
+      const prompt = variant.prompt ?? scenePrompt({ productTitle: product.title, angle: ad.angle, guide: guide?.strength ?? null, scene: readScene(ad.scene) });
       // created_at restarts, so the stuck rule and the limits measure this attempt.
       const again = await variantsRepo(deps.db).update(variant.id, { status: "generating", error: null, created_at: new Date().toISOString() });
       const done = await produceVariant({ brand, campaign, kit, guide, deps }, ad, product, again, prompt);
@@ -454,7 +454,8 @@ async function runRegenerate(
   const history = [...feedbackChain(variant, siblings), ...(feedback ? [feedback] : [])];
   const prompt = history.reduce(
     (text, note) => feedbackPrompt(text, note),
-    scenePrompt({ productTitle: product.title, angle: ad.angle, guide: guide?.strength ?? null }),
+    // The ad's recipe is kept, so v2 is the same kind of scene as v1 (ad quality Q2).
+    scenePrompt({ productTitle: product.title, angle: ad.angle, guide: guide?.strength ?? null, scene: readScene(ad.scene) }),
   );
   // Loaded before the row exists, so a failure here can't leave it stuck on "generating".
   const kit = await loadRenderKit(brand, deps);

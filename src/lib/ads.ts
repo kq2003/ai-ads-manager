@@ -15,8 +15,21 @@ export function headlineFits(text: string): boolean {
   return wordCount(text) <= MAX_HEADLINE_WORDS && text.trim().length <= MAX_HEADLINE_CHARS;
 }
 
+/**
+ * Scene recipes the ad copy picks one of per ad (ad quality Q2, Kai 12-05). Their wording is in
+ * src/server/generation/playbooks.ts; only the ids are shared, for the schema and stored ads.scene.
+ */
+export const SCENE_IDS = ["in-hand", "flat-lay", "on-surface", "worn-close-up", "in-room"] as const;
+export type SceneId = (typeof SCENE_IDS)[number];
+
+/** A stored ads.scene as a known recipe, or null: ads made before Q2, or a recipe since removed. */
+export function readScene(value: unknown): SceneId | null {
+  return typeof value === "string" && (SCENE_IDS as readonly string[]).includes(value) ? (value as SceneId) : null;
+}
+
 const adDraft = z.object({
   productId: z.string().describe("The id of one of the campaign's products, exactly as given"),
+  scene: z.enum(SCENE_IDS).describe("The scene recipe for this ad's picture: one id from the scene list"),
   angle: z.string().min(3).max(80).describe("The idea behind this ad, e.g. 'a gift for her'"),
   headline: z.string().min(2).max(120).describe(`At most ${MAX_HEADLINE_WORDS} words and ${MAX_HEADLINE_CHARS} characters, no hashtags or emoji`),
   cta: z.string().min(2).max(24).describe("Button text; use the campaign's CTA unless it clearly doesn't fit"),
@@ -35,6 +48,8 @@ export const AdCopy = z.object({
     .array(
       z.object({
         productId: z.string().describe("The id of one of the campaign's products, exactly as given"),
+        // Optional here (required in the draft): a copy without it gets the generic Lifestyle scene.
+        scene: z.enum(SCENE_IDS).optional(),
         angle: z.string().min(3).max(80).describe("The idea behind this ad, e.g. 'a gift for her'"),
         headline: z
           .string()
