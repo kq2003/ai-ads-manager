@@ -476,7 +476,7 @@ describe("scene recipes (ad quality Q2)", () => {
   };
   const withScenes = (products: { id: string }[], scenes: string[]): Partial<GenerationDeps> => ({
     writeCopy: async () => ({
-      ads: scenes.map((s, i) => ({ productId: products[i % products.length].id, scene: s, angle: `angle ${i}`, headline: "Gift it", cta: "Shop now" })),
+      ads: scenes.map((s, i) => ({ productId: products[i % products.length].id, scene: s as SceneId, angle: `angle ${i}`, headline: "Gift it", cta: "Shop now" })),
     }),
   });
 

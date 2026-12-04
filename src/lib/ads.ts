@@ -29,9 +29,9 @@ export function readScene(value: unknown): SceneId | null {
 
 const adDraft = z.object({
   productId: z.string().describe("The id of one of the campaign's products, exactly as given"),
-  // Any text, or none, is accepted and narrowed by readScene: one unknown id must not throw away all 4
-  // ads (Q2 review #1); an unknown or missing recipe gets the generic Lifestyle scene line.
-  scene: z.string().max(40).optional().describe(`The scene recipe for this ad's picture: one of ${SCENE_IDS.join(", ")}`),
+  // The model sees the id list (enum), but any other value, or none, becomes no recipe instead of an
+  // error: one bad id must not throw away all 4 ads (Q2 reviews #1, 2); no recipe = the generic scene line.
+  scene: z.enum(SCENE_IDS).optional().catch(undefined).describe("The scene recipe for this ad's picture: one id from the scene list"),
   angle: z.string().min(3).max(80).describe("The idea behind this ad, e.g. 'a gift for her'"),
   headline: z.string().min(2).max(120).describe(`At most ${MAX_HEADLINE_WORDS} words and ${MAX_HEADLINE_CHARS} characters, no hashtags or emoji`),
   cta: z.string().min(2).max(24).describe("Button text; use the campaign's CTA unless it clearly doesn't fit"),
@@ -50,8 +50,8 @@ export const AdCopy = z.object({
     .array(
       z.object({
         productId: z.string().describe("The id of one of the campaign's products, exactly as given"),
-        // Narrowed with readScene where it's used; an unknown id gets the generic Lifestyle scene.
-        scene: z.string().max(40).optional(),
+        // Same fallback as the draft: an unknown value becomes no recipe (the generic scene line).
+        scene: z.enum(SCENE_IDS).optional().catch(undefined),
         angle: z.string().min(3).max(80).describe("The idea behind this ad, e.g. 'a gift for her'"),
         headline: z
           .string()

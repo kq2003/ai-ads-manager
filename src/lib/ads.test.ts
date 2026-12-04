@@ -74,6 +74,15 @@ describe("scene recipes in the ad copy schema (ad quality Q2)", () => {
     expect(AdCopy.safeParse(draft("beach-party")).success).toBe(true);
   });
 
+  // A long phrase or a near-miss in place of an id must not fail the batch either (Q2 review 2 #1).
+  it("a long phrase or a near-miss id becomes no recipe, not an error", () => {
+    const long = AdCopyDraft.safeParse(draft("product held in hand at a cozy cafe table by the window"));
+    expect(long.success).toBe(true);
+    expect(long.data?.ads[0].scene).toBeUndefined();
+    expect(AdCopy.parse(draft("Flat-lay")).ads[0].scene).toBeUndefined();
+    expect(AdCopy.parse(draft("flat-lay")).ads[0].scene).toBe("flat-lay");
+  });
+
   it("the checked copy keeps the recipe, and still accepts copy without one", () => {
     expect(AdCopy.parse(draft("flat-lay")).ads[0].scene).toBe("flat-lay");
     expect(AdCopy.safeParse({ ads: [0, 1, 2, 3].map(() => ad("Gift it")) }).success).toBe(true);
