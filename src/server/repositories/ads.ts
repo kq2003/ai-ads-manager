@@ -21,7 +21,7 @@ export function adsRepo(db: Db = serverDb()) {
     async insertWithVariants(
       rows: {
         // Only the fields insert_ads_with_variants reads.
-        ad: Pick<TablesInsert<"ads">, "campaign_id" | "product_id" | "angle" | "headline" | "cta" | "position">;
+        ad: Pick<TablesInsert<"ads">, "campaign_id" | "product_id" | "angle" | "headline" | "cta" | "position" | "scene">;
         variant: Pick<TablesInsert<"ad_variants">, "version" | "headline" | "cta" | "text_mode" | "prompt" | "model" | "status">;
       }[],
     ): Promise<{ ad: AdRow; variant: VariantRow }[]> {

@@ -40,7 +40,13 @@ describe("stuck-row rule (11)", () => {
 });
 
 describe("enforceHeadlineLength", () => {
-  const ad = (headline: string) => ({ productId: "p1", angle: "ritual", headline, cta: "Shop now" });
+  const ad = (headline: string) => ({ productId: "p1", scene: "on-surface" as const, angle: "ritual", headline, cta: "Shop now" });
+
+  // AdCopy re-parses the shortened copy and zod drops keys it doesn't list: the scene must survive (Q2).
+  it("keeps each ad's scene recipe through the headline check", async () => {
+    const copy = await enforceHeadlineLength({ ads: [ad("Gift it"), { ...ad("Brew a pot"), scene: "in-hand" }, ad("Gift it"), ad("Gift it")] }, async () => []);
+    expect(copy.ads.map((a) => a.scene)).toEqual(["on-surface", "in-hand", "on-surface", "on-surface"]);
+  });
 
   it("shortens only the headlines over 6 words and keeps the rest", async () => {
     const asked: string[][] = [];

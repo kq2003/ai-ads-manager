@@ -6,7 +6,8 @@ import path from "node:path";
 import sharp from "sharp";
 import type { Db } from "@/server/db";
 import { ExternalServiceError, PreconditionError, RateLimitError } from "@/lib/errors";
-import type { AdCopy, VariantDataPart } from "@/lib/ads";
+import type { AdCopy, SceneId, VariantDataPart } from "@/lib/ads";
+import { SCENES } from "@/server/generation/playbooks";
 import { editAds, editVariantText, generateAds, listAds, regenerateAds, regenerateVariant, retryVariant, retryVariants, type GenerationDeps } from "@/server/services/generation";
 import { getBoard, reviewAds, setVariantStatus } from "@/server/services/review";
 import { buildTools } from "@/server/agent/tools";
@@ -465,5 +466,56 @@ describe("the agent's ad tools by board position (test 42, service; Gap PR J)", 
     ]) {
       expect(output).toMatchObject({ ok: false, message: "That campaign is in another chat" });
     }
+  });
+});
+
+describe("scene recipes (ad quality Q2)", () => {
+  const capture = (prompts: string[]) => async ({ prompt }: { prompt: string }) => {
+    prompts.push(prompt);
+    return { bytes: await scene, mediaType: "image/png", model: "fake-image-model" };
+  };
+  const withScenes = (products: { id: string }[], scenes: string[]): Partial<GenerationDeps> => ({
+    writeCopy: async () => ({
+      ads: scenes.map((s, i) => ({ productId: products[i % products.length].id, scene: s as SceneId, angle: `angle ${i}`, headline: "Gift it", cta: "Shop now" })),
+    }),
+  });
+
+  it("stores each ad's recipe and puts that recipe's scene line in its image prompt", async () => {
+    const { brand, campaign, products } = await setup();
+    const prompts: string[] = [];
+    await generateAds(brand.id, campaign.id, fakeDeps(products, { ...withScenes(products, ["in-hand", "flat-lay", "in-room", "worn-close-up"]), generateImage: capture(prompts) }));
+    const ads = await adsRepo(db).listByCampaign(campaign.id);
+    expect(ads.map((a) => a.scene)).toEqual(["in-hand", "flat-lay", "in-room", "worn-close-up"]);
+    const variants = await variantsRepo(db).listByAds(ads.map((a) => a.id));
+    for (const a of ads) {
+      const stored = variants.find((v) => v.ad_id === a.id)!.prompt!;
+      expect(stored).toContain(SCENES[a.scene as SceneId].scene(a.angle));
+    }
+    expect(prompts).toHaveLength(4);
+  });
+
+  it("an unknown recipe id from the model is stored as none and gets the Lifestyle scene line (Q2 review #1)", async () => {
+    const { brand, campaign, products } = await setup();
+    const prompts: string[] = [];
+    await generateAds(brand.id, campaign.id, fakeDeps(products, { ...withScenes(products, ["beach-party", "in-hand", "in-hand", "in-hand"]), generateImage: capture(prompts) }));
+    const ads = await adsRepo(db).listByCampaign(campaign.id);
+    expect(ads.map((a) => a.scene)).toEqual([null, "in-hand", "in-hand", "in-hand"]);
+    const variants = await variantsRepo(db).listByAds([ads[0].id]);
+    expect(variants[0].prompt).toContain(`Scene: the product in use in a real-life setting that fits this idea: ${ads[0].angle}.`);
+  });
+
+  it("regenerate keeps the ad's recipe, and an ad made before Q2 (no recipe) gets the Lifestyle scene line", async () => {
+    const { brand, campaign, products } = await setup();
+    await generateAds(brand.id, campaign.id, fakeDeps(products, withScenes(products, ["in-hand", "on-surface", "on-surface", "on-surface"])));
+    const [first, second] = await adsRepo(db).listByCampaign(campaign.id);
+    await db.from("ads").update({ scene: null }).eq("id", second.id);
+    const prompts: string[] = [];
+    const deps = fakeDeps(products, { generateImage: capture(prompts) });
+    const v1 = (id: string) => variantsRepo(db).listByAds([id]).then((vs) => vs[0].id);
+    await regenerateVariant(brand.id, await v1(first.id), { feedback: "warmer light" }, deps);
+    await regenerateVariant(brand.id, await v1(second.id), { feedback: "warmer light" }, deps);
+    expect(prompts[0]).toContain(SCENES["in-hand"].scene(first.angle));
+    expect(prompts[1]).toContain(`Scene: the product in use in a real-life setting that fits this idea: ${second.angle}.`);
+    for (const p of prompts) expect(p).toContain("warmer light");
   });
 });
