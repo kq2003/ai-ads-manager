@@ -32,10 +32,13 @@ describe("scenePrompt placement and people", () => {
   const plain = scenePrompt({ productTitle: "Lace Floral", angle: "a gift for her", guide: null });
   const guided = scenePrompt({ productTitle: "Lace Floral", angle: "a gift for her", guide: "close" });
 
-  it("centers the product, at most a third of the frame tall, not in the lower middle where the button is drawn", () => {
+  // A quarter of 1920 centered is y≈720–1200: clear of the CTA block (starts at 1280, ≈1150 with an
+  // offer); a third (640–1280) touched the button (Q1 review #1).
+  it("centers the product, at most a quarter of the frame tall, not in the lower middle where the button is drawn", () => {
     for (const prompt of [plain, guided]) {
       expect(prompt).toContain("Center the product in the frame with its middle about halfway down");
-      expect(prompt).toContain("no taller than about a third of the frame");
+      expect(prompt).toContain("no taller than about a quarter of the frame");
+      expect(prompt).not.toContain("a third of the frame");
       expect(prompt).not.toContain("lower-middle");
       expect(prompt).not.toMatch(/\blarge\b/);
     }

@@ -4,10 +4,10 @@ import type { GuideStrength } from "@/lib/campaign";
 // Prompts for generation (Technical Design section 5). The scene prompt comes from probe T6, with its
 // two fixes: no "keep the top 14% / bottom 20% free" line (the model painted flat bands) and no
 // "space for a button" line (it painted an empty button). Text is drawn by our code, so the model
-// is asked for a calm, text-free picture. Placement (ad quality Q1, Kai 12-05): the headline is drawn
-// over the upper part and the CTA button at about 67–73% of the height, so the product sits in the
-// middle at most a third of the frame tall; "lower-middle" put it under the button, and an empty
-// upper third pushed people's heads out of the frame.
+// is asked for a calm, text-free picture. Placement (ad quality Q1, Kai 12-05): the headline block ends
+// at y≈520–765 of 1920 (logo, 1–3 lines) and the CTA block starts at y≈1150–1280 (with or without an
+// offer), so the product sits in the middle at most about a quarter of the frame tall (≈720–1200);
+// "lower-middle" put it under the button, and an empty upper third pushed people's heads out.
 
 const GUIDE_WORDING: Record<GuideStrength, string> = {
   loose: "Image 2 is a mood reference only: borrow its lighting and color mood, nothing else.",
@@ -28,7 +28,7 @@ export function scenePrompt(args: { productTitle: string; angle: string; guide: 
   if (args.guide) lines.push(GUIDE_WORDING[args.guide]);
   lines.push(
     "One full-bleed photograph that fills the entire frame edge to edge: no borders, no inset picture, no blurred bands.",
-    "Center the product in the frame with its middle about halfway down, in sharp focus, and keep it no taller than about a third of the frame, so the scene continues above and below it.",
+    "Center the product in the frame with its middle about halfway down, in sharp focus, and keep it no taller than about a quarter of the frame, so the scene continues above and below it.",
     "Above the product, show calm, plain background such as a wall, sky or soft blur, with nothing important in it (a headline is added there later). Below the product, let the table, floor or setting continue simply, with nothing important near the bottom of the frame.",
     "If a person appears, prefer a close-up of just a hand, wrist, ear or foot with the product. If more of the person shows, keep their whole head and face fully inside the frame, near the product's height rather than at the top. Never cut a person off at the neck, never crop a face at the edge of the frame, never show a body without a head.",
     "Do not render any text, letters, numbers, logos, buttons or watermarks.",
