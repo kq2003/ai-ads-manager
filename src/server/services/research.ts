@@ -157,6 +157,8 @@ async function runResearch(brand: BrandRow, deps: ResearchDeps): Promise<Researc
     deps.getBranding(brand.store_url),
   ]);
   const branding: BrandingResult | null = brandingResult.status === "fulfilled" ? brandingResult.value : null;
+  // Research carries on without it (empty brand kit fields), so say why here (Q3: Death Wish, 12-05).
+  if (brandingResult.status === "rejected") console.error("[research] homepage read failed", brand.store_url, brandingResult.reason);
 
   let productSource: ResearchSummary["productSource"] = "none";
   let catalog: CatalogProduct[] = [];

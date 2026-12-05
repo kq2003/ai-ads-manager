@@ -34,13 +34,13 @@ describe("scenePrompt placement and people", () => {
   const plain = scenePrompt({ productTitle: "Lace Floral", angle: "a gift for her", guide: null, scene: null });
   const guided = scenePrompt({ productTitle: "Lace Floral", angle: "a gift for her", guide: "close", scene: null });
 
-  // A quarter of 1920 centered is y≈720–1200: clear of the CTA block (starts at 1280, ≈1150 with an
-  // offer); a third (640–1280) touched the button (Q1 review #1).
-  it("centers the product, at most a quarter of the frame tall, not in the lower middle where the button is drawn", () => {
+  // Q3 (Kai 12-05): real-life size replaced Q1's "about a quarter of the frame", which drew a 5 mm
+  // piercing finger-sized and squeezed rugs onto tables.
+  it("centers the product at its real-life size, not in the lower middle where the button is drawn", () => {
     for (const prompt of [plain, guided]) {
       expect(prompt).toContain("Center the product in the frame with its middle about halfway down");
-      expect(prompt).toContain("no taller than about a quarter of the frame");
-      expect(prompt).not.toContain("a third of the frame");
+      expect(prompt).toContain("Show the product at its true real-life size next to the hands, bodies, furniture and props around it");
+      expect(prompt).not.toContain("a quarter of the frame");
       expect(prompt).not.toContain("lower-middle");
       expect(prompt).not.toMatch(/\blarge\b/);
     }
@@ -88,10 +88,24 @@ describe("scene recipes", () => {
     for (const id of SCENE_IDS) for (const line of fixed) expect(prompt(id)).toContain(line);
   });
 
-  it("only in-room replaces the quarter-of-the-frame size line, and keeps the product out of the bottom", () => {
-    expect(prompt("in-room")).not.toContain("a quarter of the frame");
+  it("every prompt, with or without a recipe, asks for real-life size; only in-room replaces the centering line", () => {
+    for (const id of [...SCENE_IDS, null]) {
+      expect(prompt(id)).toContain("Show the product at its true real-life size next to the hands, bodies, furniture and props around it");
+      expect(prompt(id)).not.toContain("a quarter of the frame");
+    }
     expect(prompt("in-room")).toContain("floor or wall shows above and below it");
-    for (const id of SCENE_IDS.filter((s) => s !== "in-room")) expect(prompt(id)).toContain("no taller than about a quarter of the frame");
+    expect(prompt("in-room")).not.toContain("Center the product in the frame");
+  });
+
+  it("flat-lay describes the surface around the product, not a wall or sky above it", () => {
+    expect(prompt("flat-lay")).toContain("the surface it lies on continues to the edges of the frame");
+    expect(prompt("flat-lay")).not.toContain("wall, sky");
+    for (const id of SCENE_IDS.filter((s) => s !== "flat-lay")) expect(prompt(id)).toContain("Above the product, show calm, plain background");
+  });
+
+  it("worn-close-up names where each kind of product is worn, with no face", () => {
+    const text = prompt("worn-close-up");
+    for (const where of ["on an ear (the ear only, no face)", "on a finger", "on a wrist", "on feet"]) expect(text).toContain(where);
   });
 
   it("an ad with no recipe (made before Q2) gets the generic Lifestyle scene line", () => {
@@ -100,7 +114,7 @@ describe("scene recipes", () => {
 
   it("no recipe names a neck or a shelf, or asks for text, bands or a button", () => {
     for (const id of SCENE_IDS) {
-      const scene = SCENES[id].scene("x") + (SCENES[id].placement ?? "");
+      const scene = SCENES[id].scene("x") + (SCENES[id].placement ?? "") + (SCENES[id].surround ?? "");
       expect(scene).not.toMatch(/\bneck\b|shelf|14%|20%|button/i);
     }
   });
@@ -109,5 +123,6 @@ describe("scene recipes", () => {
     const copy = copyPrompt({ brand: { name: "Loopy", voice: null, valueProp: null, audience: null }, campaign: { name: "Gifts", goal: null, offer: null, cta: "Shop now" }, products: [] });
     for (const id of SCENE_IDS) expect(copy).toContain(`- ${id}: ${SCENES[id].useWhen}`);
     expect(copySystemPrompt()).toContain("Use at least two different scenes across the 4 ads");
+    expect(copySystemPrompt()).toContain("rugs, furniture and other large products always in-room");
   });
 });

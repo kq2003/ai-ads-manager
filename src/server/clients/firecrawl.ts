@@ -21,10 +21,15 @@ function assertPublic(url: string) {
   if (!isPublicHttpUrl(url)) throw new ExternalServiceError("web", "blocked_address", `Refused to scrape ${url}`);
 }
 
-async function withOneRetry<T>(what: string, run: () => Promise<T>): Promise<T> {
+/** How long the one retry waits: a slow page or a rate limit often clears in a few seconds (Q3). */
+export const RETRY_WAIT_MS = 3000;
+const sleep = (ms: number) => new Promise((resolve) => setTimeout(resolve, ms));
+
+export async function withOneRetry<T>(what: string, run: () => Promise<T>, wait: (ms: number) => Promise<unknown> = sleep): Promise<T> {
   try {
     return await run();
   } catch {
+    await wait(RETRY_WAIT_MS);
     try {
       return await run();
     } catch (error) {
