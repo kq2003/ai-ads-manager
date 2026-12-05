@@ -39,7 +39,7 @@ describe("scenePrompt placement and people", () => {
   it("centers the product at its real-life size, not in the lower middle where the button is drawn", () => {
     for (const prompt of [plain, guided]) {
       expect(prompt).toContain("Center the product in the frame with its middle about halfway down");
-      expect(prompt).toContain("Show the product at its true real-life size next to the hands, bodies, furniture and props around it");
+      expect(prompt).toContain("Show the product at its true real-life size relative to everything around it");
       expect(prompt).not.toContain("a quarter of the frame");
       expect(prompt).not.toContain("lower-middle");
       expect(prompt).not.toMatch(/\blarge\b/);
@@ -90,11 +90,17 @@ describe("scene recipes", () => {
 
   it("every prompt, with or without a recipe, asks for real-life size; only in-room replaces the centering line", () => {
     for (const id of [...SCENE_IDS, null]) {
-      expect(prompt(id)).toContain("Show the product at its true real-life size next to the hands, bodies, furniture and props around it");
+      expect(prompt(id)).toContain("Show the product at its true real-life size relative to everything around it");
       expect(prompt(id)).not.toContain("a quarter of the frame");
     }
     expect(prompt("in-room")).toContain("floor or wall shows above and below it");
     expect(prompt("in-room")).not.toContain("Center the product in the frame");
+  });
+
+  // Image models add what a prompt names; flat-lay says "No people" (Q3 review #2).
+  it("the size line names no objects, so it can't add hands or furniture to a scene", () => {
+    const sizeLine = prompt("flat-lay").split("\n").find((l) => l.startsWith("Show the product at its true real-life size"))!;
+    expect(sizeLine).not.toMatch(/hand|bod(y|ies)|furniture|rug|jewelry|floor/i);
   });
 
   it("flat-lay describes the surface around the product, not a wall or sky above it", () => {

@@ -38,7 +38,8 @@ export function scenePrompt(args: { productTitle: string; angle: string; guide: 
   lines.push(
     "One full-bleed photograph that fills the entire frame edge to edge: no borders, no inset picture, no blurred bands.",
     recipe?.placement ?? "Center the product in the frame with its middle about halfway down, in sharp focus, so the scene continues above and below it.",
-    "Show the product at its true real-life size next to the hands, bodies, furniture and props around it: a small piece of jewelry stays small, a rug covers a floor, never larger or smaller than life.",
+    // No objects named: image models add what a prompt mentions, and flat-lay says "No people" (Q3 review #2).
+    "Show the product at its true real-life size relative to everything around it, never larger or smaller than life.",
     recipe?.surround ??
       "Above the product, show calm, plain background such as a wall, sky or soft blur, with nothing important in it (a headline is added there later). Below the product, let the table, floor or setting continue simply, with nothing important near the bottom of the frame.",
     "If a person appears, prefer a close-up of just a hand, wrist, ear or foot with the product. If more of the person shows, keep their whole head and face fully inside the frame, near the product's height rather than at the top. Never cut a person off at the neck, never crop a face at the edge of the frame, never show a body without a head.",
