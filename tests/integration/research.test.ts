@@ -1,6 +1,6 @@
 // Test cases 14, 15 and 34 (Technical Design section 8). Outside services are replaced by the real
 // responses saved in probes T3–T5; the database and Storage are the local Supabase.
-import { afterAll, describe, expect, it } from "vitest";
+import { afterAll, describe, expect, it, vi } from "vitest";
 import sharp from "sharp";
 import type { BrandingProfile, ProductProfile } from "@mendable/firecrawl-js";
 import loopyFeed from "../fixtures/shopify-loopycases-page1.json";
@@ -128,6 +128,7 @@ describe("researchStore with a Shopify feed (14)", () => {
   });
 
   it("degrades when Firecrawl fails: products saved, brand kit fields empty to fill in", async () => {
+    const logged = vi.spyOn(console, "error").mockImplementation(() => undefined);
     const { brand } = await startBrand(`https://nobrand-${tag()}.example`, { db, limitPerHour: 10_000 });
     created.push(brand.id);
     const summary = await researchStore(
@@ -145,6 +146,9 @@ describe("researchStore with a Shopify feed (14)", () => {
     const saved = await brandsRepo(db).getById(brand.id);
     expect(saved.research_status).toBe("needs_confirmation");
     expect(saved.voice).toBeNull();
+    // The reason is logged, so a failed homepage read can be explained later (Q3, Death Wish 12-05).
+    expect(logged.mock.calls.some(([tag, url, reason]) => tag === "[research] homepage read failed" && url === brand.store_url && String(reason).includes("timeout"))).toBe(true);
+    logged.mockRestore();
   });
 });
 

@@ -4,7 +4,7 @@ import loopyHome from "../../../tests/fixtures/firecrawl-loopycases-home.json";
 import ruggableHome from "../../../tests/fixtures/firecrawl-ruggable-home.json";
 import ruggableProduct from "../../../tests/fixtures/firecrawl-ruggable-product.json";
 import type { BrandingProfile, ProductProfile } from "@mendable/firecrawl-js";
-import { productLinks, toBrandingResult, toCatalogProductFromPage } from "./firecrawl";
+import { productLinks, RETRY_WAIT_MS, toBrandingResult, toCatalogProductFromPage, withOneRetry } from "./firecrawl";
 
 describe("toBrandingResult", () => {
   it("keeps Loopy's real logo, its colors in role order, and font names", () => {
@@ -39,5 +39,24 @@ describe("productLinks", () => {
     const links = productLinks(ruggableHome.markdown, "https://ruggable.com", 10);
     expect(links.length).toBeGreaterThan(0);
     expect(links.every((l) => l.startsWith("https://ruggable.com/products/"))).toBe(true);
+  });
+});
+
+// Q3 (Kai 12-05): Death Wish's homepage read failed twice in a row once; the retry now waits first.
+describe("withOneRetry", () => {
+  it("waits before the second attempt and returns its result", async () => {
+    const waits: number[] = [];
+    let calls = 0;
+    const result = await withOneRetry("x", async () => (++calls === 1 ? Promise.reject(new Error("timeout")) : "ok"), async (ms) => void waits.push(ms));
+    expect(result).toBe("ok");
+    expect(waits).toEqual([RETRY_WAIT_MS]);
+    expect(RETRY_WAIT_MS).toBeGreaterThanOrEqual(2000);
+  });
+
+  it("does not wait when the first attempt works, and reports two failures as a retryable error", async () => {
+    const waits: number[] = [];
+    expect(await withOneRetry("x", async () => "ok", async (ms) => void waits.push(ms))).toBe("ok");
+    expect(waits).toEqual([]);
+    await expect(withOneRetry("https://x.example", async () => Promise.reject(new Error("429")), async () => undefined)).rejects.toMatchObject({ reason: "scrape_failed", retryable: true });
   });
 });
